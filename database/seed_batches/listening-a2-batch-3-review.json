@@ -1,0 +1,57 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "shopping-and-services",
+  "topicName": "Shopping and Services",
+  "topicOrder": 3,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Choosing a present",
+      "questionCount": 10,
+      "audioFile": "listen-a2-shopping-services-01-v2.mp3"
+    },
+    {
+      "title": "Returning an item",
+      "questionCount": 10,
+      "audioFile": "listen-a2-shopping-services-02-v2.mp3"
+    },
+    {
+      "title": "Booking a hair appointment",
+      "questionCount": 10,
+      "audioFile": "listen-a2-shopping-services-03-v2.mp3"
+    },
+    {
+      "title": "Asking about a service",
+      "questionCount": 10,
+      "audioFile": "listen-a2-shopping-services-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-shopping-services-01-v2.mp3",
+      "bytes": 150716,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-shopping-services-v2\\listen-a2-shopping-services-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-shopping-services-02-v2.mp3",
+      "bytes": 146972,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-shopping-services-v2\\listen-a2-shopping-services-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-shopping-services-03-v2.mp3",
+      "bytes": 160508,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-shopping-services-v2\\listen-a2-shopping-services-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-shopping-services-04-v2.mp3",
+      "bytes": 164252,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-shopping-services-v2\\listen-a2-shopping-services-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": false,
+  "sqlApplied": false,
+  "sqlBytes": 29076,
+  "status": "REVIEW_ONLY"
+}

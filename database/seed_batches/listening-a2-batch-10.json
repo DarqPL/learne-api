@@ -1,0 +1,626 @@
+{
+  "course": {
+    "name": "A2 Listening: Everyday Conversations with Tran Quoc Anh",
+    "description": "Practical A2 listening in familiar everyday situations.",
+    "teacherEmail": "tran.quoc.anh@learne.local",
+    "level": "A2",
+    "type": "LISTENING",
+    "status": "DRAFT",
+    "pricingType": "PAID"
+  },
+  "topicId": "food-shopping-and-groceries",
+  "topicName": "Food Shopping and Groceries",
+  "topicDescription": "Understand simple grocery conversations about finding familiar food, package sizes, prices, and paying at a checkout.",
+  "orderIndex": 10,
+  "audioV2Manifest": "database/seed_batches/listening-a2-batch-10-audio-v2.json",
+  "lessons": [
+    {
+      "title": "Finding a familiar item in the grocery store",
+      "objective": "Identify where familiar grocery items are located in a store.",
+      "content": "Emma asks a shop assistant where to find rice and apples. The assistant explains which aisle and shelves to use and where the green apples are.",
+      "examples": [
+        "Where can I find the rice?",
+        "The small bags are on the top shelf."
+      ],
+      "commonErrors": [
+        "Confusing the rice aisle with the shelf where it is stored.",
+        "Mixing up the left and right sides for the green apples."
+      ],
+      "guidedPractice": "Listen for the aisle, shelf, nearby pasta, and the position of the apples.",
+      "summary": "Ask a shop assistant for the location of familiar groceries.",
+      "audio": {
+        "script": "Hi Noah, where can I find the rice? It is in aisle four, on the middle shelf. Is it near the pasta? Yes, the pasta is beside it. I need a small bag of rice. The small bags are on the top shelf, and the large bags are below them. Thank you. Where are the apples? They are near the front door, in wooden boxes. Are the green apples on the right? No, they are on the left, beside the red apples. I see them now. Thanks for your help. You're welcome.",
+        "voice": "en-US-AriaNeural",
+        "fileName": "listen-a2-groceries-01-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which item does Emma ask about first?",
+          "options": [
+            {"text": "Rice", "isCorrect": true},
+            {"text": "Apples", "isCorrect": false},
+            {"text": "Bread", "isCorrect": false},
+            {"text": "Milk", "isCorrect": false}
+          ],
+          "correctAnswer": "Rice",
+          "explanation": "Emma first asks where she can find the rice.",
+          "knowledgePoint": "listening for a grocery item",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which aisle has the rice?",
+          "options": [
+            {"text": "Aisle four", "isCorrect": true},
+            {"text": "Aisle two", "isCorrect": false},
+            {"text": "Aisle six", "isCorrect": false},
+            {"text": "Aisle eight", "isCorrect": false}
+          ],
+          "correctAnswer": "Aisle four",
+          "explanation": "Noah says the rice is in aisle four.",
+          "knowledgePoint": "listening for a store location",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which shelf has the rice?",
+          "options": [
+            {"text": "The middle shelf", "isCorrect": true},
+            {"text": "The top shelf", "isCorrect": false},
+            {"text": "The bottom shelf", "isCorrect": false},
+            {"text": "The shelf by the door", "isCorrect": false}
+          ],
+          "correctAnswer": "The middle shelf",
+          "explanation": "Noah says the rice is on the middle shelf.",
+          "knowledgePoint": "listening for a shelf location",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which item is beside the rice?",
+          "options": [
+            {"text": "Pasta", "isCorrect": true},
+            {"text": "Apples", "isCorrect": false},
+            {"text": "Bread", "isCorrect": false},
+            {"text": "Cereal", "isCorrect": false}
+          ],
+          "correctAnswer": "Pasta",
+          "explanation": "Noah says the pasta is beside the rice.",
+          "knowledgePoint": "listening for nearby items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where are the small bags of rice?",
+          "options": [
+            {"text": "On the top shelf", "isCorrect": true},
+            {"text": "On the middle shelf", "isCorrect": false},
+            {"text": "Below the large bags", "isCorrect": false},
+            {"text": "Near the front door", "isCorrect": false}
+          ],
+          "correctAnswer": "On the top shelf",
+          "explanation": "Noah says the small bags are on the top shelf.",
+          "knowledgePoint": "listening for package location",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where are the large bags of rice?",
+          "options": [
+            {"text": "Below the small bags", "isCorrect": true},
+            {"text": "Beside the front door", "isCorrect": false},
+            {"text": "On the top shelf", "isCorrect": false},
+            {"text": "Next to the apples", "isCorrect": false}
+          ],
+          "correctAnswer": "Below the small bags",
+          "explanation": "Noah says the large bags are below the small bags.",
+          "knowledgePoint": "listening for relative position",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where are the apples?",
+          "options": [
+            {"text": "Near the front door", "isCorrect": true},
+            {"text": "In aisle four", "isCorrect": false},
+            {"text": "Beside the pasta", "isCorrect": false},
+            {"text": "At the checkout", "isCorrect": false}
+          ],
+          "correctAnswer": "Near the front door",
+          "explanation": "Noah says the apples are near the front door.",
+          "knowledgePoint": "listening for a grocery location",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What are the apples in?",
+          "options": [
+            {"text": "Wooden boxes", "isCorrect": true},
+            {"text": "Paper bags", "isCorrect": false},
+            {"text": "Small cartons", "isCorrect": false},
+            {"text": "Plastic bottles", "isCorrect": false}
+          ],
+          "correctAnswer": "Wooden boxes",
+          "explanation": "Noah says the apples are in wooden boxes.",
+          "knowledgePoint": "listening for a container",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where are the green apples?",
+          "options": [
+            {"text": "On the left", "isCorrect": true},
+            {"text": "On the right", "isCorrect": false},
+            {"text": "On the top shelf", "isCorrect": false},
+            {"text": "By the front door", "isCorrect": false}
+          ],
+          "correctAnswer": "On the left",
+          "explanation": "Noah says the green apples are on the left.",
+          "knowledgePoint": "listening for direction",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who helps Emma find the groceries?",
+          "options": [
+            {"text": "Noah, the shop assistant", "isCorrect": true},
+            {"text": "A cashier named Noah", "isCorrect": false},
+            {"text": "Her brother", "isCorrect": false},
+            {"text": "A delivery driver", "isCorrect": false}
+          ],
+          "correctAnswer": "Noah, the shop assistant",
+          "explanation": "Emma asks Noah for help finding the items.",
+          "knowledgePoint": "identifying speakers",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Choosing package sizes",
+      "objective": "Understand simple package amounts for milk, cereal, and apples.",
+      "content": "Lily asks a shop assistant about the sizes of milk cartons and cereal packets. She chooses a one-liter milk carton, a smaller cereal packet, and one bag of apples.",
+      "examples": [
+        "The small carton has one liter.",
+        "There is a 250-gram packet on the lower shelf."
+      ],
+      "commonErrors": [
+        "Choosing the two-liter carton instead of the one-liter carton.",
+        "Confusing the 250-gram packet with the 500-gram bag."
+      ],
+      "guidedPractice": "Listen for the package sizes, shelf, and number of apples in one bag.",
+      "summary": "Ask and answer simple questions about grocery package sizes.",
+      "audio": {
+        "script": "Hi Noah, I need milk and cereal. Which milk comes in the small carton? The one-liter carton. We also have a two-liter carton. I only need one liter today, so I'll take the small one. The cereal comes in a 500-gram bag. Is there a smaller size? Yes, there is a 250-gram packet on the lower shelf. I'll get that one. How many apples are in this bag? There are six. I only need one bag. All right, one bag of apples, one small milk, and one cereal packet. That's everything. Thank you.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-groceries-02-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which two groceries does Lily ask about first?",
+          "options": [
+            {"text": "Milk and cereal", "isCorrect": true},
+            {"text": "Rice and pasta", "isCorrect": false},
+            {"text": "Bread and apples", "isCorrect": false},
+            {"text": "Juice and cheese", "isCorrect": false}
+          ],
+          "correctAnswer": "Milk and cereal",
+          "explanation": "Lily says she needs milk and cereal.",
+          "knowledgePoint": "listening for grocery items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much milk is in the small carton?",
+          "options": [
+            {"text": "One liter", "isCorrect": true},
+            {"text": "Two liters", "isCorrect": false},
+            {"text": "Half a liter", "isCorrect": false},
+            {"text": "Three liters", "isCorrect": false}
+          ],
+          "correctAnswer": "One liter",
+          "explanation": "Noah says the small carton has one liter.",
+          "knowledgePoint": "listening for package amounts",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much milk is in the other carton?",
+          "options": [
+            {"text": "Two liters", "isCorrect": true},
+            {"text": "One liter", "isCorrect": false},
+            {"text": "One and a half liters", "isCorrect": false},
+            {"text": "Three liters", "isCorrect": false}
+          ],
+          "correctAnswer": "Two liters",
+          "explanation": "Noah says they also have a two-liter carton.",
+          "knowledgePoint": "listening for package amounts",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which milk carton does Lily choose?",
+          "options": [
+            {"text": "The one-liter carton", "isCorrect": true},
+            {"text": "The two-liter carton", "isCorrect": false},
+            {"text": "A half-liter bottle", "isCorrect": false},
+            {"text": "A large carton", "isCorrect": false}
+          ],
+          "correctAnswer": "The one-liter carton",
+          "explanation": "Lily says she only needs one liter and chooses the small carton.",
+          "knowledgePoint": "listening for a choice",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much cereal is in the larger bag?",
+          "options": [
+            {"text": "500 grams", "isCorrect": true},
+            {"text": "250 grams", "isCorrect": false},
+            {"text": "750 grams", "isCorrect": false},
+            {"text": "One kilogram", "isCorrect": false}
+          ],
+          "correctAnswer": "500 grams",
+          "explanation": "The assistant says the cereal comes in a 500-gram bag.",
+          "knowledgePoint": "listening for package weight",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much cereal is in the smaller packet?",
+          "options": [
+            {"text": "250 grams", "isCorrect": true},
+            {"text": "500 grams", "isCorrect": false},
+            {"text": "One kilogram", "isCorrect": false},
+            {"text": "One liter", "isCorrect": false}
+          ],
+          "correctAnswer": "250 grams",
+          "explanation": "The assistant says the smaller packet is 250 grams.",
+          "knowledgePoint": "listening for package weight",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is the smaller cereal packet?",
+          "options": [
+            {"text": "On the lower shelf", "isCorrect": true},
+            {"text": "On the top shelf", "isCorrect": false},
+            {"text": "Near the front door", "isCorrect": false},
+            {"text": "Beside the checkout", "isCorrect": false}
+          ],
+          "correctAnswer": "On the lower shelf",
+          "explanation": "Noah says the 250-gram packet is on the lower shelf.",
+          "knowledgePoint": "listening for a shelf location",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How many apples are in one bag?",
+          "options": [
+            {"text": "Six", "isCorrect": true},
+            {"text": "Four", "isCorrect": false},
+            {"text": "Eight", "isCorrect": false},
+            {"text": "Ten", "isCorrect": false}
+          ],
+          "correctAnswer": "Six",
+          "explanation": "Noah says there are six apples in the bag.",
+          "knowledgePoint": "listening for a quantity",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How many bags of apples does Lily need?",
+          "options": [
+            {"text": "One bag", "isCorrect": true},
+            {"text": "Two bags", "isCorrect": false},
+            {"text": "Three bags", "isCorrect": false},
+            {"text": "Six bags", "isCorrect": false}
+          ],
+          "correctAnswer": "One bag",
+          "explanation": "Lily says she only needs one bag.",
+          "knowledgePoint": "listening for a package count",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which cereal package does Lily choose?",
+          "options": [
+            {"text": "The 250-gram packet", "isCorrect": true},
+            {"text": "The 500-gram bag", "isCorrect": false},
+            {"text": "A one-kilogram box", "isCorrect": false},
+            {"text": "A two-liter carton", "isCorrect": false}
+          ],
+          "correctAnswer": "The 250-gram packet",
+          "explanation": "Lily asks for a smaller size and chooses the 250-gram packet.",
+          "knowledgePoint": "listening for package choice",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Comparing grocery prices",
+      "objective": "Identify simple grocery prices and choose items within a stated budget.",
+      "content": "Mia asks a shop assistant about the prices of rice, bread, and milk. She has six dollars and chooses three items that cost six dollars together.",
+      "examples": [
+        "The rice is three dollars.",
+        "Rice and bread cost five dollars together."
+      ],
+      "commonErrors": [
+        "Mixing up the prices of the rice and bread.",
+        "Choosing the two-dollar large milk instead of the one-dollar small milk."
+      ],
+      "guidedPractice": "Listen for each price, Mia's budget, and which groceries fit it.",
+      "summary": "Compare clearly stated grocery prices and make a simple budget choice.",
+      "audio": {
+        "script": "Hello, how much is a bag of rice? It is three dollars. And how much is a loaf of bread? Two dollars. I have six dollars with me. Rice and bread cost five dollars together. Then I can also buy the small milk for one dollar. Yes, those three items cost six dollars. Is the large milk more? The large milk is two dollars. I'll take the small one, please. Would you like anything else? No, thanks. I'll take the rice, bread, and small milk. You have enough money for all three.",
+        "voice": "en-US-AriaNeural",
+        "fileName": "listen-a2-groceries-03-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "How much is a bag of rice?",
+          "options": [
+            {"text": "Three dollars", "isCorrect": true},
+            {"text": "Two dollars", "isCorrect": false},
+            {"text": "One dollar", "isCorrect": false},
+            {"text": "Four dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Three dollars",
+          "explanation": "The shop assistant says a bag of rice is three dollars.",
+          "knowledgePoint": "listening for a price",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much is the loaf of bread?",
+          "options": [
+            {"text": "Two dollars", "isCorrect": true},
+            {"text": "Three dollars", "isCorrect": false},
+            {"text": "One dollar", "isCorrect": false},
+            {"text": "Six dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Two dollars",
+          "explanation": "The assistant says the bread is two dollars.",
+          "knowledgePoint": "listening for a price",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much money does Mia have?",
+          "options": [
+            {"text": "Six dollars", "isCorrect": true},
+            {"text": "Five dollars", "isCorrect": false},
+            {"text": "Four dollars", "isCorrect": false},
+            {"text": "Eight dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Six dollars",
+          "explanation": "Mia says she has six dollars.",
+          "knowledgePoint": "listening for a budget",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much do the rice and bread cost together?",
+          "options": [
+            {"text": "Five dollars", "isCorrect": true},
+            {"text": "Six dollars", "isCorrect": false},
+            {"text": "Four dollars", "isCorrect": false},
+            {"text": "Three dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Five dollars",
+          "explanation": "The assistant says the rice and bread cost five dollars together.",
+          "knowledgePoint": "listening for a stated total",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much is the small milk?",
+          "options": [
+            {"text": "One dollar", "isCorrect": true},
+            {"text": "Two dollars", "isCorrect": false},
+            {"text": "Three dollars", "isCorrect": false},
+            {"text": "Five dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "One dollar",
+          "explanation": "The assistant says the small milk is one dollar.",
+          "knowledgePoint": "listening for a price",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much do the rice, bread, and small milk cost?",
+          "options": [
+            {"text": "Six dollars", "isCorrect": true},
+            {"text": "Five dollars", "isCorrect": false},
+            {"text": "Seven dollars", "isCorrect": false},
+            {"text": "Eight dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Six dollars",
+          "explanation": "The assistant confirms the three items cost six dollars.",
+          "knowledgePoint": "listening for a stated total",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much is the large milk?",
+          "options": [
+            {"text": "Two dollars", "isCorrect": true},
+            {"text": "One dollar", "isCorrect": false},
+            {"text": "Three dollars", "isCorrect": false},
+            {"text": "Six dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Two dollars",
+          "explanation": "The assistant says the large milk is two dollars.",
+          "knowledgePoint": "listening for a price",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which milk does Mia choose?",
+          "options": [
+            {"text": "The small milk", "isCorrect": true},
+            {"text": "The large milk", "isCorrect": false},
+            {"text": "A two-liter carton", "isCorrect": false},
+            {"text": "She does not choose milk", "isCorrect": false}
+          ],
+          "correctAnswer": "The small milk",
+          "explanation": "Mia asks for the small milk.",
+          "knowledgePoint": "listening for a grocery choice",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which three items does Mia decide to buy?",
+          "options": [
+            {"text": "Rice, bread, and small milk", "isCorrect": true},
+            {"text": "Rice, pasta, and large milk", "isCorrect": false},
+            {"text": "Bread, apples, and large milk", "isCorrect": false},
+            {"text": "Cereal, rice, and small milk", "isCorrect": false}
+          ],
+          "correctAnswer": "Rice, bread, and small milk",
+          "explanation": "Mia names the rice, bread, and small milk.",
+          "knowledgePoint": "listening for selected groceries",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Mia have enough money for her three items?",
+          "options": [
+            {"text": "Yes, she has enough", "isCorrect": true},
+            {"text": "No, she needs one more dollar", "isCorrect": false},
+            {"text": "No, she needs two more dollars", "isCorrect": false},
+            {"text": "No, she needs three more dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Yes, she has enough",
+          "explanation": "The assistant says Mia has enough for all three items.",
+          "knowledgePoint": "listening for budget information",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Paying at the grocery checkout",
+      "objective": "Understand a simple checkout conversation about payment, a bag, and a receipt.",
+      "content": "Sam reaches the grocery checkout with bread, apples, and milk. The cashier tells him the total and asks how he wants to pay and whether he needs a bag or receipt.",
+      "examples": [
+        "Can I pay by card?",
+        "Yes, one paper bag, please."
+      ],
+      "commonErrors": [
+        "Confusing the payment method with the type of bag.",
+        "Forgetting that Sam asks for a receipt."
+      ],
+      "guidedPractice": "Listen for the groceries, total, payment method, bag, and receipt.",
+      "summary": "Pay for groceries and make a simple request at the checkout.",
+      "audio": {
+        "script": "Hello. I have a loaf of bread, a bag of apples, and a carton of milk. That is eight dollars, please. Can I pay by card? Yes, tap your card here. Would you like a bag? Yes, one paper bag, please. Do you need a receipt? Yes, please. Here is your receipt. Thank you. Have a nice day. You too.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-groceries-04-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which groceries does Sam have at the checkout?",
+          "options": [
+            {"text": "Bread, apples, and milk", "isCorrect": true},
+            {"text": "Rice, cereal, and juice", "isCorrect": false},
+            {"text": "Pasta, cheese, and eggs", "isCorrect": false},
+            {"text": "Bread, rice, and bananas", "isCorrect": false}
+          ],
+          "correctAnswer": "Bread, apples, and milk",
+          "explanation": "Sam names bread, apples, and milk.",
+          "knowledgePoint": "listening for groceries",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How much does Sam need to pay?",
+          "options": [
+            {"text": "Eight dollars", "isCorrect": true},
+            {"text": "Six dollars", "isCorrect": false},
+            {"text": "Seven dollars", "isCorrect": false},
+            {"text": "Ten dollars", "isCorrect": false}
+          ],
+          "correctAnswer": "Eight dollars",
+          "explanation": "The cashier says the total is eight dollars.",
+          "knowledgePoint": "listening for a checkout total",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How does Sam ask to pay?",
+          "options": [
+            {"text": "By card", "isCorrect": true},
+            {"text": "In cash", "isCorrect": false},
+            {"text": "By phone", "isCorrect": false},
+            {"text": "With a gift card", "isCorrect": false}
+          ],
+          "correctAnswer": "By card",
+          "explanation": "Sam asks if he can pay by card.",
+          "knowledgePoint": "listening for a payment method",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where does the cashier ask Sam to tap his card?",
+          "options": [
+            {"text": "Here at the checkout", "isCorrect": true},
+            {"text": "By the front door", "isCorrect": false},
+            {"text": "On the bread shelf", "isCorrect": false},
+            {"text": "At the customer desk", "isCorrect": false}
+          ],
+          "correctAnswer": "Here at the checkout",
+          "explanation": "The cashier says, \"Tap your card here.\"",
+          "knowledgePoint": "listening for checkout instructions",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What kind of bag does Sam ask for?",
+          "options": [
+            {"text": "A paper bag", "isCorrect": true},
+            {"text": "A cloth bag", "isCorrect": false},
+            {"text": "A large box", "isCorrect": false},
+            {"text": "A plastic bottle", "isCorrect": false}
+          ],
+          "correctAnswer": "A paper bag",
+          "explanation": "Sam asks for one paper bag.",
+          "knowledgePoint": "listening for a bag request",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How many bags does Sam ask for?",
+          "options": [
+            {"text": "One", "isCorrect": true},
+            {"text": "Two", "isCorrect": false},
+            {"text": "Three", "isCorrect": false},
+            {"text": "Four", "isCorrect": false}
+          ],
+          "correctAnswer": "One",
+          "explanation": "Sam says he would like one paper bag.",
+          "knowledgePoint": "listening for a quantity",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Sam want a receipt?",
+          "options": [
+            {"text": "Yes, he does", "isCorrect": true},
+            {"text": "No, he does not", "isCorrect": false},
+            {"text": "He asks for two", "isCorrect": false},
+            {"text": "He asks for a bag instead", "isCorrect": false}
+          ],
+          "correctAnswer": "Yes, he does",
+          "explanation": "Sam says yes when the cashier asks about a receipt.",
+          "knowledgePoint": "listening for a checkout request",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who gives Sam the receipt?",
+          "options": [
+            {"text": "The cashier", "isCorrect": true},
+            {"text": "A shop assistant in aisle four", "isCorrect": false},
+            {"text": "A delivery worker", "isCorrect": false},
+            {"text": "His friend", "isCorrect": false}
+          ],
+          "correctAnswer": "The cashier",
+          "explanation": "The cashier says, \"Here is your receipt.\"",
+          "knowledgePoint": "identifying speakers",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where does the conversation take place?",
+          "options": [
+            {"text": "At a grocery checkout", "isCorrect": true},
+            {"text": "At a restaurant table", "isCorrect": false},
+            {"text": "At a bus stop", "isCorrect": false},
+            {"text": "In a classroom", "isCorrect": false}
+          ],
+          "correctAnswer": "At a grocery checkout",
+          "explanation": "Sam pays for groceries at the checkout.",
+          "knowledgePoint": "listening for conversation context",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does the cashier say after giving Sam the receipt?",
+          "options": [
+            {"text": "Have a nice day", "isCorrect": true},
+            {"text": "Please take aisle four", "isCorrect": false},
+            {"text": "The store opens at six", "isCorrect": false},
+            {"text": "Your milk is on the shelf", "isCorrect": false}
+          ],
+          "correctAnswer": "Have a nice day",
+          "explanation": "The cashier wishes Sam a nice day.",
+          "knowledgePoint": "listening for a closing phrase",
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}

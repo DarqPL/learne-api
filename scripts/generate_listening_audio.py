@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 REQUIRED_CLOUDINARY_ENV = (
@@ -38,7 +39,7 @@ def merged_env(env_file):
     return env
 
 
-def load_manifest(path):
+def load_manifest(path, versioned=False):
     manifest_path = Path(path)
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
 
@@ -46,8 +47,9 @@ def load_manifest(path):
     if not isinstance(items, list):
         raise ValueError("manifest items must be a list")
 
+    required = ("id", "lessonId", "fileName") if versioned else ("id", "fileName", "voice", "transcript")
     for index, item in enumerate(items):
-        for key in ("id", "fileName", "voice", "transcript"):
+        for key in required:
             if not item.get(key):
                 item_id = item.get("id", f"item at index {index}")
                 raise ValueError(f"{item_id} missing {key}")
@@ -95,16 +97,16 @@ def configure_cloudinary(env):
     )
 
 
-def upload_audio(path, public_id):
+def upload_audio(path, public_id, overwrite=True):
     import cloudinary.uploader
 
     return cloudinary.uploader.upload(
-        str(path), resource_type="video", public_id=public_id, overwrite=True
+        str(path), resource_type="video", public_id=public_id, overwrite=overwrite
     )
 
 
 async def process_manifest(args):
-    data = load_manifest(args.manifest)
+    data = load_manifest(args.manifest, versioned=getattr(args, "versioned", False))
     items = data["items"]
     explicit_folder = args.folder is not None
     folder = args.folder or data.get("cloudinaryFolder") or "learne/listening-audio"
@@ -119,6 +121,41 @@ async def process_manifest(args):
     configure_cloudinary(env)
 
     output_dir = Path(args.output_dir)
+    if getattr(args, "versioned", False):
+        if not items:
+            raise ValueError("versioned upload requires at least one item")
+        filenames = [item.get("fileName") for item in items]
+        if len(set(filenames)) != len(items) or any(not filename for filename in filenames):
+            raise ValueError("versioned upload requires unique filenames")
+        public_ids = [f"{folder.rstrip('/')}/{Path(filename).stem}" for filename in filenames]
+        if len(set(public_ids)) != len(items) or any(item.get("audioPublicId") == public_id for item, public_id in zip(items, public_ids)):
+            raise ValueError("versioned upload public IDs must be unique and different from existing assets")
+        for item in items:
+            audio_path = output_dir / item["fileName"]
+            if not audio_path.is_file() or audio_path.stat().st_size == 0:
+                raise ValueError(f"missing or empty v2 audio file: {item['fileName']}")
+        uploaded = []
+        original = json.loads(json.dumps(data))
+        try:
+            for item in items:
+                audio_path = output_dir / item["fileName"]
+                public_id = f"{folder.rstrip('/')}/{Path(item['fileName']).stem}"
+                result = upload_audio(audio_path, public_id, overwrite=False)
+                secure_url = result.get("secure_url", "")
+                if not result.get("public_id") or urlparse(secure_url).scheme != "https":
+                    raise ValueError("Cloudinary upload must return public ID and secure HTTPS URL")
+                uploaded.append((item, result["public_id"], secure_url))
+        except Exception:
+            write_manifest(args.manifest, original)
+            raise
+        for item, public_id, secure_url in uploaded:
+            item["audioPublicId"] = public_id
+            item["audioUrl"] = secure_url
+        data["cloudinaryFolder"] = folder
+        write_manifest(args.manifest, data)
+        print(f"Uploaded {len(items)} versioned A2 listening audio files")
+        return data
+
     for item in items:
         audio_path = await synthesize_item(item, output_dir)
         public_id = cloudinary_public_id(folder, item, reuse_existing=not explicit_folder)
@@ -139,6 +176,7 @@ def parse_args():
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--folder")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--versioned", action="store_true")
     return parser.parse_args()
 
 

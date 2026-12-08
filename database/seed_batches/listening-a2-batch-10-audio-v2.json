@@ -1,0 +1,349 @@
+{
+  "cloudinaryFolder": "learne/listening-audio/a2-groceries-v2",
+  "items": [
+    {
+      "id": "Finding a familiar item in the grocery store",
+      "lessonId": "Finding a familiar item in the grocery store",
+      "fileName": "listen-a2-groceries-01-v2.mp3",
+      "participants": [
+        "Emma",
+        "Noah"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about finding a familiar item in a grocery store. Emma asks shop assistant Noah where to find rice. Emma speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Noah, where can I find the rice?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "It is in aisle four, on the middle shelf."
+        },
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "Is it near the pasta?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, the pasta is beside it."
+        },
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "I need a small bag of rice."
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "The small bags are on the top shelf, and the large bags are below them."
+        },
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you. Where are the apples?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "They are near the front door, in wooden boxes."
+        },
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "Are the green apples on the right?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "No, they are on the left, beside the red apples."
+        },
+        {
+          "speaker": "female",
+          "name": "Emma",
+          "voice": "en-US-AriaNeural",
+          "text": "I see them now. Thanks for your help."
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "You're welcome."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-groceries-v2/listen-a2-groceries-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796726892/learne/listening-audio/a2-groceries-v2/listen-a2-groceries-01-v2.mp3"
+    },
+    {
+      "id": "Choosing package sizes",
+      "lessonId": "Choosing package sizes",
+      "fileName": "listen-a2-groceries-02-v2.mp3",
+      "participants": [
+        "Lily",
+        "Noah"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about choosing grocery package sizes. Lily asks shop assistant Noah about milk and cereal. Lily speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Noah, I need milk and cereal. Which milk comes in the small carton?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "The one-liter carton. We also have a two-liter carton."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "I only need one liter today, so I'll take the small one."
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "The cereal comes in a 500-gram bag."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Is there a smaller size?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, there is a 250-gram packet on the lower shelf."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "I'll get that one. How many apples are in this bag?"
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "There are six."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "I only need one bag."
+        },
+        {
+          "speaker": "male",
+          "name": "Noah",
+          "voice": "en-US-GuyNeural",
+          "text": "All right, one bag of apples, one small milk, and one cereal packet."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "That's everything. Thank you."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-groceries-v2/listen-a2-groceries-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796726895/learne/listening-audio/a2-groceries-v2/listen-a2-groceries-02-v2.mp3"
+    },
+    {
+      "id": "Comparing grocery prices",
+      "lessonId": "Comparing grocery prices",
+      "fileName": "listen-a2-groceries-03-v2.mp3",
+      "participants": [
+        "Mia",
+        "Alex"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about comparing grocery prices. Mia asks shop assistant Alex about rice, bread, and milk. Mia speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello, how much is a bag of rice?"
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "It is three dollars."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "And how much is a loaf of bread?"
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Two dollars."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I have six dollars with me."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Rice and bread cost five dollars together."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Then I can also buy the small milk for one dollar."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, those three items cost six dollars."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Is the large milk more?"
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "The large milk is two dollars."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I'll take the small one, please."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Would you like anything else?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "No, thanks. I'll take the rice, bread, and small milk."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "You have enough money for all three."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-groceries-v2/listen-a2-groceries-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796726897/learne/listening-audio/a2-groceries-v2/listen-a2-groceries-03-v2.mp3"
+    },
+    {
+      "id": "Paying at the grocery checkout",
+      "lessonId": "Paying at the grocery checkout",
+      "fileName": "listen-a2-groceries-04-v2.mp3",
+      "participants": [
+        "Sam",
+        "Rita"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about paying at a grocery checkout. Sam pays cashier Rita for his groceries. Sam speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Hello. I have a loaf of bread, a bag of apples, and a carton of milk."
+        },
+        {
+          "speaker": "female",
+          "name": "Rita",
+          "voice": "en-US-AriaNeural",
+          "text": "That is eight dollars, please."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Can I pay by card?"
+        },
+        {
+          "speaker": "female",
+          "name": "Rita",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, tap your card here. Would you like a bag?"
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, one paper bag, please."
+        },
+        {
+          "speaker": "female",
+          "name": "Rita",
+          "voice": "en-US-AriaNeural",
+          "text": "Do you need a receipt?"
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, please."
+        },
+        {
+          "speaker": "female",
+          "name": "Rita",
+          "voice": "en-US-AriaNeural",
+          "text": "Here is your receipt. Thank you. Have a nice day."
+        },
+        {
+          "speaker": "female",
+          "name": "Rita",
+          "voice": "en-US-AriaNeural",
+          "text": "You too."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-groceries-v2/listen-a2-groceries-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796726899/learne/listening-audio/a2-groceries-v2/listen-a2-groceries-04-v2.mp3"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "lessonId": "Catching up with a friend",
+      "fileName": "listen-a2-everyday-conversations-01-v2.mp3",
+      "participants": ["Maya", "Leo"],
+      "intro": {"text": "This conversation is between Maya and Leo, two friends catching up. Maya speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker": "female", "name": "Maya", "voice": "en-US-JennyNeural", "text": "Hi, Leo. I haven't seen you for a few weeks. How are things?"},
+        {"speaker": "male", "name": "Leo", "voice": "en-US-GuyNeural", "text": "Pretty good. I started a new job at the bookshop near the station last month."},
+        {"speaker": "female", "name": "Maya", "voice": "en-US-JennyNeural", "text": "I thought you worked at the cafe."},
+        {"speaker": "male", "name": "Leo", "voice": "en-US-GuyNeural", "text": "I did, but it was too far from my new apartment. The bookshop is only ten minutes away by bus."},
+        {"speaker": "female", "name": "Maya", "voice": "en-US-JennyNeural", "text": "Do you work there every day?"},
+        {"speaker": "male", "name": "Leo", "voice": "en-US-GuyNeural", "text": "From Monday to Friday. I usually finish at five, but today I'm leaving early because I have a dentist appointment."},
+        {"speaker": "female", "name": "Maya", "voice": "en-US-JennyNeural", "text": "That sounds much easier than your old journey."},
+        {"speaker": "male", "name": "Leo", "voice": "en-US-GuyNeural", "text": "It is. I have more time to cook dinner now."}
+      ]
+    },
+    {
+      "lessonId": "Making plans for Saturday",
+      "fileName": "listen-a2-everyday-conversations-02-v2.mp3",
+      "participants": ["Ben", "Sara"],
+      "intro": {"text": "This conversation is between Sara and Ben, who are making plans for Saturday. Ben speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker": "male", "name": "Ben", "voice": "en-US-GuyNeural", "text": "Hi, Sara. Are you free on Saturday?"},
+        {"speaker": "female", "name": "Sara", "voice": "en-US-JennyNeural", "text": "In the morning, yes. I need to visit my aunt after lunch."},
+        {"speaker": "male", "name": "Ben", "voice": "en-US-GuyNeural", "text": "Would you like to go to the new market at ten?"},
+        {"speaker": "female", "name": "Sara", "voice": "en-US-JennyNeural", "text": "I'd like that, but could we meet at half past ten? My bus arrives at ten fifteen."},
+        {"speaker": "male", "name": "Ben", "voice": "en-US-GuyNeural", "text": "Sure. Shall we meet outside the main entrance?"},
+        {"speaker": "female", "name": "Sara", "voice": "en-US-JennyNeural", "text": "The north entrance, near the bus stop?"},
+        {"speaker": "male", "name": "Ben", "voice": "en-US-GuyNeural", "text": "Yes, exactly. We can look around for an hour and then have lunch nearby."},
+        {"speaker": "female", "name": "Sara", "voice": "en-US-JennyNeural", "text": "Great. I need to leave by one thirty, so that gives us plenty of time."},
+        {"speaker": "male", "name": "Ben", "voice": "en-US-GuyNeural", "text": "I'll message you on Friday if anything changes."},
+        {"speaker": "female", "name": "Sara", "voice": "en-US-JennyNeural", "text": "Perfect. See you Saturday at half past ten."}
+      ]
+    },
+    {
+      "lessonId": "Asking for directions and clarification",
+      "fileName": "listen-a2-everyday-conversations-03-v2.mp3",
+      "participants": ["Visitor", "Local"],
+      "intro": {"text": "This conversation is between a visitor named Visitor and a local person named Local. They talk about directions to the library. Visitor speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker": "female", "name": "Visitor", "voice": "en-US-JennyNeural", "text": "Excuse me, could you tell me how to get to the Green Street library?"},
+        {"speaker": "male", "name": "Local", "voice": "en-US-GuyNeural", "text": "Of course. Walk straight along this road until you reach the pharmacy."},
+        {"speaker": "female", "name": "Visitor", "voice": "en-US-JennyNeural", "text": "The large pharmacy next to the bank?"},
+        {"speaker": "male", "name": "Local", "voice": "en-US-GuyNeural", "text": "That's right. Turn left there and cross the small bridge. The library is on your right, opposite the park."},
+        {"speaker": "female", "name": "Visitor", "voice": "en-US-JennyNeural", "text": "Sorry, did you say it is before or after the bridge?"},
+        {"speaker": "male", "name": "Local", "voice": "en-US-GuyNeural", "text": "After the bridge. Cross it first, then you'll see the library on your right."},
+        {"speaker": "female", "name": "Visitor", "voice": "en-US-JennyNeural", "text": "Is it far from here?"},
+        {"speaker": "male", "name": "Local", "voice": "en-US-GuyNeural", "text": "Not really. It takes about eight minutes on foot."},
+        {"speaker": "female", "name": "Visitor", "voice": "en-US-JennyNeural", "text": "Great. Thank you for your help."},
+        {"speaker": "male", "name": "Local", "voice": "en-US-GuyNeural", "text": "You're welcome. The library closes at six today, so you still have time."}
+      ]
+    },
+    {
+      "lessonId": "Solving a simple booking problem",
+      "fileName": "listen-a2-everyday-conversations-04-v2.mp3",
+      "participants": ["Ms Patel", "Restaurant staff"],
+      "intro": {"text": "This conversation is between Ms Patel and a restaurant staff member named Restaurant staff. They talk about a table booking. Ms Patel speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker": "female", "name": "Ms Patel", "voice": "en-US-JennyNeural", "text": "Hello. I booked a table for six people at seven o'clock, but the confirmation email says five people."},
+        {"speaker": "male", "name": "Restaurant staff", "voice": "en-US-GuyNeural", "text": "I'm sorry about that. Could I have the name on the booking?"},
+        {"speaker": "female", "name": "Ms Patel", "voice": "en-US-JennyNeural", "text": "It's Patel, P-A-T-E-L."},
+        {"speaker": "male", "name": "Restaurant staff", "voice": "en-US-GuyNeural", "text": "Thank you, Ms Patel. I can see your booking for six people, but the time is seven fifteen, not seven."},
+        {"speaker": "female", "name": "Ms Patel", "voice": "en-US-JennyNeural", "text": "Oh, seven fifteen is fine. Could we sit near the window if possible?"},
+        {"speaker": "male", "name": "Restaurant staff", "voice": "en-US-GuyNeural", "text": "I'll add that request. We can't promise a window table, but we'll do our best."},
+        {"speaker": "female", "name": "Ms Patel", "voice": "en-US-JennyNeural", "text": "That's okay. So the table is for six at seven fifteen?"},
+        {"speaker": "male", "name": "Restaurant staff", "voice": "en-US-GuyNeural", "text": "Yes, that's correct."},
+        {"speaker": "female", "name": "Ms Patel", "voice": "en-US-JennyNeural", "text": "Thank you for checking."},
+        {"speaker": "male", "name": "Restaurant staff", "voice": "en-US-GuyNeural", "text": "You're welcome. We look forward to seeing you on Friday."}
+      ]
+    }
+  ]
+}

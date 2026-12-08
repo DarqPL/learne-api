@@ -1,0 +1,1098 @@
+{
+  "course": {
+    "name": "A2 Listening: Everyday Conversations with Tran Quoc Anh",
+    "description": "Practical A2 listening in familiar everyday situations.",
+    "teacherEmail": "tran.quoc.anh@learne.local",
+    "level": "A2",
+    "type": "LISTENING",
+    "status": "DRAFT",
+    "pricingType": "PAID"
+  },
+  "topicId": "health-and-everyday-appointments",
+  "topicName": "Health and Everyday Appointments",
+  "topicDescription": "Understand simple conversations about appointments, common symptoms, pharmacy questions, and opening hours.",
+  "orderIndex": 5,
+  "audioV2Manifest": "listening-a2-batch-5-audio-v2.json",
+  "lessons": [
+    {
+      "title": "Booking a doctor's appointment",
+      "objective": "Book a simple appointment and confirm its time.",
+      "content": "Hello, I'd like to book a doctor's appointment. Of course. Is Tuesday at ten or Wednesday at two better for you? Tuesday at ten, please. Can I have your name and phone number? I'm Mia Green. My number ends in four eight two one. Thank you. That's Tuesday at ten. Yes, thank you.",
+      "examples": [
+        "Mia calls the clinic to book a visit."
+      ],
+      "commonErrors": [
+        "Missing the time or final detail in a short conversation."
+      ],
+      "guidedPractice": "Listen for the main request, key details, and the final arrangement.",
+      "summary": "Book a simple appointment and confirm its time.",
+      "audio": {
+        "script": "Hello, I'd like to book a doctor's appointment. Of course. Is Tuesday at ten or Wednesday at two better for you? Tuesday at ten, please. Can I have your name and phone number? I'm Mia Green. My number ends in four eight two one. Thank you. That's Tuesday at ten. Yes, thank you.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-health-appointments-01-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "When does Mia call?",
+          "options": [
+            {
+              "text": "A pharmacy",
+              "isCorrect": false
+            },
+            {
+              "text": "The clinic",
+              "isCorrect": true
+            },
+            {
+              "text": "A school",
+              "isCorrect": false
+            },
+            {
+              "text": "A hotel",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The clinic",
+          "explanation": "The conversation says: The clinic.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Mia want to book?",
+          "options": [
+            {
+              "text": "A bus ticket",
+              "isCorrect": false
+            },
+            {
+              "text": "A table",
+              "isCorrect": false
+            },
+            {
+              "text": "A doctor's appointment",
+              "isCorrect": true
+            },
+            {
+              "text": "A haircut",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "A doctor's appointment",
+          "explanation": "The conversation says: A doctor's appointment.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which days are offered?",
+          "options": [
+            {
+              "text": "Monday and Friday",
+              "isCorrect": false
+            },
+            {
+              "text": "Wednesday and Saturday",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday and Thursday",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday and Wednesday",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "Tuesday and Wednesday",
+          "explanation": "The conversation says: Tuesday and Wednesday.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time is offered on Tuesday?",
+          "options": [
+            {
+              "text": "Ten o'clock",
+              "isCorrect": true
+            },
+            {
+              "text": "Two o'clock",
+              "isCorrect": false
+            },
+            {
+              "text": "Nine o'clock",
+              "isCorrect": false
+            },
+            {
+              "text": "Four o'clock",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Ten o'clock",
+          "explanation": "The conversation says: Ten o'clock.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which time does Mia choose?",
+          "options": [
+            {
+              "text": "Tuesday at two",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday at ten",
+              "isCorrect": true
+            },
+            {
+              "text": "Wednesday at ten",
+              "isCorrect": false
+            },
+            {
+              "text": "Wednesday at two",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Tuesday at ten",
+          "explanation": "The conversation says: Tuesday at ten.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does the receptionist ask for?",
+          "options": [
+            {
+              "text": "Her address and email",
+              "isCorrect": false
+            },
+            {
+              "text": "Her passport",
+              "isCorrect": false
+            },
+            {
+              "text": "Mia's name and phone number",
+              "isCorrect": true
+            },
+            {
+              "text": "Her school name",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Mia's name and phone number",
+          "explanation": "The conversation says: Mia's name and phone number.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which digits end Mia's phone number?",
+          "options": [
+            {
+              "text": "2481",
+              "isCorrect": false
+            },
+            {
+              "text": "4812",
+              "isCorrect": false
+            },
+            {
+              "text": "8214",
+              "isCorrect": false
+            },
+            {
+              "text": "4821",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "4821",
+          "explanation": "The conversation says: 4821.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who repeats the appointment details?",
+          "options": [
+            {
+              "text": "The receptionist",
+              "isCorrect": true
+            },
+            {
+              "text": "Mia's friend",
+              "isCorrect": false
+            },
+            {
+              "text": "The doctor",
+              "isCorrect": false
+            },
+            {
+              "text": "A pharmacist",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The receptionist",
+          "explanation": "The conversation says: The receptionist.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "What day is the appointment?",
+          "options": [
+            {
+              "text": "Wednesday",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday",
+              "isCorrect": true
+            },
+            {
+              "text": "Thursday",
+              "isCorrect": false
+            },
+            {
+              "text": "Friday",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Tuesday",
+          "explanation": "The conversation says: Tuesday.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "What should Mia remember?",
+          "options": [
+            {
+              "text": "Wednesday at two",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday at two",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday at ten",
+              "isCorrect": true
+            },
+            {
+              "text": "Monday at ten",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Tuesday at ten",
+          "explanation": "The conversation says: Tuesday at ten.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "title": "Describing common symptoms",
+      "objective": "Describe simple, everyday symptoms at a clinic.",
+      "content": "Good morning. How can I help? I have a headache and a sore throat today. Do you have a cough? No, I don't. It started yesterday evening. Please wait in the waiting room. The doctor will see you soon. Where is the waiting room? Through the door on the left.",
+      "examples": [
+        "At the clinic, Leo tells the nurse that he has a headache and a sore throat today."
+      ],
+      "commonErrors": [
+        "Missing the time or final detail in a short conversation."
+      ],
+      "guidedPractice": "Listen for the main request, key details, and the final arrangement.",
+      "summary": "Describe simple, everyday symptoms at a clinic.",
+      "audio": {
+        "script": "Good morning. How can I help? I have a headache and a sore throat today. Do you have a cough? No, I don't. It started yesterday evening. Please wait in the waiting room. The doctor will see you soon. Where is the waiting room? Through the door on the left.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-health-appointments-02-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Where is Leo?",
+          "options": [
+            {
+              "text": "At a shop",
+              "isCorrect": false
+            },
+            {
+              "text": "At a station",
+              "isCorrect": false
+            },
+            {
+              "text": "At a clinic",
+              "isCorrect": true
+            },
+            {
+              "text": "At home",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "At a clinic",
+          "explanation": "The conversation says: At a clinic.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What hurts?",
+          "options": [
+            {
+              "text": "His arm and leg",
+              "isCorrect": false
+            },
+            {
+              "text": "His back",
+              "isCorrect": false
+            },
+            {
+              "text": "His ear",
+              "isCorrect": false
+            },
+            {
+              "text": "His head and throat",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "His head and throat",
+          "explanation": "The conversation says: His head and throat.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When did the symptoms start?",
+          "options": [
+            {
+              "text": "Yesterday evening",
+              "isCorrect": true
+            },
+            {
+              "text": "This morning",
+              "isCorrect": false
+            },
+            {
+              "text": "Last week",
+              "isCorrect": false
+            },
+            {
+              "text": "Two days ago",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Yesterday evening",
+          "explanation": "The conversation says: Yesterday evening.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Leo have a cough?",
+          "options": [
+            {
+              "text": "Yes",
+              "isCorrect": false
+            },
+            {
+              "text": "No",
+              "isCorrect": true
+            },
+            {
+              "text": "The nurse does",
+              "isCorrect": false
+            },
+            {
+              "text": "It is not mentioned",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "No",
+          "explanation": "The conversation says: No.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who asks Leo questions?",
+          "options": [
+            {
+              "text": "A teacher",
+              "isCorrect": false
+            },
+            {
+              "text": "A waiter",
+              "isCorrect": false
+            },
+            {
+              "text": "The nurse",
+              "isCorrect": true
+            },
+            {
+              "text": "A driver",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The nurse",
+          "explanation": "The conversation says: The nurse.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where should Leo wait?",
+          "options": [
+            {
+              "text": "Outside",
+              "isCorrect": false
+            },
+            {
+              "text": "At the front door",
+              "isCorrect": false
+            },
+            {
+              "text": "In the car",
+              "isCorrect": false
+            },
+            {
+              "text": "In the waiting room",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "In the waiting room",
+          "explanation": "The conversation says: In the waiting room.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who will see Leo?",
+          "options": [
+            {
+              "text": "The doctor",
+              "isCorrect": true
+            },
+            {
+              "text": "The receptionist",
+              "isCorrect": false
+            },
+            {
+              "text": "His friend",
+              "isCorrect": false
+            },
+            {
+              "text": "The pharmacist",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The doctor",
+          "explanation": "The conversation says: The doctor.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When will the doctor see him?",
+          "options": [
+            {
+              "text": "Next week",
+              "isCorrect": false
+            },
+            {
+              "text": "Soon",
+              "isCorrect": true
+            },
+            {
+              "text": "At lunchtime",
+              "isCorrect": false
+            },
+            {
+              "text": "Tomorrow morning",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Soon",
+          "explanation": "The conversation says: Soon.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "Where is the waiting room?",
+          "options": [
+            {
+              "text": "Upstairs on the right",
+              "isCorrect": false
+            },
+            {
+              "text": "Outside the building",
+              "isCorrect": false
+            },
+            {
+              "text": "Through the door on the left",
+              "isCorrect": true
+            },
+            {
+              "text": "Behind the shop",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Through the door on the left",
+          "explanation": "The conversation says: Through the door on the left.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "Which symptoms does Leo describe?",
+          "options": [
+            {
+              "text": "A cough and fever",
+              "isCorrect": false
+            },
+            {
+              "text": "A stomach ache",
+              "isCorrect": false
+            },
+            {
+              "text": "A sore foot",
+              "isCorrect": false
+            },
+            {
+              "text": "A headache and sore throat",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "A headache and sore throat",
+          "explanation": "The conversation says: A headache and sore throat.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "title": "Asking a pharmacist about medicine",
+      "objective": "Ask for general information about a non-prescription product.",
+      "content": "Hello. I have a dry cough. Is there something for a cough without a prescription? Yes. Here is a cough medicine. Please read the label, and ask me if you have questions. Do you have a small bottle? Yes, we do. I'll take the small bottle. Where do I pay? At the counter, please.",
+      "examples": [
+        "Nora visits a pharmacy because she has a dry cough."
+      ],
+      "commonErrors": [
+        "Missing the time or final detail in a short conversation."
+      ],
+      "guidedPractice": "Listen for the main request, key details, and the final arrangement.",
+      "summary": "Ask for general information about a non-prescription product.",
+      "audio": {
+        "script": "Hello. I have a dry cough. Is there something for a cough without a prescription? Yes. Here is a cough medicine. Please read the label, and ask me if you have questions. Do you have a small bottle? Yes, we do. I'll take the small bottle. Where do I pay? At the counter, please.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-health-appointments-03-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Where does Nora go?",
+          "options": [
+            {
+              "text": "A clinic",
+              "isCorrect": false
+            },
+            {
+              "text": "A supermarket",
+              "isCorrect": false
+            },
+            {
+              "text": "A library",
+              "isCorrect": false
+            },
+            {
+              "text": "A pharmacy",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "A pharmacy",
+          "explanation": "The conversation says: A pharmacy.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What problem does Nora have?",
+          "options": [
+            {
+              "text": "A dry cough",
+              "isCorrect": true
+            },
+            {
+              "text": "A headache",
+              "isCorrect": false
+            },
+            {
+              "text": "A sore foot",
+              "isCorrect": false
+            },
+            {
+              "text": "A toothache",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "A dry cough",
+          "explanation": "The conversation says: A dry cough.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Nora ask for?",
+          "options": [
+            {
+              "text": "A doctor's appointment",
+              "isCorrect": false
+            },
+            {
+              "text": "Something for a cough without a prescription",
+              "isCorrect": true
+            },
+            {
+              "text": "A bandage",
+              "isCorrect": false
+            },
+            {
+              "text": "A bottle of water",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Something for a cough without a prescription",
+          "explanation": "The conversation says: Something for a cough without a prescription.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who shows Nora a product?",
+          "options": [
+            {
+              "text": "The doctor",
+              "isCorrect": false
+            },
+            {
+              "text": "Her friend",
+              "isCorrect": false
+            },
+            {
+              "text": "The pharmacist",
+              "isCorrect": true
+            },
+            {
+              "text": "The receptionist",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The pharmacist",
+          "explanation": "The conversation says: The pharmacist.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What should Nora read?",
+          "options": [
+            {
+              "text": "A newspaper",
+              "isCorrect": false
+            },
+            {
+              "text": "A menu",
+              "isCorrect": false
+            },
+            {
+              "text": "A timetable",
+              "isCorrect": false
+            },
+            {
+              "text": "The label",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "The label",
+          "explanation": "The conversation says: The label.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What size bottle does Nora want?",
+          "options": [
+            {
+              "text": "A small bottle",
+              "isCorrect": true
+            },
+            {
+              "text": "A large bottle",
+              "isCorrect": false
+            },
+            {
+              "text": "Two bottles",
+              "isCorrect": false
+            },
+            {
+              "text": "No bottle",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "A small bottle",
+          "explanation": "The conversation says: A small bottle.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Is the small bottle available?",
+          "options": [
+            {
+              "text": "No",
+              "isCorrect": false
+            },
+            {
+              "text": "Yes",
+              "isCorrect": true
+            },
+            {
+              "text": "Only tomorrow",
+              "isCorrect": false
+            },
+            {
+              "text": "The pharmacist doesn't know",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Yes",
+          "explanation": "The conversation says: Yes.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Nora buy?",
+          "options": [
+            {
+              "text": "A large box",
+              "isCorrect": false
+            },
+            {
+              "text": "A prescription",
+              "isCorrect": false
+            },
+            {
+              "text": "The small bottle",
+              "isCorrect": true
+            },
+            {
+              "text": "A thermometer",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The small bottle",
+          "explanation": "The conversation says: The small bottle.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "Where should Nora pay?",
+          "options": [
+            {
+              "text": "At the clinic",
+              "isCorrect": false
+            },
+            {
+              "text": "Outside",
+              "isCorrect": false
+            },
+            {
+              "text": "At the door",
+              "isCorrect": false
+            },
+            {
+              "text": "At the counter",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "At the counter",
+          "explanation": "The conversation says: At the counter.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "What should Nora do if she has questions?",
+          "options": [
+            {
+              "text": "Ask the pharmacist",
+              "isCorrect": true
+            },
+            {
+              "text": "Guess",
+              "isCorrect": false
+            },
+            {
+              "text": "Call her school",
+              "isCorrect": false
+            },
+            {
+              "text": "Read a menu",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Ask the pharmacist",
+          "explanation": "The conversation says: Ask the pharmacist.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "title": "Changing an appointment and checking opening hours",
+      "objective": "Change a simple appointment and understand opening hours.",
+      "content": "Health centre. How can I help? I have an appointment on Thursday at three, but I can't come then. We have Friday at eleven. Is that good for you? Yes, that's fine. What time do you open on Saturday? We open at nine in the morning and close at one. Thank you. My new appointment is Friday at eleven. That's right. Goodbye.",
+      "examples": [
+        "Sam calls the health centre."
+      ],
+      "commonErrors": [
+        "Missing the time or final detail in a short conversation."
+      ],
+      "guidedPractice": "Listen for the main request, key details, and the final arrangement.",
+      "summary": "Change a simple appointment and understand opening hours.",
+      "audio": {
+        "script": "Health centre. How can I help? I have an appointment on Thursday at three, but I can't come then. We have Friday at eleven. Is that good for you? Yes, that's fine. What time do you open on Saturday? We open at nine in the morning and close at one. Thank you. My new appointment is Friday at eleven. That's right. Goodbye.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-health-appointments-04-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Where does Sam call?",
+          "options": [
+            {
+              "text": "The health centre",
+              "isCorrect": true
+            },
+            {
+              "text": "The pharmacy",
+              "isCorrect": false
+            },
+            {
+              "text": "The restaurant",
+              "isCorrect": false
+            },
+            {
+              "text": "The bus station",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The health centre",
+          "explanation": "The conversation says: The health centre.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When is Sam's first appointment?",
+          "options": [
+            {
+              "text": "Friday at eleven",
+              "isCorrect": false
+            },
+            {
+              "text": "Thursday at three",
+              "isCorrect": true
+            },
+            {
+              "text": "Saturday at nine",
+              "isCorrect": false
+            },
+            {
+              "text": "Thursday at one",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Thursday at three",
+          "explanation": "The conversation says: Thursday at three.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Why does Sam call?",
+          "options": [
+            {
+              "text": "He needs a bus",
+              "isCorrect": false
+            },
+            {
+              "text": "He wants medicine",
+              "isCorrect": false
+            },
+            {
+              "text": "He cannot come to his appointment time",
+              "isCorrect": true
+            },
+            {
+              "text": "He is asking for directions",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "He cannot come to his appointment time",
+          "explanation": "The conversation says: He cannot come to his appointment time.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What new time is offered?",
+          "options": [
+            {
+              "text": "Friday at three",
+              "isCorrect": false
+            },
+            {
+              "text": "Saturday at eleven",
+              "isCorrect": false
+            },
+            {
+              "text": "Thursday at nine",
+              "isCorrect": false
+            },
+            {
+              "text": "Friday at eleven",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "Friday at eleven",
+          "explanation": "The conversation says: Friday at eleven.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Sam accept the new time?",
+          "options": [
+            {
+              "text": "Yes",
+              "isCorrect": true
+            },
+            {
+              "text": "No",
+              "isCorrect": false
+            },
+            {
+              "text": "He asks to cancel",
+              "isCorrect": false
+            },
+            {
+              "text": "He will decide next week",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Yes",
+          "explanation": "The conversation says: Yes.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What day does Sam ask about?",
+          "options": [
+            {
+              "text": "Sunday",
+              "isCorrect": false
+            },
+            {
+              "text": "Saturday",
+              "isCorrect": true
+            },
+            {
+              "text": "Monday",
+              "isCorrect": false
+            },
+            {
+              "text": "Tuesday",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Saturday",
+          "explanation": "The conversation says: Saturday.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time does the centre open on Saturday?",
+          "options": [
+            {
+              "text": "Eight in the morning",
+              "isCorrect": false
+            },
+            {
+              "text": "Eleven",
+              "isCorrect": false
+            },
+            {
+              "text": "Nine in the morning",
+              "isCorrect": true
+            },
+            {
+              "text": "One in the afternoon",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Nine in the morning",
+          "explanation": "The conversation says: Nine in the morning.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time does it close?",
+          "options": [
+            {
+              "text": "Nine",
+              "isCorrect": false
+            },
+            {
+              "text": "Three",
+              "isCorrect": false
+            },
+            {
+              "text": "Eleven",
+              "isCorrect": false
+            },
+            {
+              "text": "One",
+              "isCorrect": true
+            }
+          ],
+          "correctAnswer": "One",
+          "explanation": "The conversation says: One.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "Who speaks with Sam?",
+          "options": [
+            {
+              "text": "The receptionist",
+              "isCorrect": true
+            },
+            {
+              "text": "A nurse",
+              "isCorrect": false
+            },
+            {
+              "text": "A pharmacist",
+              "isCorrect": false
+            },
+            {
+              "text": "A friend",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "The receptionist",
+          "explanation": "The conversation says: The receptionist.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        },
+        {
+          "questionText": "What is Sam's new appointment?",
+          "options": [
+            {
+              "text": "Thursday at three",
+              "isCorrect": false
+            },
+            {
+              "text": "Friday at eleven",
+              "isCorrect": true
+            },
+            {
+              "text": "Saturday at one",
+              "isCorrect": false
+            },
+            {
+              "text": "Friday at three",
+              "isCorrect": false
+            }
+          ],
+          "correctAnswer": "Friday at eleven",
+          "explanation": "The conversation says: Friday at eleven.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "medium"
+        }
+      ]
+    }
+  ]
+}

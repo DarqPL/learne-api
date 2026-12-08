@@ -1,0 +1,236 @@
+{
+  "version": 2,
+  "cloudinaryFolder": "learne/listening-audio/a2-health-appointments-v2",
+  "items": [
+    {
+      "lessonId": "Booking a doctor's appointment",
+      "id": "Booking a doctor's appointment",
+      "fileName": "listen-a2-health-appointments-01-v2.mp3",
+      "participants": [
+        "Mia",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about book a simple appointment and confirm its time. Mia and Ben are speaking. Mia speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello, I'd like to book a doctor's appointment."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Of course. Is Tuesday at ten or Wednesday at two better for you?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Tuesday at ten, please."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Can I have your name and phone number?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I'm Mia Green. My number ends in four eight two one."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Thank you. That's Tuesday at ten."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, thank you."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796322139/learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-01-v2.mp3"
+    },
+    {
+      "lessonId": "Describing common symptoms",
+      "id": "Describing common symptoms",
+      "fileName": "listen-a2-health-appointments-02-v2.mp3",
+      "participants": [
+        "Mia",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about describe simple, everyday symptoms at a clinic. Mia and Ben are speaking. Ben speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Good morning. How can I help?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I have a headache and a sore throat today."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Do you have a cough?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "No, I don't. It started yesterday evening."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Please wait in the waiting room. The doctor will see you soon."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Where is the waiting room?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Through the door on the left."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796322141/learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-02-v2.mp3"
+    },
+    {
+      "lessonId": "Asking a pharmacist about medicine",
+      "id": "Asking a pharmacist about medicine",
+      "fileName": "listen-a2-health-appointments-03-v2.mp3",
+      "participants": [
+        "Mia",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about ask for general information about a non-prescription product. Mia and Ben are speaking. Mia speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello. I have a dry cough. Is there something for a cough without a prescription?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes. Here is a cough medicine. Please read the label, and ask me if you have questions."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Do you have a small bottle?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, we do."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I'll take the small bottle. Where do I pay?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "At the counter, please."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796322143/learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-03-v2.mp3"
+    },
+    {
+      "lessonId": "Changing an appointment and checking opening hours",
+      "id": "Changing an appointment and checking opening hours",
+      "fileName": "listen-a2-health-appointments-04-v2.mp3",
+      "participants": [
+        "Mia",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about change a simple appointment and understand opening hours. Mia and Ben are speaking. Ben speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Health centre. How can I help?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "I have an appointment on Thursday at three, but I can't come then."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "We have Friday at eleven. Is that good for you?"
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, that's fine. What time do you open on Saturday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "We open at nine in the morning and close at one."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you. My new appointment is Friday at eleven."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "That's right. Goodbye."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796322145/learne/listening-audio/a2-health-appointments-v2/listen-a2-health-appointments-04-v2.mp3"
+    }
+  ]
+}

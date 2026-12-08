@@ -1,0 +1,87 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "weather-and-weekend-plans",
+  "topicName": "Weather and Weekend Plans",
+  "topicOrder": 7,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Understanding a simple weather forecast",
+      "questionCount": 10,
+      "audioFile": "listen-a2-weather-weekend-01-v2.mp3"
+    },
+    {
+      "title": "Arranging a weekend meet-up",
+      "questionCount": 10,
+      "audioFile": "listen-a2-weather-weekend-02-v2.mp3"
+    },
+    {
+      "title": "Changing an outdoor plan because of rain",
+      "questionCount": 10,
+      "audioFile": "listen-a2-weather-weekend-03-v2.mp3"
+    },
+    {
+      "title": "Talking about a recent weekend activity",
+      "questionCount": 10,
+      "audioFile": "listen-a2-weather-weekend-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-weather-weekend-01-v2.mp3",
+      "bytes": 311132,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-weather-weekend-v2\\listen-a2-weather-weekend-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-weather-weekend-02-v2.mp3",
+      "bytes": 297452,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-weather-weekend-v2\\listen-a2-weather-weekend-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-weather-weekend-03-v2.mp3",
+      "bytes": 291836,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-weather-weekend-v2\\listen-a2-weather-weekend-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-weather-weekend-04-v2.mp3",
+      "bytes": 283628,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-weather-weekend-v2\\listen-a2-weather-weekend-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "sqlBytes": 33404,
+  "status": "APPLIED",
+  "sqlGenerated": true,
+  "approvalRequired": false,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1645,
+  "verifiedTopicRevisionId": 270,
+  "verification": {
+    "topicCount": 7,
+    "topicRevisionSnapshotCount": 7,
+    "matchingTopicRevisionSnapshots": 7,
+    "lessonCount": 4,
+    "lessonRevisionCount": 4,
+    "questionCount": 40,
+    "questionRevisionCount": 40,
+    "optionCount": 160,
+    "optionRevisionCount": 160,
+    "uniqueAudioPublicIds": 4,
+    "uniqueAudioUrls": 4,
+    "secureAudioLessonRevisionRows": 4,
+    "invalidQuestionOptionSets": 0,
+    "lessonSnapshotMismatches": 0,
+    "questionSnapshotMismatches": 0,
+    "optionSnapshotMismatches": 0,
+    "sourceRevisionAudioMismatches": 0,
+    "optionOrderRepairRows": 160
+  },
+  "sqlArtifactUpdatedAfterApplication": true,
+  "sqlArtifactUpdateNote": "Post-apply verification found the first SQL attempt rolled back on a missing source option ID. The corrected append committed, but option revision order indexes were one below source. The renderer and append artifact were fixed; a guarded dev-only repair aligned 160 question_option_revisions.order_index values with their linked question_options. No other topic-7 option fields were changed. Final verification reports zero source/revision mismatches."
+}

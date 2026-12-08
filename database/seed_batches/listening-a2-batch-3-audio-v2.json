@@ -1,0 +1,199 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "lessonId": "Choosing a present",
+      "fileName": "listen-a2-shopping-services-01-v2.mp3",
+      "participants": [
+        "Mia",
+        "Tom"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This is Mia and Tom. Mia speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "Tom's birthday is next week. What present should we get?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Mia likes cooking, so let's choose this recipe book. It costs twelve pounds."
+        },
+        {
+          "speaker": "female",
+          "name": "Mia",
+          "voice": "en-US-AriaNeural",
+          "text": "The blue bag is eighteen pounds, but she already has a bag."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Then the book is better. She can use it to make new dishes."
+        }
+      ]
+    },
+    {
+      "lessonId": "Returning an item",
+      "fileName": "listen-a2-shopping-services-02-v2.mp3",
+      "participants": [
+        "Alex",
+        "Shop assistant"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This is Alex and Shop assistant. Alex speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "I bought this jacket on Monday, but the zip is broken."
+        },
+        {
+          "speaker": "female",
+          "name": "Shop assistant",
+          "voice": "en-US-AriaNeural",
+          "text": "I'm sorry. Do you have the receipt?"
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, here it is."
+        },
+        {
+          "speaker": "female",
+          "name": "Shop assistant",
+          "voice": "en-US-AriaNeural",
+          "text": "Would you like to exchange it for another jacket or get a refund?"
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "An exchange, please."
+        },
+        {
+          "speaker": "female",
+          "name": "Shop assistant",
+          "voice": "en-US-AriaNeural",
+          "text": "I'll get you a new one in the same size."
+        }
+      ]
+    },
+    {
+      "lessonId": "Booking a hair appointment",
+      "fileName": "listen-a2-shopping-services-03-v2.mp3",
+      "participants": [
+        "Nina",
+        "Salon receptionist"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This is Nina and Salon receptionist. Nina speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello, I'd like to book a haircut. Do you have anything on Thursday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Salon receptionist",
+          "voice": "en-US-GuyNeural",
+          "text": "We have a free time at three thirty."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Is there a time after four?"
+        },
+        {
+          "speaker": "male",
+          "name": "Salon receptionist",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, four fifteen is free."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "That works for me."
+        },
+        {
+          "speaker": "male",
+          "name": "Salon receptionist",
+          "voice": "en-US-GuyNeural",
+          "text": "The haircut takes about forty minutes. We'll see you Thursday at four fifteen."
+        }
+      ]
+    },
+    {
+      "lessonId": "Asking about a service",
+      "fileName": "listen-a2-shopping-services-04-v2.mp3",
+      "participants": [
+        "Sam",
+        "Repair café worker"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This is Sam and Repair café worker. Sam speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Hello, what time is the repair café open on Saturdays?"
+        },
+        {
+          "speaker": "female",
+          "name": "Repair café worker",
+          "voice": "en-US-AriaNeural",
+          "text": "We are open from nine until five."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I need to book a place?"
+        },
+        {
+          "speaker": "female",
+          "name": "Repair café worker",
+          "voice": "en-US-AriaNeural",
+          "text": "No, you can come in without an appointment."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "How much is a simple bike check?"
+        },
+        {
+          "speaker": "female",
+          "name": "Repair café worker",
+          "voice": "en-US-AriaNeural",
+          "text": "It costs fifteen pounds."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Great. I'll come on Saturday morning."
+        }
+      ]
+    }
+  ]
+}

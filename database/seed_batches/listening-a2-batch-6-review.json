@@ -1,0 +1,82 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "home-and-neighbourhood",
+  "topicName": "Home and Neighbourhood",
+  "topicOrder": 6,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Describing rooms at home",
+      "questionCount": 10,
+      "audioFile": "listen-a2-home-neighbourhood-01-v2.mp3"
+    },
+    {
+      "title": "Finding a familiar place nearby",
+      "questionCount": 10,
+      "audioFile": "listen-a2-home-neighbourhood-02-v2.mp3"
+    },
+    {
+      "title": "Giving walking directions to the park",
+      "questionCount": 10,
+      "audioFile": "listen-a2-home-neighbourhood-03-v2.mp3"
+    },
+    {
+      "title": "Talking about local facilities and neighbours",
+      "questionCount": 10,
+      "audioFile": "listen-a2-home-neighbourhood-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-home-neighbourhood-01-v2.mp3",
+      "bytes": 244172,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-home-neighbourhood-v2\\listen-a2-home-neighbourhood-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-home-neighbourhood-02-v2.mp3",
+      "bytes": 230204,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-home-neighbourhood-v2\\listen-a2-home-neighbourhood-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-home-neighbourhood-03-v2.mp3",
+      "bytes": 237116,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-home-neighbourhood-v2\\listen-a2-home-neighbourhood-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-home-neighbourhood-04-v2.mp3",
+      "bytes": 271388,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-home-neighbourhood-v2\\listen-a2-home-neighbourhood-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "sqlBytes": 31824,
+  "status": "APPLIED",
+  "sqlGenerated": true,
+  "approvalRequired": false,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1643,
+  "verifiedTopicRevisionId": 268,
+  "verification": {
+    "topicCount": 6,
+    "topicRevisionSnapshotCount": 6,
+    "lessonCount": 4,
+    "lessonRevisionCount": 4,
+    "questionCount": 40,
+    "questionRevisionCount": 40,
+    "optionCount": 160,
+    "optionRevisionCount": 160,
+    "uniqueAudioPublicIds": 4,
+    "secureAudioLessonRevisionRows": 4,
+    "invalidQuestionOptionSets": 0,
+    "sourceRevisionAudioMismatches": 0
+  },
+  "sqlArtifactUpdatedAfterApplication": true,
+  "sqlArtifactUpdateNote": "Final review strengthened only the pre-append topic revision snapshot count guard and regenerated the SQL artifact. The insert payload is unchanged from the applied artifact. The dev append was not rerun and no database rows were changed after post-apply verification.",
+  "appliedSqlBytes": 31657
+}

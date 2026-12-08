@@ -1,0 +1,626 @@
+{
+  "course": {
+    "name": "A2 Listening: Everyday Conversations with Tran Quoc Anh",
+    "description": "Practical A2 listening in familiar everyday situations.",
+    "teacherEmail": "tran.quoc.anh@learne.local",
+    "level": "A2",
+    "type": "LISTENING",
+    "status": "DRAFT",
+    "pricingType": "PAID"
+  },
+  "topicId": "work-and-daily-routines",
+  "topicName": "Work and Daily Routines",
+  "topicDescription": "Understand simple workplace routines, common tasks, shift times, and how to ask a colleague for help.",
+  "orderIndex": 9,
+  "audioV2Manifest": "database/seed_batches/listening-a2-batch-9-audio-v2.json",
+  "lessons": [
+    {
+      "title": "Talking about a usual workday",
+      "objective": "Identify common workdays, start and finish times, and a simple daily routine.",
+      "content": "Ben tells Maria about his usual workday at an office. He works Monday to Friday, starts at eight thirty, and finishes at four thirty. He takes lunch from twelve to twelve thirty, checks the messages on his desk first, and works from home on Friday afternoon.",
+      "examples": [
+        "I usually start at eight thirty.",
+        "I work from home on Friday afternoon."
+      ],
+      "commonErrors": [
+        "Confusing Ben's start time with his finish time.",
+        "Thinking that Ben is in the office on Friday afternoon."
+      ],
+      "guidedPractice": "Listen for Ben's workdays, times, lunch break, first task, and Friday plan.",
+      "summary": "Ask and answer simple questions about a colleague's usual workday.",
+      "audio": {
+        "script": "Hi Ben, is this your usual workday? Yes. I work Monday to Friday. What time do you start? At half past eight. And when do you finish? At half past four. Do you take lunch at twelve? Yes, from twelve to half past twelve. What do you do first? I check the messages on my desk. Do you work in this office every day? Yes, except Friday afternoon, when I work from home. Oh, right. So tomorrow is Thursday, and you are here all day. That's right. Thanks, Ben.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-work-routines-01-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which days does Ben usually work?",
+          "options": [
+            {"text": "Monday to Friday", "isCorrect": true},
+            {"text": "Tuesday to Saturday", "isCorrect": false},
+            {"text": "Saturday and Sunday", "isCorrect": false},
+            {"text": "Monday, Wednesday, and Friday", "isCorrect": false}
+          ],
+          "correctAnswer": "Monday to Friday",
+          "explanation": "Ben says that he works Monday to Friday.",
+          "knowledgePoint": "listening for workdays",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time does Ben start work?",
+          "options": [
+            {"text": "Eight thirty", "isCorrect": true},
+            {"text": "Eight o'clock", "isCorrect": false},
+            {"text": "Half past seven", "isCorrect": false},
+            {"text": "Nine thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "Eight thirty",
+          "explanation": "Ben says he starts at half past eight.",
+          "knowledgePoint": "listening for a start time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When does Ben finish work?",
+          "options": [
+            {"text": "Four thirty", "isCorrect": true},
+            {"text": "Three thirty", "isCorrect": false},
+            {"text": "Four o'clock", "isCorrect": false},
+            {"text": "Five thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "Four thirty",
+          "explanation": "Ben says he finishes at half past four.",
+          "knowledgePoint": "listening for a finish time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When does Ben take his lunch break?",
+          "options": [
+            {"text": "From twelve to twelve thirty", "isCorrect": true},
+            {"text": "From eleven to eleven thirty", "isCorrect": false},
+            {"text": "From twelve thirty to one", "isCorrect": false},
+            {"text": "From one to one thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "From twelve to twelve thirty",
+          "explanation": "Ben says his lunch break is from twelve to half past twelve.",
+          "knowledgePoint": "listening for break times",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Ben do first at work?",
+          "options": [
+            {"text": "Checks the messages on his desk", "isCorrect": true},
+            {"text": "Makes lunch for everyone", "isCorrect": false},
+            {"text": "Calls Maria at home", "isCorrect": false},
+            {"text": "Cleans the office windows", "isCorrect": false}
+          ],
+          "correctAnswer": "Checks the messages on his desk",
+          "explanation": "Ben says he checks the messages on his desk first.",
+          "knowledgePoint": "listening for a routine task",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where does Ben usually work?",
+          "options": [
+            {"text": "In an office", "isCorrect": true},
+            {"text": "In a school", "isCorrect": false},
+            {"text": "At a train station", "isCorrect": false},
+            {"text": "In a restaurant", "isCorrect": false}
+          ],
+          "correctAnswer": "In an office",
+          "explanation": "Maria asks if Ben works in this office every day.",
+          "knowledgePoint": "listening for a workplace",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When does Ben work from home?",
+          "options": [
+            {"text": "Friday afternoon", "isCorrect": true},
+            {"text": "Monday morning", "isCorrect": false},
+            {"text": "Tuesday afternoon", "isCorrect": false},
+            {"text": "Thursday morning", "isCorrect": false}
+          ],
+          "correctAnswer": "Friday afternoon",
+          "explanation": "Ben says he works from home on Friday afternoon.",
+          "knowledgePoint": "listening for a day and time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time does Ben's lunch break end?",
+          "options": [
+            {"text": "Twelve thirty", "isCorrect": true},
+            {"text": "Twelve o'clock", "isCorrect": false},
+            {"text": "One o'clock", "isCorrect": false},
+            {"text": "One thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "Twelve thirty",
+          "explanation": "Ben says lunch is from twelve to half past twelve.",
+          "knowledgePoint": "listening for an end time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which day is tomorrow in their conversation?",
+          "options": [
+            {"text": "Thursday", "isCorrect": true},
+            {"text": "Monday", "isCorrect": false},
+            {"text": "Wednesday", "isCorrect": false},
+            {"text": "Friday", "isCorrect": false}
+          ],
+          "correctAnswer": "Thursday",
+          "explanation": "Maria says that tomorrow is Thursday.",
+          "knowledgePoint": "listening for a day",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Will Ben be in the office on Friday afternoon?",
+          "options": [
+            {"text": "No, he will work from home", "isCorrect": true},
+            {"text": "Yes, he will be there all afternoon", "isCorrect": false},
+            {"text": "No, he will finish work at lunch", "isCorrect": false},
+            {"text": "Yes, he will start work then", "isCorrect": false}
+          ],
+          "correctAnswer": "No, he will work from home",
+          "explanation": "Ben says he works from home on Friday afternoon.",
+          "knowledgePoint": "understanding a work arrangement",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Asking for help with a routine task",
+      "objective": "Understand a simple request and the steps for preparing a daily list.",
+      "content": "Tom asks Ana to explain a routine task at work. He copies names from a page onto a blue sheet, writes the date at the top, and puts it in a green folder on the top shelf near the door before eleven thirty.",
+      "examples": [
+        "Could you show me how to prepare the morning list?",
+        "Put the green folder on the top shelf."
+      ],
+      "commonErrors": [
+        "Putting the sheet in the blue folder instead of the green one.",
+        "Leaving the folder on the desk instead of the top shelf."
+      ],
+      "guidedPractice": "Listen for what Tom copies, where he writes it, and where the folder goes.",
+      "summary": "Ask a colleague to explain a routine task and follow simple steps.",
+      "audio": {
+        "script": "Hi Ana. Can you show me how to prepare the morning list? Of course. Copy the names from this page onto the blue sheet. Then put the sheet in the green folder. Where do I leave the folder? On the top shelf near the door. Do I do this before lunch? Yes, please finish by eleven thirty. Should I write the date? Yes, write today's date at the top. Do I need to call anyone? No, just leave the folder on the shelf. Thanks. Could you check the first page with me? Sure, let's look at it now.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-work-routines-02-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "What does Tom ask Ana to explain?",
+          "options": [
+            {"text": "How to prepare the morning list", "isCorrect": true},
+            {"text": "How to book a meeting room", "isCorrect": false},
+            {"text": "How to order lunch", "isCorrect": false},
+            {"text": "How to travel to the office", "isCorrect": false}
+          ],
+          "correctAnswer": "How to prepare the morning list",
+          "explanation": "Tom asks Ana how to prepare the morning list.",
+          "knowledgePoint": "listening for a task",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Tom copy?",
+          "options": [
+            {"text": "The names", "isCorrect": true},
+            {"text": "The phone numbers", "isCorrect": false},
+            {"text": "The meeting times", "isCorrect": false},
+            {"text": "The office address", "isCorrect": false}
+          ],
+          "correctAnswer": "The names",
+          "explanation": "Ana tells Tom to copy the names from the page.",
+          "knowledgePoint": "listening for information",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where does Tom copy the names from?",
+          "options": [
+            {"text": "From a page", "isCorrect": true},
+            {"text": "From a blue folder", "isCorrect": false},
+            {"text": "From a phone message", "isCorrect": false},
+            {"text": "From a calendar", "isCorrect": false}
+          ],
+          "correctAnswer": "From a page",
+          "explanation": "Ana says to copy the names from this page.",
+          "knowledgePoint": "listening for a source",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What color is the sheet?",
+          "options": [
+            {"text": "Blue", "isCorrect": true},
+            {"text": "Green", "isCorrect": false},
+            {"text": "Yellow", "isCorrect": false},
+            {"text": "White", "isCorrect": false}
+          ],
+          "correctAnswer": "Blue",
+          "explanation": "Ana says to use the blue sheet.",
+          "knowledgePoint": "listening for a color",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What color is the folder?",
+          "options": [
+            {"text": "Green", "isCorrect": true},
+            {"text": "Blue", "isCorrect": false},
+            {"text": "Red", "isCorrect": false},
+            {"text": "Black", "isCorrect": false}
+          ],
+          "correctAnswer": "Green",
+          "explanation": "Ana tells Tom to put the sheet in the green folder.",
+          "knowledgePoint": "listening for a color",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where should Tom leave the folder?",
+          "options": [
+            {"text": "On the top shelf near the door", "isCorrect": true},
+            {"text": "Under the desk", "isCorrect": false},
+            {"text": "On the chair by the window", "isCorrect": false},
+            {"text": "In the kitchen cupboard", "isCorrect": false}
+          ],
+          "correctAnswer": "On the top shelf near the door",
+          "explanation": "Ana says the folder goes on the top shelf near the door.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "By what time should Tom finish?",
+          "options": [
+            {"text": "Eleven thirty", "isCorrect": true},
+            {"text": "Ten thirty", "isCorrect": false},
+            {"text": "Twelve thirty", "isCorrect": false},
+            {"text": "One thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "Eleven thirty",
+          "explanation": "Ana asks Tom to finish by eleven thirty.",
+          "knowledgePoint": "listening for a deadline",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What should Tom write at the top of the sheet?",
+          "options": [
+            {"text": "Today's date", "isCorrect": true},
+            {"text": "Ana's address", "isCorrect": false},
+            {"text": "The lunch menu", "isCorrect": false},
+            {"text": "Tomorrow's time", "isCorrect": false}
+          ],
+          "correctAnswer": "Today's date",
+          "explanation": "Ana says to write today's date at the top.",
+          "knowledgePoint": "listening for an instruction",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Tom need to call anyone?",
+          "options": [
+            {"text": "No, he only leaves the folder on the shelf", "isCorrect": true},
+            {"text": "Yes, he calls Ana before work", "isCorrect": false},
+            {"text": "Yes, he calls everyone on the list", "isCorrect": false},
+            {"text": "No, he takes the folder home", "isCorrect": false}
+          ],
+          "correctAnswer": "No, he only leaves the folder on the shelf",
+          "explanation": "Ana says Tom does not need to call anyone.",
+          "knowledgePoint": "understanding a simple instruction",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Tom ask Ana to check with him?",
+          "options": [
+            {"text": "The first page", "isCorrect": true},
+            {"text": "The green folder", "isCorrect": false},
+            {"text": "The office door", "isCorrect": false},
+            {"text": "The lunch time", "isCorrect": false}
+          ],
+          "correctAnswer": "The first page",
+          "explanation": "Tom asks Ana to check the first page with him.",
+          "knowledgePoint": "listening for a request",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Changing a work shift",
+      "objective": "Understand a simple shift swap and confirm the days and times.",
+      "content": "Nina and Sam agree to change two shifts next week. Nina will work Sam's Thursday morning shift from nine to one, and Sam will take Nina's Friday afternoon shift from one to five. Nina will speak to their team leader, Rosa, before lunch tomorrow and add the change to the shared calendar.",
+      "examples": [
+        "Could we change our shifts next week?",
+        "I will work Friday from one to five."
+      ],
+      "commonErrors": [
+        "Mixing up which colleague works Thursday and Friday.",
+        "Confusing the morning shift with the afternoon shift."
+      ],
+      "guidedPractice": "Listen for who takes each shift and when Nina will tell Rosa.",
+      "summary": "Ask a colleague to swap shifts and confirm the new arrangement.",
+      "audio": {
+        "script": "Hi Sam, could we change our shifts next week? Maybe. What do you need? I can work your Thursday morning shift if you take my Friday afternoon shift. What time is Thursday? From nine to one. And Friday afternoon? From one to five. Yes, I can do Friday. Thank you. So I will work Friday from one to five, and you will work Thursday from nine to one. Right. Should we tell Rosa, our team leader? Yes, I'll speak to her before lunch tomorrow. Great. We can write the change on the shared calendar too. Good idea. I'll add it now.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-work-routines-03-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "When will the shift change happen?",
+          "options": [
+            {"text": "Next week", "isCorrect": true},
+            {"text": "This morning", "isCorrect": false},
+            {"text": "Next month", "isCorrect": false},
+            {"text": "Yesterday", "isCorrect": false}
+          ],
+          "correctAnswer": "Next week",
+          "explanation": "Nina asks to change their shifts next week.",
+          "knowledgePoint": "listening for a time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which shift will Nina work?",
+          "options": [
+            {"text": "Sam's Thursday morning shift", "isCorrect": true},
+            {"text": "Sam's Friday afternoon shift", "isCorrect": false},
+            {"text": "Rosa's Monday morning shift", "isCorrect": false},
+            {"text": "Her own Friday morning shift", "isCorrect": false}
+          ],
+          "correctAnswer": "Sam's Thursday morning shift",
+          "explanation": "Nina says she can work Sam's Thursday morning shift.",
+          "knowledgePoint": "listening for a work arrangement",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time is the Thursday shift?",
+          "options": [
+            {"text": "Nine to one", "isCorrect": true},
+            {"text": "Eight to twelve", "isCorrect": false},
+            {"text": "One to five", "isCorrect": false},
+            {"text": "Ten to two", "isCorrect": false}
+          ],
+          "correctAnswer": "Nine to one",
+          "explanation": "Sam says the Thursday shift is from nine to one.",
+          "knowledgePoint": "listening for shift times",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which shift will Sam take?",
+          "options": [
+            {"text": "Nina's Friday afternoon shift", "isCorrect": true},
+            {"text": "Nina's Thursday morning shift", "isCorrect": false},
+            {"text": "Rosa's Friday morning shift", "isCorrect": false},
+            {"text": "His own Monday afternoon shift", "isCorrect": false}
+          ],
+          "correctAnswer": "Nina's Friday afternoon shift",
+          "explanation": "Nina asks Sam to take her Friday afternoon shift.",
+          "knowledgePoint": "listening for a work arrangement",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time is the Friday shift?",
+          "options": [
+            {"text": "One to five", "isCorrect": true},
+            {"text": "Nine to one", "isCorrect": false},
+            {"text": "Eight to twelve", "isCorrect": false},
+            {"text": "Two to six", "isCorrect": false}
+          ],
+          "correctAnswer": "One to five",
+          "explanation": "Sam says the Friday afternoon shift is from one to five.",
+          "knowledgePoint": "listening for shift times",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who is their team leader?",
+          "options": [
+            {"text": "Rosa", "isCorrect": true},
+            {"text": "Maria", "isCorrect": false},
+            {"text": "Ana", "isCorrect": false},
+            {"text": "Maya", "isCorrect": false}
+          ],
+          "correctAnswer": "Rosa",
+          "explanation": "They say that Rosa is their team leader.",
+          "knowledgePoint": "listening for a person",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who will speak to Rosa?",
+          "options": [
+            {"text": "Nina", "isCorrect": true},
+            {"text": "Sam", "isCorrect": false},
+            {"text": "Maria", "isCorrect": false},
+            {"text": "Ana", "isCorrect": false}
+          ],
+          "correctAnswer": "Nina",
+          "explanation": "Nina says she will speak to Rosa.",
+          "knowledgePoint": "listening for a speaker",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When will Nina speak to Rosa?",
+          "options": [
+            {"text": "Before lunch tomorrow", "isCorrect": true},
+            {"text": "After work today", "isCorrect": false},
+            {"text": "Next Friday evening", "isCorrect": false},
+            {"text": "Before lunch next week", "isCorrect": false}
+          ],
+          "correctAnswer": "Before lunch tomorrow",
+          "explanation": "Nina says she will speak to Rosa before lunch tomorrow.",
+          "knowledgePoint": "listening for a time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where will they write the shift change?",
+          "options": [
+            {"text": "On the shared calendar", "isCorrect": true},
+            {"text": "On the lunch menu", "isCorrect": false},
+            {"text": "In a personal letter", "isCorrect": false},
+            {"text": "On the office door", "isCorrect": false}
+          ],
+          "correctAnswer": "On the shared calendar",
+          "explanation": "They agree to write the change on the shared calendar.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Does Sam agree to work Friday?",
+          "options": [
+            {"text": "Yes, he can take the Friday shift", "isCorrect": true},
+            {"text": "No, he needs to work Thursday instead", "isCorrect": false},
+            {"text": "No, he cannot change his shift", "isCorrect": false},
+            {"text": "Yes, but only in the morning", "isCorrect": false}
+          ],
+          "correctAnswer": "Yes, he can take the Friday shift",
+          "explanation": "Sam says he can do Friday.",
+          "knowledgePoint": "understanding an agreement",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Getting help with a small work problem",
+      "objective": "Understand a minor printer-paper problem and find a colleague who can help.",
+      "content": "At work, Jay cannot find extra paper for the office printer, so he asks Maya for help. The paper is in the small supply cupboard next to the meeting room, on the middle shelf. Maya has the cupboard key and is at the front desk until nine thirty.",
+      "examples": [
+        "I can't find the extra paper for the printer.",
+        "Maya has the key and is at the front desk."
+      ],
+      "commonErrors": [
+        "Looking on the top shelf instead of the middle shelf.",
+        "Going to the large cupboard instead of the small one."
+      ],
+      "guidedPractice": "Listen for what Jay needs, where it is, and who can open the cupboard.",
+      "summary": "Describe a small workplace problem and ask a colleague who can help.",
+      "audio": {
+        "script": "Hi Maya, I can't find the extra paper for the printer. Could you help me? There is a pack in the supply cupboard. Which cupboard? The small one next to the meeting room. Is it on the top shelf? No, it is on the middle shelf, beside the notebooks. Should I bring one pack to the printer? Yes, please. We need to print the staff list before ten. Do you know who can open the cupboard? I have the key. I am at the front desk until half past nine. Thanks. I will get the paper now. Good. Please leave the spare pack in the cupboard.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-work-routines-04-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "What does Jay need for the printer?",
+          "options": [
+            {"text": "Extra paper", "isCorrect": true},
+            {"text": "A new desk", "isCorrect": false},
+            {"text": "A blue folder", "isCorrect": false},
+            {"text": "A phone number", "isCorrect": false}
+          ],
+          "correctAnswer": "Extra paper",
+          "explanation": "Jay says he cannot find the extra paper for the printer.",
+          "knowledgePoint": "listening for an item",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is the paper?",
+          "options": [
+            {"text": "In the supply cupboard", "isCorrect": true},
+            {"text": "On Jay's desk", "isCorrect": false},
+            {"text": "In the meeting room", "isCorrect": false},
+            {"text": "At the front door", "isCorrect": false}
+          ],
+          "correctAnswer": "In the supply cupboard",
+          "explanation": "Maya says there is a pack in the supply cupboard.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which cupboard should Jay use?",
+          "options": [
+            {"text": "The small one next to the meeting room", "isCorrect": true},
+            {"text": "The large one near the front desk", "isCorrect": false},
+            {"text": "The blue one beside the door", "isCorrect": false},
+            {"text": "The one in the kitchen", "isCorrect": false}
+          ],
+          "correctAnswer": "The small one next to the meeting room",
+          "explanation": "Maya identifies the small cupboard next to the meeting room.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is the paper on the shelf?",
+          "options": [
+            {"text": "On the middle shelf", "isCorrect": true},
+            {"text": "On the top shelf", "isCorrect": false},
+            {"text": "On the bottom shelf", "isCorrect": false},
+            {"text": "Under the shelf", "isCorrect": false}
+          ],
+          "correctAnswer": "On the middle shelf",
+          "explanation": "Maya says the pack is on the middle shelf.",
+          "knowledgePoint": "listening for a position",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is beside the paper?",
+          "options": [
+            {"text": "The notebooks", "isCorrect": true},
+            {"text": "The lunch boxes", "isCorrect": false},
+            {"text": "The cups", "isCorrect": false},
+            {"text": "The coats", "isCorrect": false}
+          ],
+          "correctAnswer": "The notebooks",
+          "explanation": "Maya says the paper is beside the notebooks.",
+          "knowledgePoint": "listening for nearby items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Maya ask Jay to bring?",
+          "options": [
+            {"text": "One pack of paper", "isCorrect": true},
+            {"text": "Two notebooks", "isCorrect": false},
+            {"text": "A new printer", "isCorrect": false},
+            {"text": "The staff list", "isCorrect": false}
+          ],
+          "correctAnswer": "One pack of paper",
+          "explanation": "Maya says to bring one pack to the printer.",
+          "knowledgePoint": "listening for an instruction",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What do they need to print?",
+          "options": [
+            {"text": "The staff list", "isCorrect": true},
+            {"text": "The lunch menu", "isCorrect": false},
+            {"text": "A meeting invitation", "isCorrect": false},
+            {"text": "A travel ticket", "isCorrect": false}
+          ],
+          "correctAnswer": "The staff list",
+          "explanation": "Maya says they need to print the staff list.",
+          "knowledgePoint": "listening for a task",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When do they need to print the staff list?",
+          "options": [
+            {"text": "Before ten", "isCorrect": true},
+            {"text": "After twelve", "isCorrect": false},
+            {"text": "Before nine", "isCorrect": false},
+            {"text": "At half past one", "isCorrect": false}
+          ],
+          "correctAnswer": "Before ten",
+          "explanation": "Maya says they need to print it before ten.",
+          "knowledgePoint": "listening for a deadline",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who has the cupboard key?",
+          "options": [
+            {"text": "Maya", "isCorrect": true},
+            {"text": "Jay", "isCorrect": false},
+            {"text": "Ben", "isCorrect": false},
+            {"text": "Tom", "isCorrect": false}
+          ],
+          "correctAnswer": "Maya",
+          "explanation": "Maya says she has the key.",
+          "knowledgePoint": "listening for a person",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is Maya until half past nine?",
+          "options": [
+            {"text": "At the front desk", "isCorrect": true},
+            {"text": "In the meeting room", "isCorrect": false},
+            {"text": "At home", "isCorrect": false},
+            {"text": "In the supply cupboard", "isCorrect": false}
+          ],
+          "correctAnswer": "At the front desk",
+          "explanation": "Maya says she is at the front desk until half past nine.",
+          "knowledgePoint": "listening for a place and time",
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}

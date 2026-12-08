@@ -1,0 +1,57 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "travel-and-transport",
+  "topicName": "Travel and Transport",
+  "topicOrder": 2,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "A platform change",
+      "questionCount": 10,
+      "audioFile": "listen-a2-travel-transport-01-v2.mp3"
+    },
+    {
+      "title": "Checking the bus timetable",
+      "questionCount": 10,
+      "audioFile": "listen-a2-travel-transport-02-v2.mp3"
+    },
+    {
+      "title": "Buying a ticket for a day trip",
+      "questionCount": 10,
+      "audioFile": "listen-a2-travel-transport-03-v2.mp3"
+    },
+    {
+      "title": "A delayed journey",
+      "questionCount": 10,
+      "audioFile": "listen-a2-travel-transport-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-travel-transport-01-v2.mp3",
+      "bytes": 186428,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-travel-transport-v2\\listen-a2-travel-transport-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-travel-transport-02-v2.mp3",
+      "bytes": 175628,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-travel-transport-v2\\listen-a2-travel-transport-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-travel-transport-03-v2.mp3",
+      "bytes": 167852,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-travel-transport-v2\\listen-a2-travel-transport-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-travel-transport-04-v2.mp3",
+      "bytes": 167132,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-travel-transport-v2\\listen-a2-travel-transport-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": false,
+  "sqlApplied": false,
+  "sqlBytes": 28824,
+  "status": "REVIEW_ONLY"
+}
