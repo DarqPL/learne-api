@@ -1,0 +1,307 @@
+{
+  "items": [
+    {
+      "id": "Describing rooms at home",
+      "lessonId": "Describing rooms at home",
+      "fileName": "listen-a2-home-neighbourhood-01-v2.mp3",
+      "participants": [
+        "Maya",
+        "Leo"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Maya shows Leo her new home. Maya and Leo are speaking. Maya speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Welcome to my new home, Leo. The living room is next to the kitchen."
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "It looks bright. Where is your bedroom?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "My bedroom is upstairs, beside the bathroom."
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "Is there a small room for work?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, it is across from my bedroom. I use it as an office."
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "And where do you keep your books?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "They are in the bookcase in the living room."
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "Your home feels warm and quiet."
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you. I like the big windows."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796650505/learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-01-v2.mp3"
+    },
+    {
+      "id": "Finding a familiar place nearby",
+      "lessonId": "Finding a familiar place nearby",
+      "fileName": "listen-a2-home-neighbourhood-02-v2.mp3",
+      "participants": [
+        "Alice",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Alice asks Ben how to find the nearby library. Alice and Ben are speaking. Alice speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi, Ben. Is the library near here?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, it is on Oak Street."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "How do I get there?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Walk straight past the school, then turn left at Pine Road."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Is it far from the school?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "No, the library is next to the school, across from the park."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "What color is its door?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "It is red."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you, Ben. I will walk there now."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "You are welcome, Alice."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796650508/learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-02-v2.mp3"
+    },
+    {
+      "id": "Giving walking directions to the park",
+      "lessonId": "Giving walking directions to the park",
+      "fileName": "listen-a2-home-neighbourhood-03-v2.mp3",
+      "participants": [
+        "Omar",
+        "Lily"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Omar asks Lily how to walk to the park. Omar and Lily are speaking. Omar speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Omar",
+          "voice": "en-US-GuyNeural",
+          "text": "Lily, how do I walk to the park from this corner?"
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Walk straight along Green Street for two blocks."
+        },
+        {
+          "speaker": "male",
+          "name": "Omar",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I turn at the school?"
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes. Turn left at the school and keep walking."
+        },
+        {
+          "speaker": "male",
+          "name": "Omar",
+          "voice": "en-US-GuyNeural",
+          "text": "Is the park far after that?"
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "No. It is on your right, next to a playground."
+        },
+        {
+          "speaker": "male",
+          "name": "Omar",
+          "voice": "en-US-GuyNeural",
+          "text": "Can I see it from the street?"
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, there is a tall gate by the path."
+        },
+        {
+          "speaker": "male",
+          "name": "Omar",
+          "voice": "en-US-GuyNeural",
+          "text": "Thanks, I will walk there now."
+        },
+        {
+          "speaker": "female",
+          "name": "Lily",
+          "voice": "en-US-AriaNeural",
+          "text": "Have a nice afternoon."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796650510/learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-03-v2.mp3"
+    },
+    {
+      "id": "Talking about local facilities and neighbours",
+      "lessonId": "Talking about local facilities and neighbours",
+      "fileName": "listen-a2-home-neighbourhood-04-v2.mp3",
+      "participants": [
+        "Nina",
+        "Tom"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Nina asks Tom about her new neighbour and local places. Nina and Tom are speaking. Nina speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Tom, I have a new neighbour. Where does Sam live?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Sam lives on Maple Street, in the yellow house opposite the park."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Is the community hall near Sam's home?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, it is next to the playground, one street away."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Where is the school?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "The school is at the end of Maple Street, beside the library."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Does Sam live near the community hall?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes. He walks there in five minutes."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "That is close. I will say hello this afternoon."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "I am sure he will be happy to meet you."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796650511/learne/listening-audio/a2-home-neighbourhood-v2/listen-a2-home-neighbourhood-04-v2.mp3"
+    }
+  ],
+  "cloudinaryFolder": "learne/listening-audio/a2-home-neighbourhood-v2"
+}

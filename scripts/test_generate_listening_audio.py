@@ -283,3 +283,103 @@ def test_process_manifest_dry_run_validates_without_audio_or_cloudinary(
     )
 
     assert capsys.readouterr().out == "Validated 1 listening manifest items\n"
+
+
+def test_v2_upload_creates_new_assets_and_requires_secure_urls(monkeypatch, tmp_path):
+    manifest = tmp_path / "v2.json"
+    output_dir = tmp_path / "audio"
+    output_dir.mkdir()
+    for index in range(4):
+        (output_dir / f"lesson-{index}-v2.mp3").write_bytes(b"mp3")
+    data = {
+        "version": 2,
+        "cloudinaryFolder": "learne/listening-audio/a2-pilot-v2",
+        "items": [{
+            "id": f"Lesson {index}",
+            "lessonId": f"Lesson {index}",
+            "fileName": f"lesson-{index}-v2.mp3",
+            "voice": "unused",
+            "transcript": "unused",
+            "audioPublicId": f"old/audio-id-{index}",
+            "audioUrl": f"https://old.example/audio-{index}.mp3",
+        } for index in range(4)],
+    }
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    calls = []
+
+    def fake_upload(path, public_id, overwrite=True):
+        calls.append((public_id, overwrite))
+        return {"public_id": public_id, "secure_url": "https://res.cloudinary.com/new.mp3"}
+
+    monkeypatch.setattr(generate_listening_audio, "upload_audio", fake_upload)
+    monkeypatch.setattr(generate_listening_audio, "configure_cloudinary", lambda env: None)
+    monkeypatch.setattr(generate_listening_audio, "merged_env", lambda _: {key: "set" for key in generate_listening_audio.REQUIRED_CLOUDINARY_ENV})
+    args = SimpleNamespace(manifest=manifest, output_dir=output_dir, env_file=None, folder="learne/listening-audio/a2-pilot-v2", dry_run=False, versioned=True)
+
+    updated = asyncio.run(generate_listening_audio.process_manifest(args))
+
+    assert calls == [(f"learne/listening-audio/a2-pilot-v2/lesson-{index}-v2", False) for index in range(4)]
+    assert updated["items"][0]["audioPublicId"] == calls[0][0]
+    assert updated["items"][0]["audioUrl"].startswith("https://")
+
+
+def test_versioned_upload_accepts_single_replacement_asset(monkeypatch, tmp_path):
+    manifest = tmp_path / "single.json"
+    output_dir = tmp_path / "audio"
+    output_dir.mkdir()
+    (output_dir / "coffee-shop-v3.mp3").write_bytes(b"mp3")
+    data = {"version": 2, "items": [{"id": "coffee shop", "lessonId": "coffee shop", "fileName": "coffee-shop-v3.mp3", "voice": "unused", "transcript": "unused"}]}
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(generate_listening_audio, "upload_audio", lambda path, public_id, overwrite=True: calls.append((public_id, overwrite)) or {"public_id": public_id, "secure_url": "https://res.cloudinary.com/new.mp3"})
+    monkeypatch.setattr(generate_listening_audio, "configure_cloudinary", lambda env: None)
+    monkeypatch.setattr(generate_listening_audio, "merged_env", lambda _: {key: "set" for key in generate_listening_audio.REQUIRED_CLOUDINARY_ENV})
+    args = SimpleNamespace(manifest=manifest, output_dir=output_dir, env_file=None, folder="new/v3", dry_run=False, versioned=True)
+    result = asyncio.run(generate_listening_audio.process_manifest(args))
+    assert calls == [("new/v3/coffee-shop-v3", False)]
+    assert result["items"][0]["audioUrl"].startswith("https://")
+
+
+def test_v2_upload_rejects_missing_secure_url(monkeypatch, tmp_path):
+    manifest = tmp_path / "v2.json"
+    output_dir = tmp_path / "audio"
+    output_dir.mkdir()
+    (output_dir / "lesson-v2.mp3").write_bytes(b"mp3")
+    manifest.write_text(json.dumps({"items": [{"id": f"lesson-{index}", "lessonId": f"lesson-{index}", "fileName": f"lesson-{index}.mp3", "voice": "unused", "transcript": "unused"} for index in range(4)]}), encoding="utf-8")
+    for index in range(4):
+        (output_dir / f"lesson-{index}.mp3").write_bytes(b"mp3")
+    monkeypatch.setattr(generate_listening_audio, "upload_audio", lambda *args, **kwargs: {"public_id": "new/id"})
+    monkeypatch.setattr(generate_listening_audio, "configure_cloudinary", lambda env: None)
+    monkeypatch.setattr(generate_listening_audio, "merged_env", lambda _: {key: "set" for key in generate_listening_audio.REQUIRED_CLOUDINARY_ENV})
+    args = SimpleNamespace(manifest=manifest, output_dir=output_dir, env_file=None, folder="new/folder", dry_run=False, versioned=True)
+
+    with pytest.raises(ValueError, match="secure HTTPS"):
+        asyncio.run(generate_listening_audio.process_manifest(args))
+
+
+def test_v2_upload_failure_does_not_write_partial_manifest(monkeypatch, tmp_path):
+    manifest = tmp_path / "v2.json"
+    output_dir = tmp_path / "audio"
+    output_dir.mkdir()
+    items = [{"id": str(i), "lessonId": str(i), "fileName": f"{i}.mp3", "voice": "unused", "transcript": "unused"} for i in range(4)]
+    for item in items:
+        (output_dir / item["fileName"]).write_bytes(b"mp3")
+    original = {"version": 2, "items": items}
+    manifest.write_text(json.dumps(original), encoding="utf-8")
+    counter = 0
+
+    def upload(*args, **kwargs):
+        nonlocal counter
+        counter += 1
+        if counter == 3:
+            raise RuntimeError("upload failed")
+        return {"public_id": f"new/{counter}", "secure_url": f"https://cdn.example/{counter}.mp3"}
+
+    monkeypatch.setattr(generate_listening_audio, "upload_audio", upload)
+    monkeypatch.setattr(generate_listening_audio, "configure_cloudinary", lambda env: None)
+    monkeypatch.setattr(generate_listening_audio, "merged_env", lambda _: {key: "set" for key in generate_listening_audio.REQUIRED_CLOUDINARY_ENV})
+    args = SimpleNamespace(manifest=manifest, output_dir=output_dir, env_file=None, folder="new/v2", dry_run=False, versioned=True)
+
+    with pytest.raises(RuntimeError, match="upload failed"):
+        asyncio.run(generate_listening_audio.process_manifest(args))
+    assert json.loads(manifest.read_text(encoding="utf-8")) == original

@@ -1,0 +1,101 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "work-and-daily-routines",
+  "topicName": "Work and Daily Routines",
+  "topicOrder": 9,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Talking about a usual workday",
+      "questionCount": 10,
+      "audioFile": "listen-a2-work-routines-01-v2.mp3"
+    },
+    {
+      "title": "Asking for help with a routine task",
+      "questionCount": 10,
+      "audioFile": "listen-a2-work-routines-02-v2.mp3"
+    },
+    {
+      "title": "Changing a work shift",
+      "questionCount": 10,
+      "audioFile": "listen-a2-work-routines-03-v2.mp3"
+    },
+    {
+      "title": "Getting help with a small work problem",
+      "questionCount": 10,
+      "audioFile": "listen-a2-work-routines-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-work-routines-01-v2.mp3",
+      "bytes": 308684,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-work-routines-v2\\listen-a2-work-routines-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-work-routines-02-v2.mp3",
+      "bytes": 303068,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-work-routines-v2\\listen-a2-work-routines-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-work-routines-03-v2.mp3",
+      "bytes": 330140,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-work-routines-v2\\listen-a2-work-routines-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-work-routines-04-v2.mp3",
+      "bytes": 320204,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-work-routines-v2\\listen-a2-work-routines-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "sqlBytes": 35426,
+  "status": "APPLIED",
+  "sqlGenerated": true,
+  "approvalRequired": false,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1647,
+  "verifiedTopicRevisionId": 272,
+  "preflight": {
+    "courseIdentityMatches": 1,
+    "revisionIdentityMatches": 1,
+    "topicCount": 8,
+    "exactPriorTopics": 8,
+    "snapshotCount": 8,
+    "matchingSnapshots": 8,
+    "topic9Conflicts": 0
+  },
+  "verification": {
+    "topicCount": 9,
+    "topicRevisionSnapshotCount": 9,
+    "matchingTopicRevisionSnapshots": 9,
+    "lessonCount": 4,
+    "lessonRevisionCount": 4,
+    "questionCount": 40,
+    "questionRevisionCount": 40,
+    "optionCount": 160,
+    "optionRevisionCount": 160,
+    "uniqueAudioPublicIds": 4,
+    "uniqueAudioUrls": 4,
+    "secureAudioLessonRevisionRows": 4,
+    "invalidQuestionOptionSets": 0,
+    "lessonSnapshotMismatches": 0,
+    "questionSnapshotMismatches": 0,
+    "optionSnapshotMismatches": 0,
+    "sourceRevisionAudioMismatches": 0
+  },
+  "postApplySnapshotGuardVerification": {
+    "exactPriorSnapshotRows": 8,
+    "distinctExactPriorTopics": 8,
+    "allSnapshotRows": 9,
+    "distinctSnapshotTopics": 9
+  },
+  "sqlArtifactUpdatedAfterApplication": true,
+  "sqlArtifactUpdateNote": "After dev application, the preflight guard was strengthened to require eight distinct prior topic snapshots. Read-only post-apply verification confirmed eight exact prior snapshots for eight distinct topics and nine total snapshots for nine distinct topics. Append payload and insert statements are unchanged; the updated SQL artifact was not re-applied because topic nine already exists."
+}

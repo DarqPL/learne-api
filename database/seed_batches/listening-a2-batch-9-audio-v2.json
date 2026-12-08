@@ -1,0 +1,391 @@
+{
+  "cloudinaryFolder": "learne/listening-audio/a2-work-routines-v2",
+  "items": [
+    {
+      "id": "Talking about a usual workday",
+      "lessonId": "Talking about a usual workday",
+      "fileName": "listen-a2-work-routines-01-v2.mp3",
+      "participants": [
+        "Maria",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about a usual workday. Maria asks her colleague Ben about his hours. Maria speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Ben, is this your usual workday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes. I work Monday to Friday."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "What time do you start?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "At half past eight."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "And when do you finish?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "At half past four."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "Do you take lunch at twelve?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, from twelve to half past twelve."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "What do you do first?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "I check the messages on my desk."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "Do you work in this office every day?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, except Friday afternoon, when I work from home."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "Oh, right. So tomorrow is Thursday, and you are here all day."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "That's right."
+        },
+        {
+          "speaker": "female",
+          "name": "Maria",
+          "voice": "en-US-AriaNeural",
+          "text": "Thanks, Ben."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796665785/learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-01-v2.mp3"
+    },
+    {
+      "id": "Asking for help with a routine task",
+      "lessonId": "Asking for help with a routine task",
+      "fileName": "listen-a2-work-routines-02-v2.mp3",
+      "participants": [
+        "Tom",
+        "Ana"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about a routine task. Tom asks his colleague Ana for help with the morning list. Tom speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Hi Ana. Can you show me how to prepare the morning list?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "Of course. Copy the names from this page onto the blue sheet."
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "Then put the sheet in the green folder."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Where do I leave the folder?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "On the top shelf near the door."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I do this before lunch?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, please finish by eleven thirty."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Should I write the date?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, write today's date at the top."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I need to call anyone?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "No, just leave the folder on the shelf."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Thanks. Could you check the first page with me?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ana",
+          "voice": "en-US-AriaNeural",
+          "text": "Sure, let's look at it now."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796665788/learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-02-v2.mp3"
+    },
+    {
+      "id": "Changing a work shift",
+      "lessonId": "Changing a work shift",
+      "fileName": "listen-a2-work-routines-03-v2.mp3",
+      "participants": [
+        "Nina",
+        "Sam"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about changing a work shift. Nina asks her colleague Sam to swap shifts. Nina speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Sam, could we change our shifts next week?"
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Maybe. What do you need?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "I can work your Thursday morning shift if you take my Friday afternoon shift."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "What time is Thursday?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "From nine to one."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "And Friday afternoon?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "From one to five."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, I can do Friday."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you. So I will work Friday from one to five, and you will work Thursday from nine to one."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Right. Should we tell Rosa, our team leader?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, I'll speak to her before lunch tomorrow."
+        },
+        {
+          "speaker": "male",
+          "name": "Sam",
+          "voice": "en-US-GuyNeural",
+          "text": "Great. We can write the change on the shared calendar too."
+        },
+        {
+          "speaker": "female",
+          "name": "Nina",
+          "voice": "en-US-AriaNeural",
+          "text": "Good idea. I'll add it now."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796665790/learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-03-v2.mp3"
+    },
+    {
+      "id": "Getting help with a small work problem",
+      "lessonId": "Getting help with a small work problem",
+      "fileName": "listen-a2-work-routines-04-v2.mp3",
+      "participants": [
+        "Jay",
+        "Maya"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about finding printer paper at work. Jay asks his colleague Maya for help. Jay speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Hi Maya, I can't find the extra paper for the printer. Could you help me?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "There is a pack in the supply cupboard."
+        },
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Which cupboard?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "The small one next to the meeting room."
+        },
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Is it on the top shelf?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "No, it is on the middle shelf, beside the notebooks."
+        },
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Should I bring one pack to the printer?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, please. We need to print the staff list before ten."
+        },
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Do you know who can open the cupboard?"
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "I have the key. I am at the front desk until half past nine."
+        },
+        {
+          "speaker": "male",
+          "name": "Jay",
+          "voice": "en-US-GuyNeural",
+          "text": "Thanks. I will get the paper now."
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Good. Please leave the spare pack in the cupboard."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796665792/learne/listening-audio/a2-work-routines-v2/listen-a2-work-routines-04-v2.mp3"
+    }
+  ]
+}

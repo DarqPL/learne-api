@@ -1,0 +1,194 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "lessonId": "Ordering at a coffee shop",
+      "fileName": "listen-a2-food-eating-out-01-coffee-shop-v3.mp3",
+      "participants": [
+        "Ella",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about ordering food and a drink at a coffee shop. Ella and Ben are speaking. Ella speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Ella",
+          "voice": "en-US-AriaNeural",
+          "text": "Could I have a cheese sandwich and a cup of tea, please?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Of course. Would you like white or brown bread?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ella",
+          "voice": "en-US-AriaNeural",
+          "text": "Brown bread, please. And could I have the tea without sugar?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Certainly. Is that to eat here or take away?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ella",
+          "voice": "en-US-AriaNeural",
+          "text": "To eat here, thank you."
+        }
+      ],
+      "id": "Ordering at a coffee shop",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796299633/learne/listening-audio/a2-food-eating-out-v3/listen-a2-food-eating-out-01-coffee-shop-v3.mp3",
+      "audioPublicId": "learne/listening-audio/a2-food-eating-out-v3/listen-a2-food-eating-out-01-coffee-shop-v3"
+    },
+    {
+      "lessonId": "Changing a restaurant booking",
+      "fileName": "listen-a2-food-eating-out-02-v2.mp3",
+      "participants": [
+        "Daniel",
+        "Rosa"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about changing a restaurant table booking. Daniel and Rosa are speaking. Daniel speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Daniel",
+          "voice": "en-US-GuyNeural",
+          "text": "Hello, I have a table booked for six at seven o'clock tonight."
+        },
+        {
+          "speaker": "female",
+          "name": "Rosa",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, Mr Lee. How can I help?"
+        },
+        {
+          "speaker": "male",
+          "name": "Daniel",
+          "voice": "en-US-GuyNeural",
+          "text": "Could we change it to half past seven? My sister will be late."
+        },
+        {
+          "speaker": "female",
+          "name": "Rosa",
+          "voice": "en-US-AriaNeural",
+          "text": "Certainly. A table for six at seven thirty. Is that right?"
+        },
+        {
+          "speaker": "male",
+          "name": "Daniel",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, that's right. Thank you."
+        }
+      ],
+      "id": "Changing a restaurant booking",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796298696/learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-02-v2.mp3",
+      "audioPublicId": "learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-02-v2"
+    },
+    {
+      "lessonId": "Choosing from a menu",
+      "fileName": "listen-a2-food-eating-out-03-v2.mp3",
+      "participants": [
+        "Priya",
+        "Waiter Alex"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about choosing food from a menu and asking about ingredients. Priya and Waiter Alex are speaking. Priya speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Priya",
+          "voice": "en-US-AriaNeural",
+          "text": "Does the vegetable soup have cream in it?"
+        },
+        {
+          "speaker": "male",
+          "name": "Waiter Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "No, it doesn't. The tomato pasta has cheese, but we can make it without cheese."
+        },
+        {
+          "speaker": "female",
+          "name": "Priya",
+          "voice": "en-US-AriaNeural",
+          "text": "Good. I'll have the soup and a green salad, please."
+        },
+        {
+          "speaker": "male",
+          "name": "Waiter Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Would you like bread with the soup?"
+        },
+        {
+          "speaker": "female",
+          "name": "Priya",
+          "voice": "en-US-AriaNeural",
+          "text": "No, thank you. Just the soup and salad."
+        }
+      ],
+      "id": "Choosing from a menu",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796298698/learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-03-v2.mp3",
+      "audioPublicId": "learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-03-v2"
+    },
+    {
+      "lessonId": "Talking about a meal",
+      "fileName": "listen-a2-food-eating-out-04-v2.mp3",
+      "participants": [
+        "Maya",
+        "Owen"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "This conversation is about a lunch and what the people liked about their meal at a coffee shop. Maya and Owen are speaking. Maya speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "How was your lunch at the new caf\u00e9?"
+        },
+        {
+          "speaker": "male",
+          "name": "Owen",
+          "voice": "en-US-GuyNeural",
+          "text": "I had chicken with rice and vegetables. The chicken was very good."
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "Was it spicy? I don't like very hot food."
+        },
+        {
+          "speaker": "male",
+          "name": "Owen",
+          "voice": "en-US-GuyNeural",
+          "text": "No, it was mild. The apple cake was nice too, but the coffee was cold."
+        },
+        {
+          "speaker": "female",
+          "name": "Maya",
+          "voice": "en-US-AriaNeural",
+          "text": "I'd like to try the chicken, but I'll have tea instead of coffee."
+        }
+      ],
+      "id": "Talking about a meal",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796298699/learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-04-v2.mp3",
+      "audioPublicId": "learne/listening-audio/a2-food-eating-out-v2/listen-a2-food-eating-out-04-v2"
+    }
+  ],
+  "cloudinaryFolder": "learne/listening-audio/a2-food-eating-out-v3"
+}

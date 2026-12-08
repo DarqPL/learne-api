@@ -1,0 +1,116 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "food-shopping-and-groceries",
+  "topicName": "Food Shopping and Groceries",
+  "topicOrder": 10,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Finding a familiar item in the grocery store",
+      "questionCount": 10,
+      "audioFile": "listen-a2-groceries-01-v2.mp3"
+    },
+    {
+      "title": "Choosing package sizes",
+      "questionCount": 10,
+      "audioFile": "listen-a2-groceries-02-v2.mp3"
+    },
+    {
+      "title": "Comparing grocery prices",
+      "questionCount": 10,
+      "audioFile": "listen-a2-groceries-03-v2.mp3"
+    },
+    {
+      "title": "Paying at the grocery checkout",
+      "questionCount": 10,
+      "audioFile": "listen-a2-groceries-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-groceries-01-v2.mp3",
+      "bytes": 290108,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-groceries-v2\\listen-a2-groceries-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-groceries-02-v2.mp3",
+      "bytes": 313436,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-groceries-v2\\listen-a2-groceries-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-groceries-03-v2.mp3",
+      "bytes": 305228,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-groceries-v2\\listen-a2-groceries-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-groceries-04-v2.mp3",
+      "bytes": 236540,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-groceries-v2\\listen-a2-groceries-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "sqlBytes": 34198,
+  "status": "APPLIED",
+  "sqlGenerated": true,
+  "approvalRequired": false,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1648,
+  "verifiedTopicRevisionId": 273,
+  "preflight": {
+    "exactCourse": 1,
+    "exactRevision": 1,
+    "topicCount": 9,
+    "exactPriorTopics": 9,
+    "expectedTopicsMissing": 0,
+    "topic10Conflicts": 0,
+    "snapshotRows": 9,
+    "matchingPriorSnapshotRows": 9,
+    "matchingDistinctPriorTopics": 9
+  },
+  "verification": {
+    "topicCount": 10,
+    "topicRevisionSnapshotCount": 10,
+    "matchingTopicRevisionSnapshots": 10,
+    "lessonCount": 4,
+    "lessonRevisionCount": 4,
+    "questionCount": 40,
+    "questionRevisionCount": 40,
+    "optionCount": 160,
+    "optionRevisionCount": 160,
+    "invalidQuestionOptionSets": 0,
+    "lessonSnapshotMismatches": 0,
+    "questionSnapshotMismatches": 0,
+    "optionSnapshotMismatches": 0,
+    "uniqueAudioPublicIds": 4,
+    "uniqueAudioUrls": 4,
+    "secureAudioLessonRows": 4,
+    "sourceRevisionAudioMismatches": 0
+  },
+  "audioManifestParity": {
+    "lessonRows": 4,
+    "matchingPublicIds": 4,
+    "matchingSecureUrls": 4
+  },
+  "postApplyContentCorrection": {
+    "status": "APPLIED_VERIFIED",
+    "affectedLesson": "Choosing package sizes",
+    "affectedQuestionCount": 4,
+    "sourceAndRevisionRows": 8,
+    "issue": "Four explanation strings name Julia although the recorded shop assistant is Noah.",
+    "correctionSql": "database\\seed_batches\\listening-a2-batch-10-explanation-correction.sql",
+    "approvalReceived": true,
+    "sqlApplied": true,
+    "applicationTarget": "dev",
+    "verifiedDatabase": "learne",
+    "verifiedSourceRows": 4,
+    "verifiedRevisionRows": 4,
+    "sourceRevisionMismatches": 0,
+    "staleJuliaExplanationRows": 0
+  }
+}

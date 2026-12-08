@@ -1,0 +1,626 @@
+{
+  "course": {
+    "name": "A2 Listening: Everyday Conversations with Tran Quoc Anh",
+    "description": "Practical A2 listening in familiar everyday situations.",
+    "teacherEmail": "tran.quoc.anh@learne.local",
+    "level": "A2",
+    "type": "LISTENING",
+    "status": "DRAFT",
+    "pricingType": "PAID"
+  },
+  "topicId": "home-and-neighbourhood",
+  "topicName": "Home and Neighbourhood",
+  "topicDescription": "Understand simple conversations about rooms at home, familiar nearby places, walking directions, and local facilities.",
+  "orderIndex": 6,
+  "audioV2Manifest": "database/seed_batches/listening-a2-batch-6-audio-v2.json",
+  "lessons": [
+    {
+      "title": "Describing rooms at home",
+      "objective": "Understand where rooms and familiar things are in a home.",
+      "content": "Maya welcomes her friend Leo to her new home. The living room is next to the kitchen. Her bedroom is upstairs beside the bathroom. A small room across from the bedroom is her office. Her books are in the living room bookcase, and the home has big windows.",
+      "examples": [
+        "The living room is next to the kitchen.",
+        "The bedroom is upstairs beside the bathroom."
+      ],
+      "commonErrors": [
+        "Confusing next to with across from.",
+        "Missing whether a room is upstairs or downstairs."
+      ],
+      "guidedPractice": "Listen for room names and the words that show where each room is.",
+      "summary": "Describe rooms and simple locations inside a home.",
+      "audio": {
+        "script": "Welcome to my new home, Leo. The living room is next to the kitchen. It looks bright. Where is your bedroom? My bedroom is upstairs, beside the bathroom. Is there a small room for work? Yes, it is across from my bedroom. I use it as an office. And where do you keep your books? They are in the bookcase in the living room. Your home feels warm and quiet. Thank you. I like the big windows.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-home-neighbourhood-01-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Whose new home does Leo visit?",
+          "options": [
+            {"text": "Maya's", "isCorrect": true},
+            {"text": "Leo's", "isCorrect": false},
+            {"text": "Nina's", "isCorrect": false},
+            {"text": "Tom's", "isCorrect": false}
+          ],
+          "correctAnswer": "Maya's",
+          "explanation": "Maya welcomes Leo to her new home.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which room is next to the kitchen?",
+          "options": [
+            {"text": "The living room", "isCorrect": true},
+            {"text": "The bedroom", "isCorrect": false},
+            {"text": "The bathroom", "isCorrect": false},
+            {"text": "The office", "isCorrect": false}
+          ],
+          "correctAnswer": "The living room",
+          "explanation": "Maya says the living room is next to the kitchen.",
+          "knowledgePoint": "listening for room locations",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is Maya's bedroom?",
+          "options": [
+            {"text": "Upstairs", "isCorrect": true},
+            {"text": "In the garden", "isCorrect": false},
+            {"text": "Beside the kitchen", "isCorrect": false},
+            {"text": "Across from the living room", "isCorrect": false}
+          ],
+          "correctAnswer": "Upstairs",
+          "explanation": "Maya says her bedroom is upstairs.",
+          "knowledgePoint": "listening for place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which room is beside the bedroom?",
+          "options": [
+            {"text": "The bathroom", "isCorrect": true},
+            {"text": "The kitchen", "isCorrect": false},
+            {"text": "The living room", "isCorrect": false},
+            {"text": "The garden", "isCorrect": false}
+          ],
+          "correctAnswer": "The bathroom",
+          "explanation": "The bathroom is beside Maya's bedroom.",
+          "knowledgePoint": "listening for room locations",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is across from Maya's bedroom?",
+          "options": [
+            {"text": "A small room", "isCorrect": true},
+            {"text": "The kitchen", "isCorrect": false},
+            {"text": "A large balcony", "isCorrect": false},
+            {"text": "The front door", "isCorrect": false}
+          ],
+          "correctAnswer": "A small room",
+          "explanation": "Maya says a small room is across from her bedroom.",
+          "knowledgePoint": "listening for room locations",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Maya use the small room for?",
+          "options": [
+            {"text": "An office", "isCorrect": true},
+            {"text": "A bathroom", "isCorrect": false},
+            {"text": "A dining room", "isCorrect": false},
+            {"text": "A guest bedroom", "isCorrect": false}
+          ],
+          "correctAnswer": "An office",
+          "explanation": "Maya says she uses the small room as an office.",
+          "knowledgePoint": "listening for purpose",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where are Maya's books?",
+          "options": [
+            {"text": "In the living room bookcase", "isCorrect": true},
+            {"text": "On the kitchen table", "isCorrect": false},
+            {"text": "Beside the bathroom door", "isCorrect": false},
+            {"text": "In the upstairs hall", "isCorrect": false}
+          ],
+          "correctAnswer": "In the living room bookcase",
+          "explanation": "Maya keeps her books in the living room bookcase.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Leo say about the home?",
+          "options": [
+            {"text": "It feels warm and quiet", "isCorrect": true},
+            {"text": "It feels cold and noisy", "isCorrect": false},
+            {"text": "It is dark and small", "isCorrect": false},
+            {"text": "It is old and busy", "isCorrect": false}
+          ],
+          "correctAnswer": "It feels warm and quiet",
+          "explanation": "Leo says the home feels warm and quiet.",
+          "knowledgePoint": "listening for opinions",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Maya like about the home?",
+          "options": [
+            {"text": "The big windows", "isCorrect": true},
+            {"text": "The small stairs", "isCorrect": false},
+            {"text": "The blue doors", "isCorrect": false},
+            {"text": "The tall bookcase", "isCorrect": false}
+          ],
+          "correctAnswer": "The big windows",
+          "explanation": "Maya says she likes the big windows.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which room is used for work?",
+          "options": [
+            {"text": "The small room across from the bedroom", "isCorrect": true},
+            {"text": "The living room next to the kitchen", "isCorrect": false},
+            {"text": "The bathroom beside the bedroom", "isCorrect": false},
+            {"text": "The kitchen upstairs", "isCorrect": false}
+          ],
+          "correctAnswer": "The small room across from the bedroom",
+          "explanation": "Maya uses the small room across from her bedroom as an office.",
+          "knowledgePoint": "listening for connected details",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Finding a familiar place nearby",
+      "objective": "Ask for and understand the location of a familiar place nearby.",
+      "content": "Alice asks Ben where the library is. It is on Oak Street. She walks straight past the school and turns left at Pine Road. The library is next to the school and across from the park. Its door is red.",
+      "examples": [
+        "The library is on Oak Street.",
+        "Turn left at Pine Road."
+      ],
+      "commonErrors": [
+        "Turning right when the speaker says left.",
+        "Mixing up a place next to another place with one across from it."
+      ],
+      "guidedPractice": "Listen for the street, the turn, and the places beside the library.",
+      "summary": "Ask where a familiar place is and follow a short route.",
+      "audio": {
+        "script": "Hi, Ben. Is the library near here? Yes, it is on Oak Street. How do I get there? Walk straight past the school, then turn left at Pine Road. Is it far from the school? No, the library is next to the school, across from the park. What color is its door? It is red. Thank you, Ben. I will walk there now. You are welcome, Alice.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-home-neighbourhood-02-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which place does Alice ask about?",
+          "options": [
+            {"text": "The library", "isCorrect": true},
+            {"text": "The school", "isCorrect": false},
+            {"text": "The park", "isCorrect": false},
+            {"text": "The community hall", "isCorrect": false}
+          ],
+          "correctAnswer": "The library",
+          "explanation": "Alice asks Ben where the library is.",
+          "knowledgePoint": "listening for the main topic",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What street is the library on?",
+          "options": [
+            {"text": "Oak Street", "isCorrect": true},
+            {"text": "Pine Road", "isCorrect": false},
+            {"text": "Maple Street", "isCorrect": false},
+            {"text": "Green Street", "isCorrect": false}
+          ],
+          "correctAnswer": "Oak Street",
+          "explanation": "Ben says the library is on Oak Street.",
+          "knowledgePoint": "listening for street names",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Alice walk past?",
+          "options": [
+            {"text": "The school", "isCorrect": true},
+            {"text": "The playground", "isCorrect": false},
+            {"text": "The library", "isCorrect": false},
+            {"text": "The community hall", "isCorrect": false}
+          ],
+          "correctAnswer": "The school",
+          "explanation": "Ben tells Alice to walk straight past the school.",
+          "knowledgePoint": "listening for landmarks",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which way does Alice turn at Pine Road?",
+          "options": [
+            {"text": "Left", "isCorrect": true},
+            {"text": "Right", "isCorrect": false},
+            {"text": "Back", "isCorrect": false},
+            {"text": "She does not turn", "isCorrect": false}
+          ],
+          "correctAnswer": "Left",
+          "explanation": "Ben says to turn left at Pine Road.",
+          "knowledgePoint": "listening for directions",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which place is next to the library?",
+          "options": [
+            {"text": "The school", "isCorrect": true},
+            {"text": "The park", "isCorrect": false},
+            {"text": "The playground", "isCorrect": false},
+            {"text": "Alice's home", "isCorrect": false}
+          ],
+          "correctAnswer": "The school",
+          "explanation": "Ben says the library is next to the school.",
+          "knowledgePoint": "listening for place relationships",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is across from the library?",
+          "options": [
+            {"text": "The park", "isCorrect": true},
+            {"text": "The school", "isCorrect": false},
+            {"text": "The kitchen", "isCorrect": false},
+            {"text": "The playground", "isCorrect": false}
+          ],
+          "correctAnswer": "The park",
+          "explanation": "The park is across from the library.",
+          "knowledgePoint": "listening for place relationships",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What color is the library door?",
+          "options": [
+            {"text": "Red", "isCorrect": true},
+            {"text": "Blue", "isCorrect": false},
+            {"text": "Green", "isCorrect": false},
+            {"text": "Yellow", "isCorrect": false}
+          ],
+          "correctAnswer": "Red",
+          "explanation": "Ben says the library door is red.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How does Alice plan to go to the library?",
+          "options": [
+            {"text": "She will walk", "isCorrect": true},
+            {"text": "She will ride a bicycle", "isCorrect": false},
+            {"text": "She will drive", "isCorrect": false},
+            {"text": "She will stay at home", "isCorrect": false}
+          ],
+          "correctAnswer": "She will walk",
+          "explanation": "Alice says she will walk there.",
+          "knowledgePoint": "listening for intention",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who gives Alice the directions?",
+          "options": [
+            {"text": "Ben", "isCorrect": true},
+            {"text": "Maya", "isCorrect": false},
+            {"text": "Leo", "isCorrect": false},
+            {"text": "Nina", "isCorrect": false}
+          ],
+          "correctAnswer": "Ben",
+          "explanation": "Alice asks Ben, and he explains the way.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Is the library far from the school?",
+          "options": [
+            {"text": "No, it is next to the school", "isCorrect": true},
+            {"text": "Yes, it is across town", "isCorrect": false},
+            {"text": "Yes, it is on another street", "isCorrect": false},
+            {"text": "No, it is inside the park", "isCorrect": false}
+          ],
+          "correctAnswer": "No, it is next to the school",
+          "explanation": "Ben says the library is next to the school.",
+          "knowledgePoint": "listening for distance",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Giving walking directions to the park",
+      "objective": "Understand simple walking directions from a street corner to a nearby park.",
+      "content": "Omar asks Lily how to walk to the park from the corner. He walks straight along Green Street for two blocks, turns left at the school, and sees the park on his right next to a playground. A tall gate is beside the path.",
+      "examples": [
+        "Walk straight for two blocks.",
+        "The park is on your right, next to a playground."
+      ],
+      "commonErrors": [
+        "Forgetting which side of the street the place is on.",
+        "Missing the landmark where the turn happens."
+      ],
+      "guidedPractice": "Listen for the street name, number of blocks, turn, and final landmark.",
+      "summary": "Give and follow a short set of walking directions.",
+      "audio": {
+        "script": "Lily, how do I walk to the park from this corner? Walk straight along Green Street for two blocks. Do I turn at the school? Yes. Turn left at the school and keep walking. Is the park far after that? No. It is on your right, next to a playground. Can I see it from the street? Yes, there is a tall gate by the path. Thanks, I will walk there now. Have a nice afternoon.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-home-neighbourhood-03-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Where does Omar start walking?",
+          "options": [
+            {"text": "At a street corner", "isCorrect": true},
+            {"text": "At the library door", "isCorrect": false},
+            {"text": "Inside the school", "isCorrect": false},
+            {"text": "At the park gate", "isCorrect": false}
+          ],
+          "correctAnswer": "At a street corner",
+          "explanation": "Omar asks for directions from the corner.",
+          "knowledgePoint": "listening for starting place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is the name of the street?",
+          "options": [
+            {"text": "Green Street", "isCorrect": true},
+            {"text": "Oak Street", "isCorrect": false},
+            {"text": "Maple Street", "isCorrect": false},
+            {"text": "Pine Road", "isCorrect": false}
+          ],
+          "correctAnswer": "Green Street",
+          "explanation": "Lily tells Omar to walk along Green Street.",
+          "knowledgePoint": "listening for street names",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How many blocks does Omar walk straight?",
+          "options": [
+            {"text": "Two", "isCorrect": true},
+            {"text": "One", "isCorrect": false},
+            {"text": "Three", "isCorrect": false},
+            {"text": "Four", "isCorrect": false}
+          ],
+          "correctAnswer": "Two",
+          "explanation": "Lily says to walk straight for two blocks.",
+          "knowledgePoint": "listening for numbers",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where does Omar turn left?",
+          "options": [
+            {"text": "At the school", "isCorrect": true},
+            {"text": "At the park gate", "isCorrect": false},
+            {"text": "At the library", "isCorrect": false},
+            {"text": "At the playground", "isCorrect": false}
+          ],
+          "correctAnswer": "At the school",
+          "explanation": "Lily tells him to turn left at the school.",
+          "knowledgePoint": "listening for landmarks",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which side is the park on?",
+          "options": [
+            {"text": "Omar's right", "isCorrect": true},
+            {"text": "Omar's left", "isCorrect": false},
+            {"text": "Behind him", "isCorrect": false},
+            {"text": "Across the school", "isCorrect": false}
+          ],
+          "correctAnswer": "Omar's right",
+          "explanation": "Lily says the park is on Omar's right.",
+          "knowledgePoint": "listening for directions",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is next to the park?",
+          "options": [
+            {"text": "A playground", "isCorrect": true},
+            {"text": "A kitchen", "isCorrect": false},
+            {"text": "A bedroom", "isCorrect": false},
+            {"text": "A community hall", "isCorrect": false}
+          ],
+          "correctAnswer": "A playground",
+          "explanation": "The park is next to a playground.",
+          "knowledgePoint": "listening for nearby places",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is beside the path?",
+          "options": [
+            {"text": "A tall gate", "isCorrect": true},
+            {"text": "A small bridge", "isCorrect": false},
+            {"text": "A blue bench", "isCorrect": false},
+            {"text": "A green sign", "isCorrect": false}
+          ],
+          "correctAnswer": "A tall gate",
+          "explanation": "Lily says there is a tall gate by the path.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who asks how to get to the park?",
+          "options": [
+            {"text": "Omar", "isCorrect": true},
+            {"text": "Lily", "isCorrect": false},
+            {"text": "Ben", "isCorrect": false},
+            {"text": "Alice", "isCorrect": false}
+          ],
+          "correctAnswer": "Omar",
+          "explanation": "Omar asks Lily for walking directions.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Omar do after getting the directions?",
+          "options": [
+            {"text": "He says he will walk there", "isCorrect": true},
+            {"text": "He asks for another home", "isCorrect": false},
+            {"text": "He goes back inside", "isCorrect": false},
+            {"text": "He waits at the school", "isCorrect": false}
+          ],
+          "correctAnswer": "He says he will walk there",
+          "explanation": "Omar says he will walk to the park.",
+          "knowledgePoint": "listening for intention",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Is the park far after Omar turns?",
+          "options": [
+            {"text": "No, it is nearby", "isCorrect": true},
+            {"text": "Yes, it is many streets away", "isCorrect": false},
+            {"text": "Yes, it is outside the neighbourhood", "isCorrect": false},
+            {"text": "No, it is inside the school", "isCorrect": false}
+          ],
+          "correctAnswer": "No, it is nearby",
+          "explanation": "Lily says the park is not far after the turn.",
+          "knowledgePoint": "listening for distance",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Talking about local facilities and neighbours",
+      "objective": "Understand where a neighbour lives and where local facilities are.",
+      "content": "Nina asks Tom about her new neighbour Sam. Sam lives in a yellow house on Maple Street opposite the park. The community hall is next to the playground, one street away. The school is at the end of Maple Street beside the library. Sam can walk to the community hall in five minutes.",
+      "examples": [
+        "Sam lives in the yellow house opposite the park.",
+        "The school is beside the library."
+      ],
+      "commonErrors": [
+        "Confusing opposite with next to.",
+        "Mixing up the neighbour's home and a local facility."
+      ],
+      "guidedPractice": "Listen for Sam's street and house, then notice where each local place is.",
+      "summary": "Describe a neighbour's home and the location of nearby facilities.",
+      "audio": {
+        "script": "Tom, I have a new neighbour. Where does Sam live? Sam lives on Maple Street, in the yellow house opposite the park. Is the community hall near Sam's home? Yes, it is next to the playground, one street away. Where is the school? The school is at the end of Maple Street, beside the library. Does Sam live near the community hall? Yes. He walks there in five minutes. That is close. I will say hello this afternoon. I am sure he will be happy to meet you.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-home-neighbourhood-04-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Who is Nina's new neighbour?",
+          "options": [
+            {"text": "Sam", "isCorrect": true},
+            {"text": "Tom", "isCorrect": false},
+            {"text": "Omar", "isCorrect": false},
+            {"text": "Leo", "isCorrect": false}
+          ],
+          "correctAnswer": "Sam",
+          "explanation": "Nina tells Tom that Sam is her new neighbour.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What street does Sam live on?",
+          "options": [
+            {"text": "Maple Street", "isCorrect": true},
+            {"text": "Oak Street", "isCorrect": false},
+            {"text": "Green Street", "isCorrect": false},
+            {"text": "Pine Road", "isCorrect": false}
+          ],
+          "correctAnswer": "Maple Street",
+          "explanation": "Tom says Sam lives on Maple Street.",
+          "knowledgePoint": "listening for street names",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What color is Sam's house?",
+          "options": [
+            {"text": "Yellow", "isCorrect": true},
+            {"text": "Blue", "isCorrect": false},
+            {"text": "Green", "isCorrect": false},
+            {"text": "Red", "isCorrect": false}
+          ],
+          "correctAnswer": "Yellow",
+          "explanation": "Sam lives in the yellow house.",
+          "knowledgePoint": "listening for key details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is opposite Sam's house?",
+          "options": [
+            {"text": "The park", "isCorrect": true},
+            {"text": "The school", "isCorrect": false},
+            {"text": "The library", "isCorrect": false},
+            {"text": "The community hall", "isCorrect": false}
+          ],
+          "correctAnswer": "The park",
+          "explanation": "Tom says the yellow house is opposite the park.",
+          "knowledgePoint": "listening for place relationships",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What is next to the playground?",
+          "options": [
+            {"text": "The community hall", "isCorrect": true},
+            {"text": "The yellow house", "isCorrect": false},
+            {"text": "The school", "isCorrect": false},
+            {"text": "The library", "isCorrect": false}
+          ],
+          "correctAnswer": "The community hall",
+          "explanation": "Tom says the community hall is next to the playground.",
+          "knowledgePoint": "listening for local facilities",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How far away is the community hall?",
+          "options": [
+            {"text": "One street", "isCorrect": true},
+            {"text": "Two streets", "isCorrect": false},
+            {"text": "Five streets", "isCorrect": false},
+            {"text": "Across the city", "isCorrect": false}
+          ],
+          "correctAnswer": "One street",
+          "explanation": "Tom says the hall is one street away.",
+          "knowledgePoint": "listening for distance",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is the school?",
+          "options": [
+            {"text": "At the end of Maple Street", "isCorrect": true},
+            {"text": "Beside the park gate", "isCorrect": false},
+            {"text": "Across from the community hall", "isCorrect": false},
+            {"text": "At the start of Green Street", "isCorrect": false}
+          ],
+          "correctAnswer": "At the end of Maple Street",
+          "explanation": "Tom says the school is at the end of Maple Street.",
+          "knowledgePoint": "listening for local facilities",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which place is beside the school?",
+          "options": [
+            {"text": "The library", "isCorrect": true},
+            {"text": "The park", "isCorrect": false},
+            {"text": "The playground", "isCorrect": false},
+            {"text": "The community hall", "isCorrect": false}
+          ],
+          "correctAnswer": "The library",
+          "explanation": "The school is beside the library.",
+          "knowledgePoint": "listening for place relationships",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How long does Sam walk to the community hall?",
+          "options": [
+            {"text": "Five minutes", "isCorrect": true},
+            {"text": "Ten minutes", "isCorrect": false},
+            {"text": "Fifteen minutes", "isCorrect": false},
+            {"text": "Twenty minutes", "isCorrect": false}
+          ],
+          "correctAnswer": "Five minutes",
+          "explanation": "Tom says Sam walks there in five minutes.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Nina plan to do that afternoon?",
+          "options": [
+            {"text": "Say hello to Sam", "isCorrect": true},
+            {"text": "Visit the school", "isCorrect": false},
+            {"text": "Walk to the park alone", "isCorrect": false},
+            {"text": "Move to another street", "isCorrect": false}
+          ],
+          "correctAnswer": "Say hello to Sam",
+          "explanation": "Nina says she will say hello that afternoon.",
+          "knowledgePoint": "listening for intention",
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "school-courses-and-learning",
+  "topicName": "School, Courses and Learning",
+  "topicOrder": 8,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Asking about the class day, time, and room",
+      "questionCount": 10,
+      "audioFile": "listen-a2-school-learning-01-v2.mp3"
+    },
+    {
+      "title": "Finding out what materials to bring",
+      "questionCount": 10,
+      "audioFile": "listen-a2-school-learning-02-v2.mp3"
+    },
+    {
+      "title": "Asking for repetition or a simple explanation",
+      "questionCount": 10,
+      "audioFile": "listen-a2-school-learning-03-v2.mp3"
+    },
+    {
+      "title": "Talking about homework and the next class",
+      "questionCount": 10,
+      "audioFile": "listen-a2-school-learning-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-school-learning-01-v2.mp3",
+      "bytes": 258428,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-school-learning-v2\\listen-a2-school-learning-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-school-learning-02-v2.mp3",
+      "bytes": 262604,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-school-learning-v2\\listen-a2-school-learning-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-school-learning-03-v2.mp3",
+      "bytes": 255836,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-school-learning-v2\\listen-a2-school-learning-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-school-learning-04-v2.mp3",
+      "bytes": 277436,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-school-learning-v2\\listen-a2-school-learning-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlBytes": 34698,
+  "status": "APPLIED",
+  "sqlGenerated": true,
+  "approvalRequired": false,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1646,
+  "verifiedTopicRevisionId": 271,
+  "preflight": {
+    "courseIdentityMatches": 1,
+    "revisionIdentityMatches": 1,
+    "topicCount": 7,
+    "exactPriorTopics": 7,
+    "snapshotCount": 7,
+    "matchingSnapshots": 7,
+    "topic8Conflicts": 0
+  },
+  "sqlApplied": true,
+  "verification": {
+    "topicCount": 8,
+    "topicRevisionSnapshotCount": 8,
+    "matchingTopicRevisionSnapshots": 8,
+    "lessonCount": 4,
+    "lessonRevisionCount": 4,
+    "questionCount": 40,
+    "questionRevisionCount": 40,
+    "optionCount": 160,
+    "optionRevisionCount": 160,
+    "uniqueAudioPublicIds": 4,
+    "uniqueAudioUrls": 4,
+    "secureAudioLessonRevisionRows": 4,
+    "invalidQuestionOptionSets": 0,
+    "lessonSnapshotMismatches": 0,
+    "questionSnapshotMismatches": 0,
+    "optionSnapshotMismatches": 0,
+    "sourceRevisionAudioMismatches": 0
+  },
+  "sqlArtifactUpdatedAfterApplication": true,
+  "sqlArtifactUpdateNote": "The SQL artifact was regenerated after dev application to add exact prior-topic description and snapshot consistency guards plus a course-row lock. Append payload and insert statements are unchanged; the updated artifact was not re-applied because topic 8 already exists."
+}

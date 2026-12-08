@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "cloudinaryFolder": "learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2",
+  "items": [
+    {
+      "id": "Choosing a present",
+      "lessonId": "Choosing a present",
+      "fileName": "listen-a2-shopping-services-01-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "Tom's birthday is next week. What present should we get? Mia likes cooking, so let's choose this recipe book. It costs twelve pounds. The blue bag is eighteen pounds, but she already has a bag. Then the book is better. She can use it to make new dishes.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796294890/learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-01-v2.mp3"
+    },
+    {
+      "id": "Returning an item",
+      "lessonId": "Returning an item",
+      "fileName": "listen-a2-shopping-services-02-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "I bought this jacket on Monday, but the zip is broken. I'm sorry. Do you have the receipt? Yes, here it is. Would you like to exchange it for another jacket or get a refund? An exchange, please. I'll get you a new one in the same size.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796294892/learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-02-v2.mp3"
+    },
+    {
+      "id": "Booking a hair appointment",
+      "lessonId": "Booking a hair appointment",
+      "fileName": "listen-a2-shopping-services-03-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "Hello, I'd like to book a haircut. Do you have anything on Thursday? We have a free time at three thirty. Is there a time after four? Yes, four fifteen is free. That works for me. The haircut takes about forty minutes. We'll see you Thursday at four fifteen.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796294894/learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-03-v2.mp3"
+    },
+    {
+      "id": "Asking about a service",
+      "lessonId": "Asking about a service",
+      "fileName": "listen-a2-shopping-services-04-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "Hello, what time is the repair café open on Saturdays? We are open from nine until five. Do I need to book a place? No, you can come in without an appointment. How much is a simple bike check? It costs fifteen pounds. Great. I'll come on Saturday morning.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796294896/learne/listening-audio/a2-tran-quoc-anh-shopping-services-v2/listen-a2-shopping-services-04-v2.mp3"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "cloudinaryFolder": "learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2",
+  "items": [
+    {
+      "id": "A platform change",
+      "lessonId": "A platform change",
+      "fileName": "listen-a2-travel-transport-01-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "David, is this the train to Oxford at ten twenty? Yes, but the platform has changed. It was platform four. Oh, where do we go now? Platform six. The train is still on time. Good. I will check the board again before we go. Let's walk over now. It leaves in ten minutes.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796289533/learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-01-v2.mp3"
+    },
+    {
+      "id": "Checking the bus timetable",
+      "lessonId": "Checking the bus timetable",
+      "fileName": "listen-a2-travel-transport-02-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "Does the number twelve bus go to the city museum? Yes. It leaves at quarter past two. How long does it take to get there? About twenty minutes. Get off at the museum stop, after the bridge. So I should stay on the bus until after the bridge? That's right. The stop is on the left.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796289536/learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-02-v2.mp3"
+    },
+    {
+      "id": "Buying a ticket for a day trip",
+      "lessonId": "Buying a ticket for a day trip",
+      "fileName": "listen-a2-travel-transport-03-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "A return ticket to Brighton, please. Are you travelling today? Yes, on the nine forty train. The last train back is at eight ten this evening. That is fine. How much is the return ticket? Twenty-four pounds, please. Here you are. Thank you.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796289537/learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-03-v2.mp3"
+    },
+    {
+      "id": "A delayed journey",
+      "lessonId": "A delayed journey",
+      "fileName": "listen-a2-travel-transport-04-v2.mp3",
+      "voice": "v2-dialogue",
+      "transcript": "The four oh five train is twenty minutes late. Then we will miss our train to Bath. We can take the direct bus at four forty instead. How long does the bus take? About an hour. Let's meet at the station café at four thirty. Good idea. We can buy the tickets there.",
+      "audioPublicId": "learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796289539/learne/listening-audio/a2-tran-quoc-anh-travel-transport-v2/listen-a2-travel-transport-04-v2.mp3"
+    }
+  ]
+}

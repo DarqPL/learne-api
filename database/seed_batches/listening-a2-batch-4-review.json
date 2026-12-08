@@ -1,0 +1,57 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "food-and-eating-out",
+  "topicName": "Food and Eating Out",
+  "topicOrder": 4,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "lessons": [
+    {
+      "title": "Ordering at a coffee shop",
+      "questionCount": 10,
+      "audioFile": "listen-a2-food-eating-out-01-coffee-shop-v3.mp3"
+    },
+    {
+      "title": "Changing a restaurant booking",
+      "questionCount": 10,
+      "audioFile": "listen-a2-food-eating-out-02-v2.mp3"
+    },
+    {
+      "title": "Choosing from a menu",
+      "questionCount": 10,
+      "audioFile": "listen-a2-food-eating-out-03-v2.mp3"
+    },
+    {
+      "title": "Talking about a meal",
+      "questionCount": 10,
+      "audioFile": "listen-a2-food-eating-out-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-food-eating-out-01-coffee-shop-v3.mp3",
+      "bytes": 173900,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-food-eating-out-v3\\listen-a2-food-eating-out-01-coffee-shop-v3.mp3"
+    },
+    {
+      "fileName": "listen-a2-food-eating-out-02-v2.mp3",
+      "bytes": 195932,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-food-eating-out-v3\\listen-a2-food-eating-out-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-food-eating-out-03-v2.mp3",
+      "bytes": 187148,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-food-eating-out-v3\\listen-a2-food-eating-out-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-food-eating-out-04-v2.mp3",
+      "bytes": 197372,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-food-eating-out-v3\\listen-a2-food-eating-out-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "sqlBytes": 29493,
+  "status": "APPLIED_DEV_VERIFIED"
+}

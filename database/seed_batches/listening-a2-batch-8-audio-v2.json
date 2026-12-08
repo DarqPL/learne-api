@@ -1,0 +1,325 @@
+{
+  "cloudinaryFolder": "learne/listening-audio/a2-school-learning-v2",
+  "items": [
+    {
+      "id": "Asking about the class day, time, and room",
+      "lessonId": "Asking about the class day, time, and room",
+      "fileName": "listen-a2-school-learning-01-v2.mp3",
+      "participants": [
+        "Nora",
+        "Leo"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Nora asks Leo about the days, time, and room for her evening English class. Nora and Leo are speaking. Nora speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello, is this the right room for the evening English course?"
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, it is. Are you in the Tuesday class?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "I think so. What time does it start?"
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "It starts at six thirty."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "And which room do we use?"
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "Room twelve, on the second floor."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Is the class every Tuesday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, every Tuesday and Thursday."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "When does it finish?"
+        },
+        {
+          "speaker": "male",
+          "name": "Leo",
+          "voice": "en-US-GuyNeural",
+          "text": "At eight o'clock."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Thank you. I am new here."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796663160/learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-01-v2.mp3"
+    },
+    {
+      "id": "Finding out what materials to bring",
+      "lessonId": "Finding out what materials to bring",
+      "fileName": "listen-a2-school-learning-02-v2.mp3",
+      "participants": [
+        "David",
+        "Ms Green"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "David asks his teacher, Ms Green, what materials to bring to his language course. David and Ms Green are speaking. David speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "David",
+          "voice": "en-US-GuyNeural",
+          "text": "Hi, Ms Green. I am starting the language course tomorrow. What do I need to bring?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Green",
+          "voice": "en-US-AriaNeural",
+          "text": "Bring a notebook and a pen."
+        },
+        {
+          "speaker": "male",
+          "name": "David",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I need a book?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Green",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, please bring the blue English book. You can get it at reception."
+        },
+        {
+          "speaker": "male",
+          "name": "David",
+          "voice": "en-US-GuyNeural",
+          "text": "Should I bring a dictionary?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Green",
+          "voice": "en-US-AriaNeural",
+          "text": "No, we have some in the classroom."
+        },
+        {
+          "speaker": "male",
+          "name": "David",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I need to bring the book every week?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Green",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, bring it to each class."
+        },
+        {
+          "speaker": "male",
+          "name": "David",
+          "voice": "en-US-GuyNeural",
+          "text": "Thanks. I will bring a notebook, a pen, and the blue book."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796663163/learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-02-v2.mp3"
+    },
+    {
+      "id": "Asking for repetition or a simple explanation",
+      "lessonId": "Asking for repetition or a simple explanation",
+      "fileName": "listen-a2-school-learning-03-v2.mp3",
+      "participants": [
+        "Ms Patel",
+        "Alex"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Ms Patel gives Alex a classroom instruction and explains a word. Ms Patel and Alex are speaking. Ms Patel speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "Please open your book to page eight."
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "Read the short text, then circle the words for food."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Sorry, could you repeat the page number?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "Page eight."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Thank you. What does circle mean?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "Draw a line around the word."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Do I write the words too?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "No, just circle them in your book."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "Should I read the text aloud?"
+        },
+        {
+          "speaker": "female",
+          "name": "Ms Patel",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes, please read it aloud after you finish."
+        },
+        {
+          "speaker": "male",
+          "name": "Alex",
+          "voice": "en-US-GuyNeural",
+          "text": "All right. I understand."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796663164/learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-03-v2.mp3"
+    },
+    {
+      "id": "Talking about homework and the next class",
+      "lessonId": "Talking about homework and the next class",
+      "fileName": "listen-a2-school-learning-04-v2.mp3",
+      "participants": [
+        "Mateo",
+        "Linh"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Mateo asks his classmate Linh about homework and their next English class. Mateo and Linh are speaking. Mateo speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "Hi, Linh. Do you know the homework for our next class?"
+        },
+        {
+          "speaker": "female",
+          "name": "Linh",
+          "voice": "en-US-AriaNeural",
+          "text": "Yes. Read pages twenty and twenty-one and write five new words in your notebook."
+        },
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "Do we need to answer the questions at the end?"
+        },
+        {
+          "speaker": "female",
+          "name": "Linh",
+          "voice": "en-US-AriaNeural",
+          "text": "No, just read and write the words."
+        },
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "When do we bring the homework?"
+        },
+        {
+          "speaker": "female",
+          "name": "Linh",
+          "voice": "en-US-AriaNeural",
+          "text": "Bring it to class on Thursday."
+        },
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "Is the next class in this room?"
+        },
+        {
+          "speaker": "female",
+          "name": "Linh",
+          "voice": "en-US-AriaNeural",
+          "text": "No, we meet in room six."
+        },
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "What time does it start?"
+        },
+        {
+          "speaker": "female",
+          "name": "Linh",
+          "voice": "en-US-AriaNeural",
+          "text": "At seven in the evening."
+        },
+        {
+          "speaker": "male",
+          "name": "Mateo",
+          "voice": "en-US-GuyNeural",
+          "text": "Thanks. I will write it in my notebook."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796663166/learne/listening-audio/a2-school-learning-v2/listen-a2-school-learning-04-v2.mp3"
+    }
+  ]
+}

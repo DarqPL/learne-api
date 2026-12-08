@@ -1,0 +1,77 @@
+{
+  "courseId": 240,
+  "revisionId": 41,
+  "topicId": "health-and-everyday-appointments",
+  "topicName": "Health and Everyday Appointments",
+  "topicOrder": 5,
+  "lessonCount": 4,
+  "questionCount": 40,
+  "audioUploaded": true,
+  "sqlApplied": true,
+  "applicationTarget": "dev",
+  "verifiedDatabase": "learne",
+  "verifiedCourseId": 240,
+  "verifiedRevisionId": 41,
+  "verifiedTopicId": 1642,
+  "verifiedTopicRevisionId": 267,
+  "verification": {
+    "topicCount": 5,
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160,
+    "lessonRevisionCount": 4,
+    "questionRevisionCount": 40,
+    "optionRevisionCount": 160,
+    "uniqueAudioPublicIds": 4,
+    "secureAudioRevisionRows": 160,
+    "invalidQuestionOptionSets": 0
+  },
+  "lessons": [
+    {
+      "title": "Booking a doctor's appointment",
+      "questionCount": 10,
+      "audioFile": "listen-a2-health-appointments-01-v2.mp3"
+    },
+    {
+      "title": "Describing common symptoms",
+      "questionCount": 10,
+      "audioFile": "listen-a2-health-appointments-02-v2.mp3"
+    },
+    {
+      "title": "Asking a pharmacist about medicine",
+      "questionCount": 10,
+      "audioFile": "listen-a2-health-appointments-03-v2.mp3"
+    },
+    {
+      "title": "Changing an appointment and checking opening hours",
+      "questionCount": 10,
+      "audioFile": "listen-a2-health-appointments-04-v2.mp3"
+    }
+  ],
+  "audioFiles": [
+    {
+      "fileName": "listen-a2-health-appointments-01-v2.mp3",
+      "bytes": 203996,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-health-appointments-v2\\listen-a2-health-appointments-01-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-health-appointments-02-v2.mp3",
+      "bytes": 190748,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-health-appointments-v2\\listen-a2-health-appointments-02-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-health-appointments-03-v2.mp3",
+      "bytes": 211196,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-health-appointments-v2\\listen-a2-health-appointments-03-v2.mp3"
+    },
+    {
+      "fileName": "listen-a2-health-appointments-04-v2.mp3",
+      "bytes": 230636,
+      "localPath": "database\\realistic-content\\generated-audio\\listening-a2-health-appointments-v2\\listen-a2-health-appointments-04-v2.mp3"
+    }
+  ],
+  "audioUploaded": true,
+  "sqlApplied": false,
+  "sqlBytes": 29843,
+  "status": "REVIEW_ONLY"
+}

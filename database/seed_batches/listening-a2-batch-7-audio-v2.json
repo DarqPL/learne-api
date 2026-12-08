@@ -1,0 +1,349 @@
+{
+  "cloudinaryFolder": "learne/listening-audio/a2-weather-weekend-v2",
+  "items": [
+    {
+      "id": "Understanding a simple weather forecast",
+      "lessonId": "Understanding a simple weather forecast",
+      "fileName": "listen-a2-weather-weekend-01-v2.mp3",
+      "participants": [
+        "Mina",
+        "Dan"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Mina asks weather presenter Dan for Saturday's forecast. Mina and Dan are speaking. Mina speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "Hello Dan. Can you tell me the local forecast for Saturday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "Good morning, Mina. Saturday morning will be cloudy and cool, with a light wind."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "Will it rain?"
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, rain should begin at four in the afternoon."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "What will the highest temperature be?"
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "It will be sixteen degrees."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "I will wear my light jacket then."
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "That is a good choice."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "Should I bring an umbrella too?"
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, bring one for the rain."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "What about Sunday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Dan",
+          "voice": "en-US-GuyNeural",
+          "text": "Sunday will be sunny and warmer, around nineteen degrees."
+        },
+        {
+          "speaker": "female",
+          "name": "Mina",
+          "voice": "en-US-AriaNeural",
+          "text": "Thanks, Dan. I will stay outside on Sunday."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-01-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796658769/learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-01-v2.mp3"
+    },
+    {
+      "id": "Arranging a weekend meet-up",
+      "lessonId": "Arranging a weekend meet-up",
+      "fileName": "listen-a2-weather-weekend-02-v2.mp3",
+      "participants": [
+        "Alice",
+        "Tom"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Alice and Tom arrange a weekend meet-up to see a photo exhibition on Saturday. Alice and Tom are speaking. Alice speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Tom, are you free this weekend?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, Alice. Saturday works for me. I cannot meet on Friday."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Shall we see the photo exhibition at the City Art Gallery?"
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Good idea. What time shall we meet?"
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Let's meet at ten thirty in the morning."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "Where shall I wait?"
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "By the main doors."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "I will bring my camera."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "Great. The exhibition closes at one, so we can see the photos first."
+        },
+        {
+          "speaker": "male",
+          "name": "Tom",
+          "voice": "en-US-GuyNeural",
+          "text": "After that, let's visit the sculpture garden behind the gallery."
+        },
+        {
+          "speaker": "female",
+          "name": "Alice",
+          "voice": "en-US-AriaNeural",
+          "text": "That sounds like a good Saturday."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-02-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796658772/learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-02-v2.mp3"
+    },
+    {
+      "id": "Changing an outdoor plan because of rain",
+      "lessonId": "Changing an outdoor plan because of rain",
+      "fileName": "listen-a2-weather-weekend-03-v2.mp3",
+      "participants": [
+        "Nora",
+        "Ben"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Nora and Ben change their Sunday kite plan because rain is expected. Nora and Ben are speaking. Nora speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Ben, are we still flying kites at the open field on Sunday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "I checked the forecast, Nora. Rain will begin at eleven."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Oh, then let's not go outside."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "We can paint at the community art room instead."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "That sounds good. What time shall we meet there?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "How about twelve thirty?"
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Fine. I will bring my sketchbook."
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "I can bring some paper and paint."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Will the art room be open on Sunday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Ben",
+          "voice": "en-US-GuyNeural",
+          "text": "Yes, it opens at noon."
+        },
+        {
+          "speaker": "female",
+          "name": "Nora",
+          "voice": "en-US-AriaNeural",
+          "text": "Great. We can meet there at twelve thirty and paint together."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-03-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796658774/learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-03-v2.mp3"
+    },
+    {
+      "id": "Talking about a recent weekend activity",
+      "lessonId": "Talking about a recent weekend activity",
+      "fileName": "listen-a2-weather-weekend-04-v2.mp3",
+      "participants": [
+        "Grace",
+        "Elliot"
+      ],
+      "intro": {
+        "voice": "en-US-GuyNeural",
+        "text": "Grace asks Elliot what he did last weekend at a pottery workshop. Grace and Elliot are speaking. Grace speaks first."
+      },
+      "dialogue": [
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "Hi Elliot. How was your weekend?"
+        },
+        {
+          "speaker": "male",
+          "name": "Elliot",
+          "voice": "en-US-GuyNeural",
+          "text": "It was good, Grace. Last weekend, I went to a pottery workshop on Saturday afternoon."
+        },
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "Where was it?"
+        },
+        {
+          "speaker": "male",
+          "name": "Elliot",
+          "voice": "en-US-GuyNeural",
+          "text": "At the City Arts Room. I went with my cousin Rosa."
+        },
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "What did you make?"
+        },
+        {
+          "speaker": "male",
+          "name": "Elliot",
+          "voice": "en-US-GuyNeural",
+          "text": "I made a small blue bowl. The workshop started at two and lasted ninety minutes."
+        },
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "Who taught the class?"
+        },
+        {
+          "speaker": "male",
+          "name": "Elliot",
+          "voice": "en-US-GuyNeural",
+          "text": "Mr Kim was our instructor."
+        },
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "What did you do on Sunday?"
+        },
+        {
+          "speaker": "male",
+          "name": "Elliot",
+          "voice": "en-US-GuyNeural",
+          "text": "I stayed home and finished a book."
+        },
+        {
+          "speaker": "female",
+          "name": "Grace",
+          "voice": "en-US-AriaNeural",
+          "text": "That sounds like a relaxing weekend."
+        }
+      ],
+      "audioPublicId": "learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-04-v2",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796658776/learne/listening-audio/a2-weather-weekend-v2/listen-a2-weather-weekend-04-v2.mp3"
+    }
+  ]
+}

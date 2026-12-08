@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "lessonId": "A platform change",
+      "fileName": "listen-a2-travel-transport-01-v2.mp3",
+      "participants": ["Hannah", "David"],
+      "intro": {"text": "This conversation is between Hannah and David at a train station. Hannah speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker":"female","name":"Hannah","voice":"en-US-JennyNeural","text":"David, is this the train to Oxford at ten twenty?"},
+        {"speaker":"male","name":"David","voice":"en-US-GuyNeural","text":"Yes, but the platform has changed. It was platform four."},
+        {"speaker":"female","name":"Hannah","voice":"en-US-JennyNeural","text":"Oh, where do we go now?"},
+        {"speaker":"male","name":"David","voice":"en-US-GuyNeural","text":"Platform six. The train is still on time."},
+        {"speaker":"female","name":"Hannah","voice":"en-US-JennyNeural","text":"Good. I will check the board again before we go."},
+        {"speaker":"male","name":"David","voice":"en-US-GuyNeural","text":"Let's walk over now. It leaves in ten minutes."}
+      ]
+    },
+    {
+      "lessonId": "Checking the bus timetable",
+      "fileName": "listen-a2-travel-transport-02-v2.mp3",
+      "participants": ["Emma", "Jack"],
+      "intro": {"text": "This conversation is between Emma and Jack at a bus stop. Emma speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker":"female","name":"Emma","voice":"en-US-JennyNeural","text":"Does the number twelve bus go to the city museum?"},
+        {"speaker":"male","name":"Jack","voice":"en-US-GuyNeural","text":"Yes. It leaves at quarter past two."},
+        {"speaker":"female","name":"Emma","voice":"en-US-JennyNeural","text":"How long does it take to get there?"},
+        {"speaker":"male","name":"Jack","voice":"en-US-GuyNeural","text":"About twenty minutes. Get off at the museum stop, after the bridge."},
+        {"speaker":"female","name":"Emma","voice":"en-US-JennyNeural","text":"So I should stay on the bus until after the bridge?"},
+        {"speaker":"male","name":"Jack","voice":"en-US-GuyNeural","text":"That's right. The stop is on the left."}
+      ]
+    },
+    {
+      "lessonId": "Buying a ticket for a day trip",
+      "fileName": "listen-a2-travel-transport-03-v2.mp3",
+      "participants": ["Sophie", "Clerk"],
+      "intro": {"text": "This conversation is between Sophie and Clerk at a station. Sophie speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker":"female","name":"Sophie","voice":"en-US-JennyNeural","text":"A return ticket to Brighton, please."},
+        {"speaker":"male","name":"Clerk","voice":"en-US-GuyNeural","text":"Are you travelling today?"},
+        {"speaker":"female","name":"Sophie","voice":"en-US-JennyNeural","text":"Yes, on the nine forty train."},
+        {"speaker":"male","name":"Clerk","voice":"en-US-GuyNeural","text":"The last train back is at eight ten this evening."},
+        {"speaker":"female","name":"Sophie","voice":"en-US-JennyNeural","text":"That is fine. How much is the return ticket?"},
+        {"speaker":"male","name":"Clerk","voice":"en-US-GuyNeural","text":"Twenty-four pounds, please."},
+        {"speaker":"female","name":"Sophie","voice":"en-US-JennyNeural","text":"Here you are. Thank you."}
+      ]
+    },
+    {
+      "lessonId": "A delayed journey",
+      "fileName": "listen-a2-travel-transport-04-v2.mp3",
+      "participants": ["Mia", "Tom"],
+      "intro": {"text": "This conversation is between Mia and Tom at a train station. Mia speaks first.", "voice": "en-US-GuyNeural"},
+      "dialogue": [
+        {"speaker":"female","name":"Mia","voice":"en-US-JennyNeural","text":"The four oh five train is twenty minutes late."},
+        {"speaker":"male","name":"Tom","voice":"en-US-GuyNeural","text":"Then we will miss our train to Bath."},
+        {"speaker":"female","name":"Mia","voice":"en-US-JennyNeural","text":"We can take the direct bus at four forty instead."},
+        {"speaker":"male","name":"Tom","voice":"en-US-GuyNeural","text":"How long does the bus take?"},
+        {"speaker":"female","name":"Mia","voice":"en-US-JennyNeural","text":"About an hour. Let's meet at the station café at four thirty."},
+        {"speaker":"male","name":"Tom","voice":"en-US-GuyNeural","text":"Good idea. We can buy the tickets there."}
+      ]
+    }
+  ]
+}

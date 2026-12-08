@@ -1,0 +1,626 @@
+{
+  "course": {
+    "name": "A2 Listening: Everyday Conversations with Tran Quoc Anh",
+    "description": "Practical A2 listening in familiar everyday situations.",
+    "teacherEmail": "tran.quoc.anh@learne.local",
+    "level": "A2",
+    "type": "LISTENING",
+    "status": "DRAFT",
+    "pricingType": "PAID"
+  },
+  "topicId": "weather-and-weekend-plans",
+  "topicName": "Weather and Weekend Plans",
+  "topicDescription": "Understand simple weather forecasts, clothing choices, weekend arrangements, weather-related changes, and recent activities.",
+  "orderIndex": 7,
+  "audioV2Manifest": "database/seed_batches/listening-a2-batch-7-audio-v2.json",
+  "lessons": [
+    {
+      "title": "Understanding a simple weather forecast",
+      "objective": "Identify simple weather, temperature, and clothing details in a forecast.",
+      "content": "Mina asks weather presenter Dan about Saturday. Saturday morning will be cloudy and cool, with a light wind. Rain should begin at four in the afternoon, and the highest temperature will be sixteen degrees. Mina plans to wear a light jacket and bring an umbrella. Sunday will be sunny and warmer, around nineteen degrees.",
+      "examples": [
+        "Saturday morning will be cloudy and cool.",
+        "Bring an umbrella because rain will begin at four."
+      ],
+      "commonErrors": [
+        "Confusing Saturday's rain with Sunday's sunny weather.",
+        "Missing the time when rain is expected to begin."
+      ],
+      "guidedPractice": "Listen for the day, time, temperature, and clothing advice.",
+      "summary": "Understand basic forecast details and choose suitable clothes.",
+      "audio": {
+        "script": "Hello Dan. Can you tell me the local forecast for Saturday? Good morning, Mina. Saturday morning will be cloudy and cool, with a light wind. Will it rain? Yes, rain should begin at four in the afternoon. What will the highest temperature be? It will be sixteen degrees. I will wear my light jacket then. That is a good choice. Should I bring an umbrella too? Yes, bring one for the rain. What about Sunday? Sunday will be sunny and warmer, around nineteen degrees. Thanks, Dan. I will stay outside on Sunday.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-weather-weekend-01-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which day does Mina ask Dan about?",
+          "options": [
+            {"text": "Saturday", "isCorrect": true},
+            {"text": "Monday", "isCorrect": false},
+            {"text": "Friday", "isCorrect": false},
+            {"text": "Tuesday", "isCorrect": false}
+          ],
+          "correctAnswer": "Saturday",
+          "explanation": "Mina asks Dan for the forecast for Saturday.",
+          "knowledgePoint": "listening for the day",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Saturday morning be like?",
+          "options": [
+            {"text": "Cloudy and cool", "isCorrect": true},
+            {"text": "Hot and sunny", "isCorrect": false},
+            {"text": "Snowy and cold", "isCorrect": false},
+            {"text": "Warm with heavy rain", "isCorrect": false}
+          ],
+          "correctAnswer": "Cloudy and cool",
+          "explanation": "Dan says Saturday morning will be cloudy and cool.",
+          "knowledgePoint": "listening for weather",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When should the rain begin on Saturday?",
+          "options": [
+            {"text": "At four in the afternoon", "isCorrect": true},
+            {"text": "At seven in the morning", "isCorrect": false},
+            {"text": "At noon", "isCorrect": false},
+            {"text": "At nine in the evening", "isCorrect": false}
+          ],
+          "correctAnswer": "At four in the afternoon",
+          "explanation": "Dan says rain should begin at four in the afternoon.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will the highest temperature be on Saturday?",
+          "options": [
+            {"text": "Sixteen degrees", "isCorrect": true},
+            {"text": "Nineteen degrees", "isCorrect": false},
+            {"text": "Twelve degrees", "isCorrect": false},
+            {"text": "Twenty-one degrees", "isCorrect": false}
+          ],
+          "correctAnswer": "Sixteen degrees",
+          "explanation": "Dan gives sixteen degrees as Saturday's highest temperature.",
+          "knowledgePoint": "listening for temperature",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How strong will the wind be on Saturday morning?",
+          "options": [
+            {"text": "Light", "isCorrect": true},
+            {"text": "Very strong", "isCorrect": false},
+            {"text": "There will be no wind", "isCorrect": false},
+            {"text": "It will change every hour", "isCorrect": false}
+          ],
+          "correctAnswer": "Light",
+          "explanation": "Dan describes the morning wind as light.",
+          "knowledgePoint": "listening for weather details",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Mina wear on Saturday?",
+          "options": [
+            {"text": "Her light jacket", "isCorrect": true},
+            {"text": "A thick winter coat", "isCorrect": false},
+            {"text": "A raincoat and boots", "isCorrect": false},
+            {"text": "A summer dress", "isCorrect": false}
+          ],
+          "correctAnswer": "Her light jacket",
+          "explanation": "Mina says she will wear her light jacket.",
+          "knowledgePoint": "listening for clothing",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What does Dan tell Mina to bring?",
+          "options": [
+            {"text": "An umbrella", "isCorrect": true},
+            {"text": "A warm blanket", "isCorrect": false},
+            {"text": "A pair of gloves", "isCorrect": false},
+            {"text": "A sun hat", "isCorrect": false}
+          ],
+          "correctAnswer": "An umbrella",
+          "explanation": "Dan recommends an umbrella because rain is expected.",
+          "knowledgePoint": "listening for advice",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Sunday be like?",
+          "options": [
+            {"text": "Sunny and warmer", "isCorrect": true},
+            {"text": "Cloudy and cooler", "isCorrect": false},
+            {"text": "Rainy all day", "isCorrect": false},
+            {"text": "Windy with snow", "isCorrect": false}
+          ],
+          "correctAnswer": "Sunny and warmer",
+          "explanation": "Dan says Sunday will be sunny and warmer.",
+          "knowledgePoint": "listening for contrast",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What temperature does Dan expect on Sunday?",
+          "options": [
+            {"text": "Nineteen degrees", "isCorrect": true},
+            {"text": "Sixteen degrees", "isCorrect": false},
+            {"text": "Ten degrees", "isCorrect": false},
+            {"text": "Twenty-five degrees", "isCorrect": false}
+          ],
+          "correctAnswer": "Nineteen degrees",
+          "explanation": "Dan says Sunday will be around nineteen degrees.",
+          "knowledgePoint": "listening for temperature",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who gives Mina the forecast?",
+          "options": [
+            {"text": "Dan", "isCorrect": true},
+            {"text": "Mina", "isCorrect": false},
+            {"text": "Her sister", "isCorrect": false},
+            {"text": "A teacher", "isCorrect": false}
+          ],
+          "correctAnswer": "Dan",
+          "explanation": "Mina asks Dan, the weather presenter, for the forecast.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Arranging a weekend meet-up",
+      "objective": "Understand simple weekend arrangements, times, and activities.",
+      "content": "Alice and Tom plan to meet on Saturday to see a photo exhibition at the City Art Gallery. They will meet by the main doors at ten thirty in the morning. Tom cannot meet on Friday. Alice will bring her camera, and after the exhibition they plan to visit the sculpture garden behind the gallery. The exhibition closes at one.",
+      "examples": [
+        "Let's meet at ten thirty on Saturday.",
+        "After the exhibition, we can visit the sculpture garden."
+      ],
+      "commonErrors": [
+        "Confusing the meeting time with the exhibition closing time.",
+        "Missing which day Tom is free."
+      ],
+      "guidedPractice": "Listen for the day, time, meeting place, and the order of activities.",
+      "summary": "Make and understand a simple weekend plan with a friend.",
+      "audio": {
+        "script": "Hi Tom, are you free this weekend? Yes, Alice. Saturday works for me. I cannot meet on Friday. Shall we see the photo exhibition at the City Art Gallery? Good idea. What time shall we meet? Let's meet at ten thirty in the morning. Where shall I wait? By the main doors. I will bring my camera. Great. The exhibition closes at one, so we can see the photos first. After that, let's visit the sculpture garden behind the gallery. That sounds like a good Saturday.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-weather-weekend-02-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "Which day will Alice and Tom meet?",
+          "options": [
+            {"text": "Saturday", "isCorrect": true},
+            {"text": "Friday", "isCorrect": false},
+            {"text": "Monday", "isCorrect": false},
+            {"text": "Sunday evening", "isCorrect": false}
+          ],
+          "correctAnswer": "Saturday",
+          "explanation": "Tom says Saturday works for him.",
+          "knowledgePoint": "listening for the day",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What do they plan to see?",
+          "options": [
+            {"text": "A photo exhibition", "isCorrect": true},
+            {"text": "A music lesson", "isCorrect": false},
+            {"text": "A sports match", "isCorrect": false},
+            {"text": "A school play", "isCorrect": false}
+          ],
+          "correctAnswer": "A photo exhibition",
+          "explanation": "Alice suggests seeing the photo exhibition.",
+          "knowledgePoint": "listening for an activity",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time will they meet?",
+          "options": [
+            {"text": "Ten thirty in the morning", "isCorrect": true},
+            {"text": "One thirty in the afternoon", "isCorrect": false},
+            {"text": "Nine o'clock in the evening", "isCorrect": false},
+            {"text": "Half past twelve", "isCorrect": false}
+          ],
+          "correctAnswer": "Ten thirty in the morning",
+          "explanation": "They agree to meet at ten thirty in the morning.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where will Tom wait for Alice?",
+          "options": [
+            {"text": "By the main doors", "isCorrect": true},
+            {"text": "Inside the sculpture garden", "isCorrect": false},
+            {"text": "At the sports hall", "isCorrect": false},
+            {"text": "In the classroom", "isCorrect": false}
+          ],
+          "correctAnswer": "By the main doors",
+          "explanation": "Tom says he will wait by the main doors.",
+          "knowledgePoint": "listening for a meeting place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Which day can Tom not meet?",
+          "options": [
+            {"text": "Friday", "isCorrect": true},
+            {"text": "Saturday", "isCorrect": false},
+            {"text": "Sunday", "isCorrect": false},
+            {"text": "Wednesday", "isCorrect": false}
+          ],
+          "correctAnswer": "Friday",
+          "explanation": "Tom says he cannot meet on Friday.",
+          "knowledgePoint": "listening for availability",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Alice bring?",
+          "options": [
+            {"text": "Her camera", "isCorrect": true},
+            {"text": "A football", "isCorrect": false},
+            {"text": "A guitar", "isCorrect": false},
+            {"text": "A painting", "isCorrect": false}
+          ],
+          "correctAnswer": "Her camera",
+          "explanation": "Alice says she will bring her camera.",
+          "knowledgePoint": "listening for personal items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When does the exhibition close?",
+          "options": [
+            {"text": "At one o'clock", "isCorrect": true},
+            {"text": "At ten thirty", "isCorrect": false},
+            {"text": "At four o'clock", "isCorrect": false},
+            {"text": "At six o'clock", "isCorrect": false}
+          ],
+          "correctAnswer": "At one o'clock",
+          "explanation": "Tom says the exhibition closes at one.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will they do after seeing the photos?",
+          "options": [
+            {"text": "Visit the sculpture garden", "isCorrect": true},
+            {"text": "Go to a music lesson", "isCorrect": false},
+            {"text": "Play a sports match", "isCorrect": false},
+            {"text": "Return to class", "isCorrect": false}
+          ],
+          "correctAnswer": "Visit the sculpture garden",
+          "explanation": "They plan to visit the sculpture garden after the exhibition.",
+          "knowledgePoint": "listening for sequence",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where is the sculpture garden?",
+          "options": [
+            {"text": "Behind the gallery", "isCorrect": true},
+            {"text": "Inside the sports hall", "isCorrect": false},
+            {"text": "Across town", "isCorrect": false},
+            {"text": "Next to Alice's home", "isCorrect": false}
+          ],
+          "correctAnswer": "Behind the gallery",
+          "explanation": "Alice says the sculpture garden is behind the gallery.",
+          "knowledgePoint": "listening for place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who suggests seeing the exhibition?",
+          "options": [
+            {"text": "Alice", "isCorrect": true},
+            {"text": "Tom", "isCorrect": false},
+            {"text": "The gallery manager", "isCorrect": false},
+            {"text": "Alice's teacher", "isCorrect": false}
+          ],
+          "correctAnswer": "Alice",
+          "explanation": "Alice asks Tom if they can see the photo exhibition.",
+          "knowledgePoint": "listening for suggestions",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Changing an outdoor plan because of rain",
+      "objective": "Understand how friends change a weekend activity when rain is expected.",
+      "content": "Nora and Ben plan to fly kites at the open field on Sunday. The forecast says rain will begin at eleven. They decide not to go outside and choose an indoor painting activity at the community art room instead. They will meet there at twelve thirty, and Ben will bring his sketchbook.",
+      "examples": [
+        "The rain will begin at eleven, so they will stay inside.",
+        "They will meet at the art room at twelve thirty."
+      ],
+      "commonErrors": [
+        "Remembering the first outdoor plan but missing the new indoor plan.",
+        "Confusing the rain time with the meeting time."
+      ],
+      "guidedPractice": "Listen for the original activity, the reason it changes, and the new time and place.",
+      "summary": "Change a simple weekend plan because of the weather.",
+      "audio": {
+        "script": "Ben, are we still flying kites at the open field on Sunday? I checked the forecast, Nora. Rain will begin at eleven. Oh, then let's not go outside. We can paint at the community art room instead. That sounds good. What time shall we meet there? How about twelve thirty? Fine. I will bring my sketchbook. I can bring some paper and paint. Will the art room be open on Sunday? Yes, it opens at noon. Great. We can meet there at twelve thirty and paint together.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-weather-weekend-03-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "What did Nora and Ben first plan to do?",
+          "options": [
+            {"text": "Fly kites", "isCorrect": true},
+            {"text": "Paint a picture", "isCorrect": false},
+            {"text": "See a photo exhibition", "isCorrect": false},
+            {"text": "Read a book", "isCorrect": false}
+          ],
+          "correctAnswer": "Fly kites",
+          "explanation": "Their first plan is to fly kites at the open field.",
+          "knowledgePoint": "listening for an original plan",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "On which day did they plan to fly kites?",
+          "options": [
+            {"text": "Sunday", "isCorrect": true},
+            {"text": "Saturday", "isCorrect": false},
+            {"text": "Friday", "isCorrect": false},
+            {"text": "Monday", "isCorrect": false}
+          ],
+          "correctAnswer": "Sunday",
+          "explanation": "Ben asks about flying kites on Sunday.",
+          "knowledgePoint": "listening for the day",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When will the rain begin?",
+          "options": [
+            {"text": "At eleven", "isCorrect": true},
+            {"text": "At twelve thirty", "isCorrect": false},
+            {"text": "At two", "isCorrect": false},
+            {"text": "At five", "isCorrect": false}
+          ],
+          "correctAnswer": "At eleven",
+          "explanation": "Nora says the forecast shows rain beginning at eleven.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Why do they change the first plan?",
+          "options": [
+            {"text": "Rain is expected", "isCorrect": true},
+            {"text": "The field is closed", "isCorrect": false},
+            {"text": "Ben has a class", "isCorrect": false},
+            {"text": "Nora has no kite", "isCorrect": false}
+          ],
+          "correctAnswer": "Rain is expected",
+          "explanation": "They decide not to go outside because rain will begin.",
+          "knowledgePoint": "listening for a reason",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will they do instead?",
+          "options": [
+            {"text": "Paint at the community art room", "isCorrect": true},
+            {"text": "Fly kites at the field", "isCorrect": false},
+            {"text": "Watch a sports match", "isCorrect": false},
+            {"text": "Go to the photo exhibition", "isCorrect": false}
+          ],
+          "correctAnswer": "Paint at the community art room",
+          "explanation": "Nora suggests painting at the community art room.",
+          "knowledgePoint": "listening for a changed activity",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where will they meet?",
+          "options": [
+            {"text": "At the community art room", "isCorrect": true},
+            {"text": "At the open field", "isCorrect": false},
+            {"text": "At the City Art Gallery", "isCorrect": false},
+            {"text": "At Ben's classroom", "isCorrect": false}
+          ],
+          "correctAnswer": "At the community art room",
+          "explanation": "They agree to meet at the community art room.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time will they meet?",
+          "options": [
+            {"text": "At twelve thirty", "isCorrect": true},
+            {"text": "At eleven", "isCorrect": false},
+            {"text": "At noon", "isCorrect": false},
+            {"text": "At one thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "At twelve thirty",
+          "explanation": "They agree to meet at twelve thirty.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Ben bring?",
+          "options": [
+            {"text": "His sketchbook", "isCorrect": true},
+            {"text": "A kite", "isCorrect": false},
+            {"text": "A camera", "isCorrect": false},
+            {"text": "A music player", "isCorrect": false}
+          ],
+          "correctAnswer": "His sketchbook",
+          "explanation": "Ben says he will bring his sketchbook.",
+          "knowledgePoint": "listening for personal items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What will Nora bring?",
+          "options": [
+            {"text": "Paper and paint", "isCorrect": true},
+            {"text": "Two kites", "isCorrect": false},
+            {"text": "A book and a pen", "isCorrect": false},
+            {"text": "A warm coat", "isCorrect": false}
+          ],
+          "correctAnswer": "Paper and paint",
+          "explanation": "Nora offers to bring paper and paint.",
+          "knowledgePoint": "listening for planned items",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time does the art room open?",
+          "options": [
+            {"text": "At noon", "isCorrect": true},
+            {"text": "At ten", "isCorrect": false},
+            {"text": "At eleven", "isCorrect": false},
+            {"text": "At two thirty", "isCorrect": false}
+          ],
+          "correctAnswer": "At noon",
+          "explanation": "Ben says the art room opens at noon.",
+          "knowledgePoint": "listening for opening time",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "title": "Talking about a recent weekend activity",
+      "objective": "Understand when, where, and with whom a friend did a recent activity.",
+      "content": "On Monday, Grace asks Elliot what he did last weekend. Elliot went to a pottery workshop at the City Arts Room on Saturday afternoon with his cousin Rosa. The workshop began at two and lasted ninety minutes. He made a small blue bowl with instructor Mr Kim. On Sunday he stayed home and finished a book.",
+      "examples": [
+        "Elliot went to a pottery workshop on Saturday afternoon.",
+        "He made a small blue bowl with his cousin."
+      ],
+      "commonErrors": [
+        "Confusing Saturday's workshop with Sunday's activity at home.",
+        "Missing the workshop start time or duration."
+      ],
+      "guidedPractice": "Listen for the day, place, people, and details of the activity.",
+      "summary": "Talk about a recent weekend activity and its key details.",
+      "audio": {
+        "script": "Hi Elliot. How was your weekend? It was good, Grace. Last weekend, I went to a pottery workshop on Saturday afternoon. Where was it? At the City Arts Room. I went with my cousin Rosa. What did you make? I made a small blue bowl. The workshop started at two and lasted ninety minutes. Who taught the class? Mr Kim was our instructor. What did you do on Sunday? I stayed home and finished a book. That sounds like a relaxing weekend.",
+        "voice": "en-US-GuyNeural",
+        "fileName": "listen-a2-weather-weekend-04-v2.mp3"
+      },
+      "questions": [
+        {
+          "questionText": "When does Grace ask Elliot about his weekend?",
+          "options": [
+            {"text": "On Monday", "isCorrect": true},
+            {"text": "On Saturday", "isCorrect": false},
+            {"text": "On Friday", "isCorrect": false},
+            {"text": "On Sunday evening", "isCorrect": false}
+          ],
+          "correctAnswer": "On Monday",
+          "explanation": "Grace asks Elliot about his weekend on Monday.",
+          "knowledgePoint": "listening for the day",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What activity did Elliot do on Saturday?",
+          "options": [
+            {"text": "A pottery workshop", "isCorrect": true},
+            {"text": "A painting class", "isCorrect": false},
+            {"text": "A kite-flying event", "isCorrect": false},
+            {"text": "A photo exhibition", "isCorrect": false}
+          ],
+          "correctAnswer": "A pottery workshop",
+          "explanation": "Elliot says he went to a pottery workshop.",
+          "knowledgePoint": "listening for an activity",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "When did Elliot go to the workshop?",
+          "options": [
+            {"text": "Saturday afternoon", "isCorrect": true},
+            {"text": "Saturday morning", "isCorrect": false},
+            {"text": "Sunday afternoon", "isCorrect": false},
+            {"text": "Monday morning", "isCorrect": false}
+          ],
+          "correctAnswer": "Saturday afternoon",
+          "explanation": "Elliot says he went on Saturday afternoon.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Where was the workshop?",
+          "options": [
+            {"text": "At the City Arts Room", "isCorrect": true},
+            {"text": "At the open field", "isCorrect": false},
+            {"text": "At the City Art Gallery", "isCorrect": false},
+            {"text": "At Elliot's school", "isCorrect": false}
+          ],
+          "correctAnswer": "At the City Arts Room",
+          "explanation": "Elliot says the workshop was at the City Arts Room.",
+          "knowledgePoint": "listening for a place",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who went to the workshop with Elliot?",
+          "options": [
+            {"text": "His cousin Rosa", "isCorrect": true},
+            {"text": "His friend Tom", "isCorrect": false},
+            {"text": "His sister Alice", "isCorrect": false},
+            {"text": "His teacher Grace", "isCorrect": false}
+          ],
+          "correctAnswer": "His cousin Rosa",
+          "explanation": "Elliot says he went with his cousin Rosa.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What did Elliot make?",
+          "options": [
+            {"text": "A small blue bowl", "isCorrect": true},
+            {"text": "A large green plate", "isCorrect": false},
+            {"text": "A red cup", "isCorrect": false},
+            {"text": "A paper kite", "isCorrect": false}
+          ],
+          "correctAnswer": "A small blue bowl",
+          "explanation": "Elliot says he made a small blue bowl.",
+          "knowledgePoint": "listening for an object",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What time did the workshop start?",
+          "options": [
+            {"text": "At two o'clock", "isCorrect": true},
+            {"text": "At one o'clock", "isCorrect": false},
+            {"text": "At three thirty", "isCorrect": false},
+            {"text": "At ten o'clock", "isCorrect": false}
+          ],
+          "correctAnswer": "At two o'clock",
+          "explanation": "Elliot says the workshop started at two.",
+          "knowledgePoint": "listening for time",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "How long did the workshop last?",
+          "options": [
+            {"text": "Ninety minutes", "isCorrect": true},
+            {"text": "Thirty minutes", "isCorrect": false},
+            {"text": "Two hours", "isCorrect": false},
+            {"text": "One whole day", "isCorrect": false}
+          ],
+          "correctAnswer": "Ninety minutes",
+          "explanation": "Elliot says the workshop lasted ninety minutes.",
+          "knowledgePoint": "listening for duration",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "Who taught the workshop?",
+          "options": [
+            {"text": "Mr Kim", "isCorrect": true},
+            {"text": "Mr Green", "isCorrect": false},
+            {"text": "Grace", "isCorrect": false},
+            {"text": "Rosa", "isCorrect": false}
+          ],
+          "correctAnswer": "Mr Kim",
+          "explanation": "Elliot says Mr Kim was the instructor.",
+          "knowledgePoint": "listening for people",
+          "difficulty": "easy"
+        },
+        {
+          "questionText": "What did Elliot do on Sunday?",
+          "options": [
+            {"text": "Stayed home and finished a book", "isCorrect": true},
+            {"text": "Went to another workshop", "isCorrect": false},
+            {"text": "Played outside in the rain", "isCorrect": false},
+            {"text": "Visited the art gallery", "isCorrect": false}
+          ],
+          "correctAnswer": "Stayed home and finished a book",
+          "explanation": "Elliot says he stayed home and finished a book on Sunday.",
+          "knowledgePoint": "listening for a past activity",
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}
