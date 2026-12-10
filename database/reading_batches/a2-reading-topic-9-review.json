@@ -1,0 +1,309 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "appointments-health-information",
+    "topicName": "Appointments and Health Information",
+    "topicOrder": 9
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "contentScopeAudit": {
+    "status": "PASS",
+    "review": [
+      "Administrative and community information only.",
+      "No diagnosis, treatment, dosage, emergency, or clinical recommendation content.",
+      "No health-system or insurance assumptions."
+    ]
+  },
+  "readingEvidence": [
+    {
+      "lessonId": "appointment-confirmation",
+      "title": "An Appointment Confirmation",
+      "wordCount": 91,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who has the appointment?",
+          "correctAnswer": "Maya",
+          "excerpt": "Maya has an appointment at Cedar Clinic on Monday, 18 May 2026."
+        },
+        {
+          "questionText": "Which clinic is named in the notice?",
+          "correctAnswer": "Cedar Clinic",
+          "excerpt": "Maya has an appointment at Cedar Clinic on Monday, 18 May 2026."
+        },
+        {
+          "questionText": "On what date is Maya's appointment?",
+          "correctAnswer": "Monday, 18 May 2026",
+          "excerpt": "Maya has an appointment at Cedar Clinic on Monday, 18 May 2026."
+        },
+        {
+          "questionText": "What time does the appointment begin?",
+          "correctAnswer": "10:30",
+          "excerpt": "Her appointment begins at 10:30 in Room 2."
+        },
+        {
+          "questionText": "Where does the appointment take place?",
+          "correctAnswer": "Room 2",
+          "excerpt": "Her appointment begins at 10:30 in Room 2."
+        },
+        {
+          "questionText": "Where is the Garden Lane entrance?",
+          "correctAnswer": "Beside the reception desk",
+          "excerpt": "The Garden Lane entrance is beside the reception desk."
+        },
+        {
+          "questionText": "Who can Maya speak to for a different time?",
+          "correctAnswer": "Reception",
+          "excerpt": "For a different time, Maya can speak to reception."
+        },
+        {
+          "questionText": "When is the desk open on weekdays?",
+          "correctAnswer": "09:00 until 16:00",
+          "excerpt": "The desk is open from 09:00 until 16:00 on weekdays."
+        },
+        {
+          "questionText": "By when should Maya contact the desk?",
+          "correctAnswer": "Before Friday, 15 May 2026",
+          "excerpt": "She should contact the desk before Friday, 15 May 2026."
+        },
+        {
+          "questionText": "What colour is the confirmation card?",
+          "correctAnswer": "Blue",
+          "excerpt": "The confirmation card is blue."
+        }
+      ]
+    },
+    {
+      "lessonId": "clinic-opening-notice",
+      "title": "A Clinic Opening Notice",
+      "wordCount": 89,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "When does the clinic open on weekdays?",
+          "correctAnswer": "08:30",
+          "excerpt": "Cedar Clinic opens at 08:30 from Monday to Friday."
+        },
+        {
+          "questionText": "On which days does it open at 08:30?",
+          "correctAnswer": "Monday to Friday",
+          "excerpt": "Cedar Clinic opens at 08:30 from Monday to Friday."
+        },
+        {
+          "questionText": "What time do the doors open on Saturday?",
+          "correctAnswer": "09:00",
+          "excerpt": "On Saturday, the doors open at 09:00."
+        },
+        {
+          "questionText": "When do Sunday hours finish?",
+          "correctAnswer": "13:00",
+          "excerpt": "Sunday hours run from 10:00 until 13:00."
+        },
+        {
+          "questionText": "On which date does the clinic open later?",
+          "correctAnswer": "Monday, 25 May 2026",
+          "excerpt": "On Monday, 25 May 2026, the clinic opens at 10:00."
+        },
+        {
+          "questionText": "What time does it open on 25 May?",
+          "correctAnswer": "10:00",
+          "excerpt": "On Monday, 25 May 2026, the clinic opens at 10:00."
+        },
+        {
+          "questionText": "How long does the later opening apply?",
+          "correctAnswer": "Only on that date",
+          "excerpt": "This later opening applies only on that date."
+        },
+        {
+          "questionText": "When does the service desk close on weekdays?",
+          "correctAnswer": "17:00",
+          "excerpt": "The service desk closes at 17:00 on weekdays."
+        },
+        {
+          "questionText": "What time does the clinic close on Saturday?",
+          "correctAnswer": "12:00",
+          "excerpt": "Saturday closing time is 12:00."
+        },
+        {
+          "questionText": "Where are the updated hours posted?",
+          "correctAnswer": "Beside the main entrance",
+          "excerpt": "Updated hours are posted beside the main entrance."
+        }
+      ]
+    },
+    {
+      "lessonId": "community-health-event",
+      "title": "A Community Health Event Flyer",
+      "wordCount": 99,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What is the event called?",
+          "correctAnswer": "Riverside Community Health Fair",
+          "excerpt": "The Riverside Community Health Fair welcomes local adults and children."
+        },
+        {
+          "questionText": "Who is welcome at the fair?",
+          "correctAnswer": "Local adults and children",
+          "excerpt": "The Riverside Community Health Fair welcomes local adults and children."
+        },
+        {
+          "questionText": "On what date is the fair?",
+          "correctAnswer": "Sunday, 24 May 2026",
+          "excerpt": "It takes place on Sunday, 24 May 2026, from 11:00 to 14:00."
+        },
+        {
+          "questionText": "What are the fair's hours?",
+          "correctAnswer": "11:00 to 14:00",
+          "excerpt": "It takes place on Sunday, 24 May 2026, from 11:00 to 14:00."
+        },
+        {
+          "questionText": "Which room does the fair use?",
+          "correctAnswer": "The Oak Hall meeting room",
+          "excerpt": "The fair uses the Oak Hall meeting room."
+        },
+        {
+          "questionText": "How much does entry cost?",
+          "correctAnswer": "It is free for every visitor",
+          "excerpt": "Entry is free for every visitor."
+        },
+        {
+          "questionText": "Where can families register?",
+          "correctAnswer": "At the community desk",
+          "excerpt": "Families can register at the community desk before Thursday, 21 May 2026."
+        },
+        {
+          "questionText": "By when should families register?",
+          "correctAnswer": "Before Thursday, 21 May 2026",
+          "excerpt": "Families can register at the community desk before Thursday, 21 May 2026."
+        },
+        {
+          "questionText": "When is the community desk open on weekdays?",
+          "correctAnswer": "10:00 to 15:00",
+          "excerpt": "The desk is open from 10:00 to 15:00 on weekdays."
+        },
+        {
+          "questionText": "When does the welcome talk start?",
+          "correctAnswer": "11:30",
+          "excerpt": "A welcome talk starts at 11:30."
+        }
+      ]
+    },
+    {
+      "lessonId": "service-counter-hours",
+      "title": "A Pharmacy Service Counter Notice",
+      "wordCount": 91,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "When does the counter open on weekdays?",
+          "correctAnswer": "09:00",
+          "excerpt": "Green Street Pharmacy's service counter opens at 09:00 from Monday to Friday."
+        },
+        {
+          "questionText": "When does weekday counter service end?",
+          "correctAnswer": "18:00",
+          "excerpt": "Weekday counter service ends at 18:00."
+        },
+        {
+          "questionText": "On which days does the counter open at 09:00?",
+          "correctAnswer": "Monday to Friday",
+          "excerpt": "Green Street Pharmacy's service counter opens at 09:00 from Monday to Friday."
+        },
+        {
+          "questionText": "What time does the counter open on Saturday?",
+          "correctAnswer": "10:00",
+          "excerpt": "On Saturday, the counter opens at 10:00."
+        },
+        {
+          "questionText": "What time does it close on Saturday?",
+          "correctAnswer": "14:00",
+          "excerpt": "It closes at 14:00 on Saturday."
+        },
+        {
+          "questionText": "Is the counter open on Sunday?",
+          "correctAnswer": "No, it is closed",
+          "excerpt": "The counter is closed on Sunday."
+        },
+        {
+          "questionText": "On which date does the counter close early?",
+          "correctAnswer": "Thursday, 28 May 2026",
+          "excerpt": "On Thursday, 28 May 2026, it closes at 16:00."
+        },
+        {
+          "questionText": "What time does it close on 28 May?",
+          "correctAnswer": "16:00",
+          "excerpt": "On Thursday, 28 May 2026, it closes at 16:00."
+        },
+        {
+          "questionText": "How long does the early closing apply?",
+          "correctAnswer": "Only on that date",
+          "excerpt": "This early closing applies only on that date."
+        },
+        {
+          "questionText": "Where is the information notice?",
+          "correctAnswer": "Beside the front entrance",
+          "excerpt": "The information notice is beside the front entrance."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "363 passed in 3.67s"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "06a5d2e9b4112b9b1fb38eaf05fa86496dc75104ad532c886fddae12a3e5e276",
+  "sqlSha256": "a3456031b949fd7fafce7261b83d1290a9504546debd3d807410fc77d1e3bf87",
+  "applicationVerification": {
+    "database": "learne",
+    "courseId": 241,
+    "courseRevisionId": 43,
+    "topicRevisionId": 292,
+    "topic9Counts": {
+      "sourceRows": 1,
+      "snapshotRows": 1,
+      "lessons": 4,
+      "questions": 40,
+      "options": 160
+    },
+    "courseCounts": {
+      "topics": 9,
+      "lessons": 36,
+      "questions": 360,
+      "options": 1440
+    },
+    "revisionCounts": {
+      "topics": 9,
+      "lessons": 36,
+      "questions": 360,
+      "options": 1440
+    },
+    "snapshotMatches": {
+      "topics": 9,
+      "lessons": 36,
+      "questions": 360,
+      "options": 1440
+    },
+    "questionsWithOneMatchingKey": 360,
+    "medicalScopeViolations": 0,
+    "topic10SourceAndSnapshotCount": 0
+  }
+}

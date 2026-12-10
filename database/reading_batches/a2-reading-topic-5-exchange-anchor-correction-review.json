@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "status": "REVIEW_ONLY",
+  "operation": "UPDATE_EXISTING",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "topicId": 1653,
+    "topicRevisionId": 288,
+    "lessonId": 5058,
+    "lessonRevisionId": 885,
+    "questionId": 57204,
+    "questionRevisionId": 8853,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "topicName": "Shopping and Product Information",
+    "topicOrder": 5,
+    "lessonTitle": "A Return or Exchange Notice",
+    "questionText": "How long is the exchange period?"
+  },
+  "change": {
+    "correctAnswer": "7 days",
+    "beforeReadingText": "Fictional practice return and exchange notice - Willow Street Shop.\nThis notice is invented for A2 reading practice and is not a real store policy.\nFor a return, bring the receipt within 14 days of purchase.\nThe item must be unused and in its original box.\nFor an exchange, bring the receipt within 7 days.\nExchange items must also be unused and in the original box.\nAsk a shop assistant at the counter for help.",
+    "afterReadingText": "Fictional practice return and exchange notice - Willow Street Shop.\nThis notice is invented for A2 reading practice and is not a real store policy.\nFor a return, bring the receipt within 14 days of purchase.\nThe item must be unused and in its original box.\nFor an exchange, bring the receipt within 7 days of purchase.\nExchange items must also be unused and in the original box.\nAsk a shop assistant at the counter for help.",
+    "beforeEvidence": "For an exchange, bring the receipt within 7 days.",
+    "afterEvidence": "For an exchange, bring the receipt within 7 days of purchase.",
+    "beforeExplanation": "For an exchange, bring the receipt within 7 days. The notice gives an exchange period of 7 days.",
+    "afterExplanation": "For an exchange, bring the receipt within 7 days of purchase. The notice gives an exchange period of 7 days."
+  },
+  "updatedRows": {
+    "lessons": 1,
+    "lessonRevisions": 1,
+    "questions": 1,
+    "questionRevisions": 1
+  },
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PENDING"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "870f106c64c2228a2a3624adc9e377ed6974d0ead00a315d3aec6d20a4e151a1",
+  "sqlSha256": "1dca8b4ae02b0e4886c483f311c8f3e4ea303263484934a7f15c82052fd5c88d"
+}
