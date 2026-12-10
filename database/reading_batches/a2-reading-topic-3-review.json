@@ -1,0 +1,293 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "timetables-and-schedules",
+    "topicName": "Timetables and Schedules",
+    "topicOrder": 3
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "scheduleEvidence": [
+    {
+      "lessonId": "weekly-class-timetable",
+      "title": "A Weekly Class Timetable",
+      "wordCount": 74,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What time does Reading start on Monday?",
+          "correctAnswer": "09:00",
+          "excerpt": "Monday | Reading | 09:00 | Room 1"
+        },
+        {
+          "questionText": "Which room is used for Music on Thursday?",
+          "correctAnswer": "Room 4",
+          "excerpt": "Thursday | Music | 10:30 | Room 4"
+        },
+        {
+          "questionText": "What class is on Tuesday?",
+          "correctAnswer": "Art",
+          "excerpt": "Tuesday | Art | 09:30 | Room 2"
+        },
+        {
+          "questionText": "On which day is Garden Club?",
+          "correctAnswer": "Friday",
+          "excerpt": "Friday | Garden Club | 11:00 | Room 5"
+        },
+        {
+          "questionText": "Which time is earlier: the Wednesday Science start or the Thursday Music start?",
+          "correctAnswer": "10:00",
+          "excerpt": "Wednesday | Science | 10:00 | Room 3\nThursday | Music | 10:30 | Room 4"
+        },
+        {
+          "questionText": "Which class starts at 11:00?",
+          "correctAnswer": "Garden Club",
+          "excerpt": "Friday | Garden Club | 11:00 | Room 5"
+        },
+        {
+          "questionText": "Which room is used for Tuesday Art?",
+          "correctAnswer": "Room 2",
+          "excerpt": "Tuesday | Art | 09:30 | Room 2"
+        },
+        {
+          "questionText": "What time does Wednesday Science start this week?",
+          "correctAnswer": "10:15",
+          "excerpt": "This week only, the Wednesday Science class starts at 10:15 in Room 6."
+        },
+        {
+          "questionText": "Which room is Wednesday Science in this week?",
+          "correctAnswer": "Room 6",
+          "excerpt": "This week only, the Wednesday Science class starts at 10:15 in Room 6."
+        },
+        {
+          "questionText": "What is the usual start time for Thursday Music?",
+          "correctAnswer": "10:30",
+          "excerpt": "Thursday | Music | 10:30 | Room 4"
+        }
+      ]
+    },
+    {
+      "lessonId": "museum-visit-schedule",
+      "title": "Museum Visit Schedule",
+      "wordCount": 69,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What time does the Early visit open?",
+          "correctAnswer": "09:00",
+          "excerpt": "Early visit | 09:00 | 09:30 | Main desk"
+        },
+        {
+          "questionText": "What time does the Midday visit tour start?",
+          "correctAnswer": "11:30",
+          "excerpt": "Midday visit | 11:00 | 11:30 | Blue Hall"
+        },
+        {
+          "questionText": "Where do visitors meet for the Afternoon visit?",
+          "correctAnswer": "Garden door",
+          "excerpt": "Afternoon visit | 13:00 | 13:30 | Garden door"
+        },
+        {
+          "questionText": "Which visit opens at 15:00?",
+          "correctAnswer": "Late visit",
+          "excerpt": "Late visit | 15:00 | 15:30 | West desk"
+        },
+        {
+          "questionText": "What is the latest tour start time?",
+          "correctAnswer": "15:30",
+          "excerpt": "Early visit | 09:00 | 09:30 | Main desk\nMidday visit | 11:00 | 11:30 | Blue Hall\nAfternoon visit | 13:00 | 13:30 | Garden door\nLate visit | 15:00 | 15:30 | West desk"
+        },
+        {
+          "questionText": "Which visit comes after the Midday visit in the schedule?",
+          "correctAnswer": "Afternoon visit",
+          "excerpt": "Midday visit | 11:00 | 11:30 | Blue Hall\nAfternoon visit | 13:00 | 13:30 | Garden door"
+        },
+        {
+          "questionText": "Where do visitors meet for the Early visit?",
+          "correctAnswer": "Main desk",
+          "excerpt": "Early visit | 09:00 | 09:30 | Main desk"
+        },
+        {
+          "questionText": "Which tour starts first, Early visit or Midday visit?",
+          "correctAnswer": "09:30",
+          "excerpt": "Early visit | 09:00 | 09:30 | Main desk\nMidday visit | 11:00 | 11:30 | Blue Hall"
+        },
+        {
+          "questionText": "What time does the Midday visit open?",
+          "correctAnswer": "11:00",
+          "excerpt": "Midday visit | 11:00 | 11:30 | Blue Hall"
+        },
+        {
+          "questionText": "What time does the Late visit tour start?",
+          "correctAnswer": "15:30",
+          "excerpt": "Late visit | 15:00 | 15:30 | West desk"
+        }
+      ]
+    },
+    {
+      "lessonId": "local-bus-day-schedule",
+      "title": "A Local Bus Day Schedule",
+      "wordCount": 76,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What time does the bus leave Oak Square for the Library?",
+          "correctAnswer": "08:10",
+          "excerpt": "Oak Square | North to Library | 08:10"
+        },
+        {
+          "questionText": "Which direction goes from Market Lane to the Park?",
+          "correctAnswer": "South to Park",
+          "excerpt": "Market Lane | South to Park | 08:55"
+        },
+        {
+          "questionText": "Which stop has a departure at 08:35?",
+          "correctAnswer": "Hill Park",
+          "excerpt": "Hill Park | East to Station | 08:35"
+        },
+        {
+          "questionText": "What time does the Oak Square bus to the Museum leave?",
+          "correctAnswer": "08:40",
+          "excerpt": "Oak Square | North to Museum | 08:40"
+        },
+        {
+          "questionText": "Which stop serves the South to Park trip at 08:55?",
+          "correctAnswer": "Market Lane",
+          "excerpt": "Market Lane | South to Park | 08:55"
+        },
+        {
+          "questionText": "Which departure is earlier at Oak Square?",
+          "correctAnswer": "08:10",
+          "excerpt": "Oak Square | North to Library | 08:10\nOak Square | North to Museum | 08:40"
+        },
+        {
+          "questionText": "What is the latest departure time in the table?",
+          "correctAnswer": "09:05",
+          "excerpt": "Oak Square | North to Library | 08:10\nOak Square | North to Museum | 08:40\nMarket Lane | South to Station | 08:25\nMarket Lane | South to Park | 08:55\nHill Park | East to Station | 08:35\nHill Park | East to Library | 09:05"
+        },
+        {
+          "questionText": "Which direction is shown for the Hill Park trip to the Library?",
+          "correctAnswer": "East to Library",
+          "excerpt": "Hill Park | East to Library | 09:05"
+        },
+        {
+          "questionText": "What time does the Market Lane bus to the Station leave?",
+          "correctAnswer": "08:25",
+          "excerpt": "Market Lane | South to Station | 08:25"
+        },
+        {
+          "questionText": "Which Oak Square departure is later?",
+          "correctAnswer": "08:40",
+          "excerpt": "Oak Square | North to Library | 08:10\nOak Square | North to Museum | 08:40"
+        }
+      ]
+    },
+    {
+      "lessonId": "club-activities-calendar",
+      "title": "Club Activities Calendar",
+      "wordCount": 81,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What date is Board games on?",
+          "correctAnswer": "5 June",
+          "excerpt": "5 June | 17:00 | Board games | Room 1"
+        },
+        {
+          "questionText": "What time does Open studio begin?",
+          "correctAnswer": "17:15",
+          "excerpt": "12 June | 17:15 | Open studio | Room 2"
+        },
+        {
+          "questionText": "Where is Garden planning?",
+          "correctAnswer": "Courtyard",
+          "excerpt": "26 June | 17:30 | Garden planning | Courtyard"
+        },
+        {
+          "questionText": "Which activity is listed for 19 June?",
+          "correctAnswer": "Quiz night",
+          "excerpt": "19 June | 18:00 | Quiz night | Room 3"
+        },
+        {
+          "questionText": "Which activity comes first, Board games or Open studio?",
+          "correctAnswer": "Board games",
+          "excerpt": "5 June | 17:00 | Board games | Room 1\n12 June | 17:15 | Open studio | Room 2"
+        },
+        {
+          "questionText": "Which activity follows Open studio in the calendar?",
+          "correctAnswer": "Quiz night",
+          "excerpt": "12 June | 17:15 | Open studio | Room 2\n19 June | 18:00 | Quiz night | Room 3"
+        },
+        {
+          "questionText": "What time is Quiz night on the new plan?",
+          "correctAnswer": "18:00",
+          "excerpt": "An earlier draft listed Quiz night on 12 June. It is now on 19 June at 18:00; the table shows the new plan."
+        },
+        {
+          "questionText": "What is the last date in the calendar?",
+          "correctAnswer": "26 June",
+          "excerpt": "5 June | 17:00 | Board games | Room 1\n12 June | 17:15 | Open studio | Room 2\n19 June | 18:00 | Quiz night | Room 3\n26 June | 17:30 | Garden planning | Courtyard"
+        },
+        {
+          "questionText": "On which new date is Quiz night?",
+          "correctAnswer": "19 June",
+          "excerpt": "An earlier draft listed Quiz night on 12 June. It is now on 19 June at 18:00; the table shows the new plan."
+        },
+        {
+          "questionText": "Which activity is last in the listed order?",
+          "correctAnswer": "Garden planning",
+          "excerpt": "5 June | 17:00 | Board games | Room 1\n12 June | 17:15 | Open studio | Room 2\n19 June | 18:00 | Quiz night | Room 3\n26 June | 17:30 | Garden planning | Courtyard"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "243 passed"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "08bc9b036e2813bc4bdb6224dcf6ac534cfd725db9c97175d8b7521c3e5a05e5",
+  "sqlSha256": "d1ec49308f5472e22b4091991e0f822c7f1de376500c8a3144965021be17c9b0",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "topicId": 1651,
+    "topicRevisionId": 286,
+    "lessonIds": [5047, 5048, 5049, 5050],
+    "lessonRevisionIds": [874, 875, 876, 877],
+    "verification": {
+      "topicCount": 3,
+      "topicRevisionCount": 3,
+      "lessonCount": 12,
+      "questionCount": 120,
+      "optionCount": 480,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true,
+      "topic1Preserved": true,
+      "topic1Fingerprint": "8a39b5a3ef112c520c4eed5fcb2aa213",
+      "topic2Preserved": true,
+      "topic2Fingerprint": "f0880e221a791d6cb3d175a44ce08612",
+      "futureTopicsAbsent": true
+    }
+  }
+}

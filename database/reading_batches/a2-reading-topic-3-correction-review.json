@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "topicId": 1651,
+    "topicRevisionId": 286,
+    "lessonId": 5047,
+    "lessonRevisionId": 874,
+    "questionId": 57094,
+    "questionRevisionId": 8743
+  },
+  "correction": {
+    "questionTextBefore": "Which time is earlier: the Wednesday Science start or the Thursday Music start?",
+    "questionTextAfter": "According to the usual timetable, which starts earlier: Wednesday Science or Thursday Music?",
+    "explanationBefore": "The rows show Wednesday Science at 10:00 and Thursday Music at 10:30. Wednesday Science starts earlier.",
+    "explanationAfter": "The usual timetable lists Wednesday Science at 10:00 and Thursday Music at 10:30, so Wednesday Science starts earlier on the usual timetable.",
+    "correctAnswerUnchanged": "10:00",
+    "optionsAndEvidenceUnchanged": true
+  },
+  "batchSha256": "6350a621e711c19e4303b7590a2fa08516619f1e1b007bd54226257730329552",
+  "sqlSha256": "45495dca01be8209a44839f1e38c25c512b50b3997ec98398b499916bc62d1bf",
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-file-bytes"
+  },
+  "originalApplication": {
+    "status": "APPLIED",
+    "approvalStatus": "APPROVED",
+    "batchSha256": "08bc9b036e2813bc4bdb6224dcf6ac534cfd725db9c97175d8b7521c3e5a05e5",
+    "sqlSha256": "d1ec49308f5472e22b4091991e0f822c7f1de376500c8a3144965021be17c9b0",
+    "topicId": 1651,
+    "topicRevisionId": 286,
+    "lessonIds": [5047, 5048, 5049, 5050],
+    "lessonRevisionIds": [874, 875, 876, 877]
+  },
+  "application": {
+    "target": "LOCAL_DEV",
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "sourceQuestionId": 57094,
+    "questionRevisionId": 8743,
+    "correctAnswerUnchanged": true,
+    "optionsAndRevisionSnapshotMatchBatch": true
+  },
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "246 passed"
+  }
+}

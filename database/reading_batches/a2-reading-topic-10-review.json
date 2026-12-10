@@ -1,0 +1,322 @@
+{
+  "formatVersion": 1,
+  "status": "REVIEW_ONLY",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "approvalRecord": {
+    "scope": "development",
+    "courseId": 241,
+    "revisionId": 43,
+    "batchSha256": "0b922d6eb0d888a85156d18079c65a2d06e330bc8dacebcf00c64728ae2cc48d",
+    "sqlSha256": "48efa3527f3cfdce7527b3ee67cbc6bbbb9db0928e3e196e11037d82c6585f61"
+  },
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "short-stories-personal-experiences",
+    "topicName": "Short Stories and Personal Experiences",
+    "topicOrder": 10
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "contentScopeAudit": {
+    "status": "PASS",
+    "review": [
+      "Four fictional A2 personal-experience stories with age-neutral, inclusive settings.",
+      "No personal contact details or unsupported cultural assumptions.",
+      "Each question has traceable passage evidence and an explanation."
+    ]
+  },
+  "readingEvidence": [
+    {
+      "lessonId": "new-neighbours-first-week",
+      "title": "A New Neighbour's First Week",
+      "wordCount": 98,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What is the story mainly about?",
+          "correctAnswer": "Sam and Lee were friendly neighbours",
+          "knowledgePoint": "main_idea",
+          "excerpt": "By Friday, Sam and Lee were friendly neighbours who had talked on three different days."
+        },
+        {
+          "questionText": "When did Sam move into the flat?",
+          "correctAnswer": "On Monday",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "On Monday, new neighbour Sam moved into a small flat beside Lee's home."
+        },
+        {
+          "questionText": "How many boxes did Lee see by the door?",
+          "correctAnswer": "Two boxes",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Lee saw two boxes by the door and offered a hand."
+        },
+        {
+          "questionText": "What did Sam carry upstairs?",
+          "correctAnswer": "One box",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "Sam carried one box upstairs while Lee held the door open."
+        },
+        {
+          "questionText": "What does the word \"it\" refer to when Sam read it?",
+          "correctAnswer": "The welcome note",
+          "knowledgePoint": "reference",
+          "excerpt": "On Tuesday, Lee left a welcome note with a map of the local park near their homes. Sam read it after work and thanked Lee on Wednesday."
+        },
+        {
+          "questionText": "What can the reader infer from Lee's note and their later walk?",
+          "correctAnswer": "Sam and Lee were beginning to know each other",
+          "knowledgePoint": "supported_inference",
+          "excerpt": "On Tuesday, Lee left a welcome note with a map of the local park near their homes. Sam read it after work and thanked Lee on Wednesday. On Friday, they walked to the park together. Sam learned that the short path began beside the bakery. By Friday, Sam and Lee were friendly neighbours who had talked on three different days."
+        },
+        {
+          "questionText": "Where did the short path begin?",
+          "correctAnswer": "Beside the bakery",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Sam learned that the short path began beside the bakery."
+        },
+        {
+          "questionText": "When did Sam and Lee walk to the park?",
+          "correctAnswer": "On Friday",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "On Friday, they walked to the park together."
+        },
+        {
+          "questionText": "What did Lee's note include?",
+          "correctAnswer": "A map of the local park",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "On Tuesday, Lee left a welcome note with a map of the local park near their homes."
+        },
+        {
+          "questionText": "In the note, what does \"local\" mean?",
+          "correctAnswer": "Near their homes",
+          "knowledgePoint": "vocabulary_in_context",
+          "excerpt": "On Tuesday, Lee left a welcome note with a map of the local park near their homes."
+        }
+      ]
+    },
+    {
+      "lessonId": "day-trip-that-changed",
+      "title": "A Day Trip That Changed",
+      "wordCount": 95,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What is the main change in Noor's day trip?",
+          "correctAnswer": "Noor changed the plan when the lake bus was not running",
+          "knowledgePoint": "main_idea",
+          "excerpt": "At the bus stop, they read that the lake bus was not running, so Noor changed the plan."
+        },
+        {
+          "questionText": "Where did Noor first plan to go?",
+          "correctAnswer": "To the lake",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Noor planned a day trip to the lake with her cousin Eli."
+        },
+        {
+          "questionText": "Who went on the trip with Noor?",
+          "correctAnswer": "Her cousin Eli",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Noor planned a day trip to the lake with her cousin Eli."
+        },
+        {
+          "questionText": "What time did Noor and Eli leave home?",
+          "correctAnswer": "8:00",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "They packed lunch and left home at 8:00."
+        },
+        {
+          "questionText": "What did Noor do after reading the bus sign?",
+          "correctAnswer": "She found a train on the town map",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "Noor found a train to Hill Farm on the town map."
+        },
+        {
+          "questionText": "Where did the train take them?",
+          "correctAnswer": "To Hill Farm",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Noor found a train to Hill Farm on the town map."
+        },
+        {
+          "questionText": "What can the reader infer from the bus sign and Noor's map search?",
+          "correctAnswer": "Noor found a train when the lake bus was not running",
+          "knowledgePoint": "supported_inference",
+          "excerpt": "At the bus stop, they read that the lake bus was not running, so Noor changed the plan. Noor found a train to Hill Farm on the town map."
+        },
+        {
+          "questionText": "What did Noor and Eli do after the rain began?",
+          "correctAnswer": "They visited the museum",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "After lunch, rain began, so they visited the covered museum, a dry place to spend the afternoon."
+        },
+        {
+          "questionText": "Which word describes the museum as a dry place?",
+          "correctAnswer": "Covered",
+          "knowledgePoint": "vocabulary_in_context",
+          "excerpt": "After lunch, rain began, so they visited the covered museum, a dry place to spend the afternoon."
+        },
+        {
+          "questionText": "What time did Noor and Eli return home?",
+          "correctAnswer": "17:00",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "They returned home by train at 17:00."
+        }
+      ]
+    },
+    {
+      "lessonId": "learning-a-new-skill",
+      "title": "Learning a New Skill",
+      "wordCount": 92,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What is the central idea of Ana's story?",
+          "correctAnswer": "Ana learned to knit and made a small blanket",
+          "knowledgePoint": "main_idea",
+          "excerpt": "Ana learned to knit and made a small blanket by connecting, or joining, four squares with a simple stitch."
+        },
+        {
+          "questionText": "On which day did Ana go to the class?",
+          "correctAnswer": "Every Thursday",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Every Thursday, Ana joined a beginner knitting class in the library room."
+        },
+        {
+          "questionText": "Where was the knitting class?",
+          "correctAnswer": "In the library room",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Every Thursday, Ana joined a beginner knitting class in the library room."
+        },
+        {
+          "questionText": "What did Ana drop at first?",
+          "correctAnswer": "The yarn",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "At first, she dropped the yarn and started her scarf again."
+        },
+        {
+          "questionText": "What did Ana's teacher show her?",
+          "correctAnswer": "How to hold the needles",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Her teacher showed her how to hold the needles."
+        },
+        {
+          "questionText": "How long did Ana practise at home after class?",
+          "correctAnswer": "For ten minutes",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "After class, Ana practised for ten minutes at home."
+        },
+        {
+          "questionText": "What can the reader infer about Ana's progress after practising at home?",
+          "correctAnswer": "Ana made progress with knitting",
+          "knowledgePoint": "supported_inference",
+          "excerpt": "Every Thursday, Ana joined a beginner knitting class in the library room. At first, she dropped the yarn and started her scarf again. Her teacher showed her how to hold the needles. After class, Ana practised for ten minutes at home. The next week, she made four short blue squares without help."
+        },
+        {
+          "questionText": "What colour were the squares Ana made?",
+          "correctAnswer": "Blue",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "The next week, she made four short blue squares without help."
+        },
+        {
+          "questionText": "In the story, what does \"connected\" mean?",
+          "correctAnswer": "Joining",
+          "knowledgePoint": "vocabulary_in_context",
+          "excerpt": "Ana learned to knit and made a small blanket by connecting, or joining, four squares with a simple stitch."
+        },
+        {
+          "questionText": "What does \"it\" refer to in the sentence about the books?",
+          "correctAnswer": "The finished blanket",
+          "knowledgePoint": "reference",
+          "excerpt": "Ana gave the finished blanket to the library room's story corner. The group displayed it beside the books."
+        }
+      ]
+    },
+    {
+      "lessonId": "memorable-family-community-day",
+      "title": "A Memorable Family or Community Day",
+      "wordCount": 99,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What was the main event in the story?",
+          "correctAnswer": "A courtyard picnic for residents",
+          "knowledgePoint": "main_idea",
+          "excerpt": "On Sunday, the residents of Pine Court planned a courtyard picnic, in the open space between their buildings."
+        },
+        {
+          "questionText": "Where did the residents plan the picnic?",
+          "correctAnswer": "In the open space between their buildings",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "On Sunday, the residents of Pine Court planned a courtyard picnic, in the open space between their buildings."
+        },
+        {
+          "questionText": "Who brought fruit from the shared garden?",
+          "correctAnswer": "Rosa",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Their neighbour Rosa brought fruit from the shared garden."
+        },
+        {
+          "questionText": "What happened at noon?",
+          "correctAnswer": "Light rain started",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "At noon, light rain started, so everyone moved the food under the community room roof."
+        },
+        {
+          "questionText": "What can the reader infer about the picnic after the rain started?",
+          "correctAnswer": "The picnic continued after the rain started",
+          "knowledgePoint": "supported_inference",
+          "excerpt": "On Sunday, the residents of Pine Court planned a courtyard picnic, in the open space between their buildings. Mika and her brother Jo set paper plates on one table. Their neighbour Rosa brought fruit from the shared garden. At noon, light rain started, so everyone moved the food under the community room roof. They ate lunch there while rain fell outside. After lunch, Jo and Rosa packed the empty plates. The group watched a short film in the room, and everyone clapped when it ended."
+        },
+        {
+          "questionText": "What does \"courtyard\" mean in this story?",
+          "correctAnswer": "An open space between their buildings",
+          "knowledgePoint": "vocabulary_in_context",
+          "excerpt": "On Sunday, the residents of Pine Court planned a courtyard picnic, in the open space between their buildings."
+        },
+        {
+          "questionText": "Who packed the empty plates after lunch?",
+          "correctAnswer": "Jo and Rosa",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "After lunch, Jo and Rosa packed the empty plates."
+        },
+        {
+          "questionText": "What did the group do after lunch?",
+          "correctAnswer": "They watched a short film",
+          "knowledgePoint": "event_sequence",
+          "excerpt": "The group watched a short film in the room, and everyone clapped when it ended."
+        },
+        {
+          "questionText": "How did everyone react when the film ended?",
+          "correctAnswer": "Everyone clapped",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "The group watched a short film in the room, and everyone clapped when it ended."
+        },
+        {
+          "questionText": "What did each family add before leaving?",
+          "correctAnswer": "One picture to a thank-you board",
+          "knowledgePoint": "explicit_detail",
+          "excerpt": "Before leaving, each family added one picture to a thank-you board."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "375 passed in 3.67s"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "0b922d6eb0d888a85156d18079c65a2d06e330bc8dacebcf00c64728ae2cc48d",
+  "sqlSha256": "48efa3527f3cfdce7527b3ee67cbc6bbbb9db0928e3e196e11037d82c6585f61"
+}

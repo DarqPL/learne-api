@@ -1,0 +1,284 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "everyday-messages-and-emails",
+    "topicName": "Everyday Messages and Emails",
+    "topicOrder": 1
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "passageEvidence": [
+    {
+      "lessonId": "meeting-a-friend",
+      "title": "A message about meeting a friend",
+      "wordCount": 70,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Why did Lena send Mia this message?",
+          "correctAnswer": "To invite Mia to meet",
+          "excerpt": "Would you like to meet at the bookshop cafe at 4:30?"
+        },
+        {
+          "questionText": "When does Lena suggest meeting?",
+          "correctAnswer": "At 4:30 on Friday",
+          "excerpt": "I finish work at four on Friday. Would you like to meet at the bookshop cafe at 4:30?"
+        },
+        {
+          "questionText": "Where would Lena and Mia meet?",
+          "correctAnswer": "At the bookshop cafe",
+          "excerpt": "meet at the bookshop cafe"
+        },
+        {
+          "questionText": "How does Lena describe her relationship with Mia?",
+          "correctAnswer": "They are friends",
+          "excerpt": "Your friend, Lena"
+        },
+        {
+          "questionText": "What is near the bookshop cafe?",
+          "correctAnswer": "The library and the main bus stop",
+          "excerpt": "beside the library, near the main bus stop"
+        },
+        {
+          "questionText": "How long can Lena stay with Mia?",
+          "correctAnswer": "Until six",
+          "excerpt": "I can stay until six"
+        },
+        {
+          "questionText": "Why does Lena need to go home by six?",
+          "correctAnswer": "She needs to cook dinner at home",
+          "excerpt": "because I need to cook dinner at home"
+        },
+        {
+          "questionText": "What will Lena and Mia do if it rains?",
+          "correctAnswer": "Sit inside by the window",
+          "excerpt": "If it rains, let's sit inside by the window"
+        },
+        {
+          "questionText": "By when does Lena ask Mia to reply?",
+          "correctAnswer": "Before Thursday evening",
+          "excerpt": "Please reply before Thursday evening"
+        },
+        {
+          "questionText": "What does Lena plan to do after Mia replies?",
+          "correctAnswer": "Tell Sam if they have room",
+          "excerpt": "so I can tell Sam if we have room"
+        }
+      ]
+    },
+    {
+      "lessonId": "family-visit",
+      "title": "An email about a family visit",
+      "wordCount": 70,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Why does Mum tell Ben about Rosa's visit?",
+          "correctAnswer": "To let Ben know Rosa is coming to stay",
+          "excerpt": "My sister Rosa is coming to stay with us this weekend"
+        },
+        {
+          "questionText": "Who is coming to visit the family?",
+          "correctAnswer": "Mum's sister Rosa",
+          "excerpt": "My sister Rosa is coming"
+        },
+        {
+          "questionText": "When does Rosa's train arrive?",
+          "correctAnswer": "At 11:15 on Saturday morning",
+          "excerpt": "at 11:15 on Saturday morning"
+        },
+        {
+          "questionText": "Where does Rosa's train arrive?",
+          "correctAnswer": "At Central Station",
+          "excerpt": "arrives at Central Station"
+        },
+        {
+          "questionText": "What does the word \"there\" mean in \"I will meet her there\"?",
+          "correctAnswer": "Central Station",
+          "excerpt": "Her train arrives at Central Station"
+        },
+        {
+          "questionText": "How will Mum and Rosa travel home from the station?",
+          "correctAnswer": "By the number 6 bus",
+          "excerpt": "take the number 6 bus home"
+        },
+        {
+          "questionText": "How many nights will Rosa stay?",
+          "correctAnswer": "Two nights",
+          "excerpt": "She is staying for two nights"
+        },
+        {
+          "questionText": "When will Rosa leave?",
+          "correctAnswer": "On Monday after breakfast",
+          "excerpt": "leaves on Monday after breakfast"
+        },
+        {
+          "questionText": "What does Mum ask Ben to do?",
+          "correctAnswer": "Put clean towels in the small bedroom",
+          "excerpt": "put clean towels in the small bedroom"
+        },
+        {
+          "questionText": "Who will make lunch when they get home?",
+          "correctAnswer": "Dad",
+          "excerpt": "Dad will make lunch"
+        }
+      ]
+    },
+    {
+      "lessonId": "course-task",
+      "title": "A classmate's message about a course task",
+      "wordCount": 67,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What project are Eva and Omar doing?",
+          "correctAnswer": "An English class poster",
+          "excerpt": "Our English class poster"
+        },
+        {
+          "questionText": "When is the poster due?",
+          "correctAnswer": "On Wednesday",
+          "excerpt": "due on Wednesday, not Thursday"
+        },
+        {
+          "questionText": "What should Omar bring?",
+          "correctAnswer": "Blue paper and his pictures",
+          "excerpt": "bring the blue paper and your pictures"
+        },
+        {
+          "questionText": "Where will Eva and Omar meet?",
+          "correctAnswer": "At the library",
+          "excerpt": "to the library after class on Tuesday"
+        },
+        {
+          "questionText": "When do they plan to work together?",
+          "correctAnswer": "After class on Tuesday",
+          "excerpt": "after class on Tuesday"
+        },
+        {
+          "questionText": "What will Eva do at the library?",
+          "correctAnswer": "Write the title and check the spelling",
+          "excerpt": "I will write the title and check the spelling"
+        },
+        {
+          "questionText": "What does the word \"there\" mean in Eva's message?",
+          "correctAnswer": "The library",
+          "excerpt": "to the library after class on Tuesday"
+        },
+        {
+          "questionText": "By what time do they hope to finish the last part?",
+          "correctAnswer": "Before 5:00",
+          "excerpt": "finish the last part together before 5:00"
+        },
+        {
+          "questionText": "What should Omar do if he cannot come?",
+          "correctAnswer": "Send Eva a message tonight",
+          "excerpt": "If you cannot come, send me a message tonight"
+        },
+        {
+          "questionText": "How many posters does the teacher want from Eva and Omar?",
+          "correctAnswer": "One poster",
+          "excerpt": "The teacher wants one poster from our pair"
+        }
+      ]
+    },
+    {
+      "lessonId": "workplace-schedule-change",
+      "title": "A routine workplace schedule change",
+      "wordCount": 79,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Why did Nia write this email?",
+          "correctAnswer": "To tell the team about a staff-meeting change",
+          "excerpt": "The staff meeting will start at 10:30 on Thursday, thirty minutes later than usual. We will meet in Room 4 because Room 2 is being painted this week."
+        },
+        {
+          "questionText": "When will the staff meeting start?",
+          "correctAnswer": "At 10:30 on Thursday",
+          "excerpt": "at 10:30 on Thursday"
+        },
+        {
+          "questionText": "How is the new meeting time different from the usual time?",
+          "correctAnswer": "It is thirty minutes later",
+          "excerpt": "thirty minutes later than usual"
+        },
+        {
+          "questionText": "Which room will the team use?",
+          "correctAnswer": "Room 4",
+          "excerpt": "We will meet in Room 4"
+        },
+        {
+          "questionText": "Why will the team meet in Room 4?",
+          "correctAnswer": "Room 2 is being painted",
+          "excerpt": "because Room 2 is being painted this week"
+        },
+        {
+          "questionText": "What should team members bring?",
+          "correctAnswer": "Their weekly notes",
+          "excerpt": "Please bring your weekly notes"
+        },
+        {
+          "questionText": "What does \"lunch rota\" mean in Nia's email?",
+          "correctAnswer": "A list of each person's lunch time",
+          "excerpt": "It is a list of each person's lunch time"
+        },
+        {
+          "questionText": "Who should ask Jo to cover the front desk?",
+          "correctAnswer": "People who work at the front desk",
+          "excerpt": "work at the front desk"
+        },
+        {
+          "questionText": "From what time should Jo cover the front desk?",
+          "correctAnswer": "From 10:20",
+          "excerpt": "from 10:20"
+        },
+        {
+          "questionText": "By what time should the meeting finish?",
+          "correctAnswer": "By 11:15",
+          "excerpt": "finish by 11:15"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "203 passed"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "146587b7d567ec5526c09334b1778c5301674e9b59e85c2f628b27d6ed08b394",
+  "sqlSha256": "a23867c2ea3453fe268374f15f886c1d81c09445020f19d615345e7b7a413d27",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "verification": {
+      "topicCount": 1,
+      "topicRevisionCount": 1,
+      "lessonCount": 4,
+      "questionCount": 40,
+      "optionCount": 160,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true
+    }
+  }
+}

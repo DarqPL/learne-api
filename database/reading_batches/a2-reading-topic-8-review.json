@@ -1,0 +1,305 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "study-work-texts",
+    "topicName": "Study and Work Texts",
+    "topicOrder": 8
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "readingEvidence": [
+    {
+      "lessonId": "class-notice",
+      "title": "A Class Notice",
+      "wordCount": 82,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who should read the update?",
+          "correctAnswer": "All learners in the Tuesday English class",
+          "excerpt": "All learners in the Tuesday English class should read this update."
+        },
+        {
+          "questionText": "On which date does the changed class meet?",
+          "correctAnswer": "12 May",
+          "excerpt": "On 12 May, class begins at 10:30, not 10:00."
+        },
+        {
+          "questionText": "What time does class begin on 12 May?",
+          "correctAnswer": "10:30",
+          "excerpt": "On 12 May, class begins at 10:30, not 10:00."
+        },
+        {
+          "questionText": "Which room should learners use on 12 May?",
+          "correctAnswer": "Room 4",
+          "excerpt": "Meet in Room 4 instead of Room 2."
+        },
+        {
+          "questionText": "What time did the class usually begin?",
+          "correctAnswer": "10:00",
+          "excerpt": "On 12 May, class begins at 10:30, not 10:00."
+        },
+        {
+          "questionText": "Which room will the class use next Tuesday?",
+          "correctAnswer": "Room 2",
+          "excerpt": "Next Tuesday, class returns to Room 2 at 10:00."
+        },
+        {
+          "questionText": "How early should learners arrive?",
+          "correctAnswer": "Five minutes early",
+          "excerpt": "Bring your notebook and arrive five minutes early."
+        },
+        {
+          "questionText": "What should learners bring?",
+          "correctAnswer": "A notebook",
+          "excerpt": "Bring your notebook and arrive five minutes early."
+        },
+        {
+          "questionText": "Who can help if a learner cannot find the new room?",
+          "correctAnswer": "Mina at the front desk",
+          "excerpt": "Ask Mina at the front desk if you cannot find the new room."
+        },
+        {
+          "questionText": "How long does the room change last?",
+          "correctAnswer": "Only 12 May",
+          "excerpt": "The change is only for 12 May."
+        }
+      ]
+    },
+    {
+      "lessonId": "homework-instructions",
+      "title": "Homework Instructions",
+      "wordCount": 99,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What should learners make?",
+          "correctAnswer": "A page about a place you like in your town",
+          "excerpt": "Make a short page about a place you like in your town."
+        },
+        {
+          "questionText": "How many sentences should the page have?",
+          "correctAnswer": "Five",
+          "excerpt": "Write five sentences and add one small drawing."
+        },
+        {
+          "questionText": "What else should learners add?",
+          "correctAnswer": "One small drawing",
+          "excerpt": "Write five sentences and add one small drawing."
+        },
+        {
+          "questionText": "Which two things should learners use?",
+          "correctAnswer": "A class notebook and a pencil",
+          "excerpt": "Use your class notebook and a pencil."
+        },
+        {
+          "questionText": "Which item is optional?",
+          "correctAnswer": "Coloured pencils",
+          "excerpt": "Coloured pencils are optional."
+        },
+        {
+          "questionText": "When is the page due in class?",
+          "correctAnswer": "Thursday, 21 May",
+          "excerpt": "Bring the finished page to class on Thursday, 21 May."
+        },
+        {
+          "questionText": "What should learners do with the finished page?",
+          "correctAnswer": "Give it to teacher Noor",
+          "excerpt": "Give it to teacher Noor before class starts at 9:15."
+        },
+        {
+          "questionText": "By what time should learners give it to Noor?",
+          "correctAnswer": "Before class starts at 9:15",
+          "excerpt": "Give it to teacher Noor before class starts at 9:15."
+        },
+        {
+          "questionText": "Where can a learner leave the page if they miss class?",
+          "correctAnswer": "The blue folder at the front desk",
+          "excerpt": "If you miss class, use the blue folder at the front desk."
+        },
+        {
+          "questionText": "When should the page be left in the folder?",
+          "correctAnswer": "By 9:15 on Friday, 22 May",
+          "excerpt": "Leave the page there by 9:15 on Friday, 22 May."
+        }
+      ]
+    },
+    {
+      "lessonId": "team-message-at-work",
+      "title": "A Team Message at Work",
+      "wordCount": 84,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who sent the team message?",
+          "correctAnswer": "Team lead Sam",
+          "excerpt": "Fictional practice team message from team lead Sam at Maple Print Room."
+        },
+        {
+          "questionText": "What should the team prepare?",
+          "correctAnswer": "12 welcome packs",
+          "excerpt": "On Monday, prepare 12 welcome packs for the afternoon visitors."
+        },
+        {
+          "questionText": "When should the team prepare the packs?",
+          "correctAnswer": "On Monday",
+          "excerpt": "On Monday, prepare 12 welcome packs for the afternoon visitors."
+        },
+        {
+          "questionText": "What should the team put in each folder first?",
+          "correctAnswer": "Put one schedule and one pen in each folder",
+          "excerpt": "First, put one schedule and one pen in each folder."
+        },
+        {
+          "questionText": "What should the team do next?",
+          "correctAnswer": "Check every folder has the same two items",
+          "excerpt": "Then, check that every folder has the same two items."
+        },
+        {
+          "questionText": "What should happen after the check?",
+          "correctAnswer": "Place the packs on the table by the front door",
+          "excerpt": "After the check, place the packs on the table by the front door."
+        },
+        {
+          "questionText": "Who will print the schedules?",
+          "correctAnswer": "Lee",
+          "excerpt": "Lee will print the schedules, and Jo will bring the pens."
+        },
+        {
+          "questionText": "Who will bring the pens?",
+          "correctAnswer": "Jo",
+          "excerpt": "Lee will print the schedules, and Jo will bring the pens."
+        },
+        {
+          "questionText": "By what time should the team finish?",
+          "correctAnswer": "By 14:00",
+          "excerpt": "Finish by 14:00, before the visitors arrive at 14:30."
+        },
+        {
+          "questionText": "Who should the team tell when the packs are ready?",
+          "correctAnswer": "Sam",
+          "excerpt": "Tell Sam when the packs are ready."
+        }
+      ]
+    },
+    {
+      "lessonId": "course-information-email",
+      "title": "A Staff or Course Information Email",
+      "wordCount": 98,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "On which days does the course meet?",
+          "correctAnswer": "Monday and Wednesday",
+          "excerpt": "The evening English course meets on Monday and Wednesday, from 18:00 to 19:00, in Room 6."
+        },
+        {
+          "questionText": "What time does the evening course start?",
+          "correctAnswer": "18:00",
+          "excerpt": "The evening English course meets on Monday and Wednesday, from 18:00 to 19:00, in Room 6."
+        },
+        {
+          "questionText": "In which room does the course meet?",
+          "correctAnswer": "Room 6",
+          "excerpt": "The evening English course meets on Monday and Wednesday, from 18:00 to 19:00, in Room 6."
+        },
+        {
+          "questionText": "How many classes are in the course?",
+          "correctAnswer": "Eight",
+          "excerpt": "The course has eight classes."
+        },
+        {
+          "questionText": "What can learners do if they miss one class?",
+          "correctAnswer": "Read the class notes later",
+          "excerpt": "Learners can miss one class and read the class notes later."
+        },
+        {
+          "questionText": "When should a learner tell the course desk about an absence?",
+          "correctAnswer": "Before 12:00 on that day",
+          "excerpt": "Please tell the course desk before 12:00 on the day if you cannot come."
+        },
+        {
+          "questionText": "How may a new learner join after the first class?",
+          "correctAnswer": "By asking the desk",
+          "excerpt": "A new learner may join after the first class by asking the desk."
+        },
+        {
+          "questionText": "Is there a test at the end of the course?",
+          "correctAnswer": "There is no test",
+          "excerpt": "There is no test at the end of this course."
+        },
+        {
+          "questionText": "When does the next course begin?",
+          "correctAnswer": "On 3 June",
+          "excerpt": "The next course begins on 3 June."
+        },
+        {
+          "questionText": "How can learners ask a question?",
+          "correctAnswer": "Reply to this email",
+          "excerpt": "For questions, reply to this email."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "350 passed in 3.38s"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "4a965b068214e31164dae1b76bf698d21ebee89043c59fa55fdbb9b805aa80eb",
+  "sqlSha256": "3caa9134a5a0181cdf7eb814b740ba92d2b23b8430edeff41d951f28ae45ecdf",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "batchSha256": "4a965b068214e31164dae1b76bf698d21ebee89043c59fa55fdbb9b805aa80eb",
+    "sqlSha256": "3caa9134a5a0181cdf7eb814b740ba92d2b23b8430edeff41d951f28ae45ecdf",
+    "appliedAt": "2026-12-09T16:36:04.620+00:00",
+    "topicId": 1656,
+    "topicRevisionId": 291,
+    "lessonIds": [
+      5067,
+      5068,
+      5069,
+      5070
+    ],
+    "lessonRevisionIds": [
+      894,
+      895,
+      896,
+      897
+    ],
+    "verification": {
+      "topicCount": 8,
+      "topicRevisionCount": 8,
+      "lessonCount": 32,
+      "lessonRevisionCount": 32,
+      "questionCount": 320,
+      "questionRevisionCount": 320,
+      "optionCount": 1280,
+      "optionRevisionCount": 1280,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true,
+      "futureTopicsAbsent": true
+    }
+  }
+}

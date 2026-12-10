@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "topicId": 1654,
+    "topicRevisionId": 289,
+    "lessonId": 5061,
+    "lessonRevisionId": 888,
+    "questionId": 57236,
+    "questionRevisionId": 8885
+  },
+  "previousApplication": {
+    "status": "APPLIED",
+    "batchSha256": "2429b654a76058c82c98abc3921123c8fe6f3c267d975a0902f20c2d57667919",
+    "sqlSha256": "32456ea99f284677e5853edec3bb7d7f48883af1c57392a46c584f3bb29101d3"
+  },
+  "change": {
+    "lessonId": "food-fair-information-sheet",
+    "beforeQuestionText": "Which stall is open from 12:00?",
+    "beforeEvidence": "The bread stall is open from 12:00 to 15:00.",
+    "afterQuestionText": "Which stall opens at 12:00?",
+    "afterEvidence": "The bread stall is open from 12:00 to 15:00.",
+    "correctAnswer": "The bread stall"
+  },
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "313 passed"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "c4ee2300a6668d56d724d0961fdfa2b683c96e99fa40f3cc4e745266766a48c1",
+  "sqlSha256": "1ff7871e1a88a4d3a943e0119f9298f4c6876391c69615cc55c8dea69f775bff",
+  "appliedBatchArchive": "a2-reading-topic-6-applied.json",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "questionId": 57236,
+    "questionRevisionId": 8885,
+    "transactionResult": "COMMIT",
+    "verification": {
+      "sourceQuestionText": "Which stall opens at 12:00?",
+      "revisionQuestionText": "Which stall opens at 12:00?",
+      "sourceRevisionTextMatch": true,
+      "correctAnswerUnchanged": true,
+      "activeOptions": 4,
+      "correctOptions": 1,
+      "topicCount": 6,
+      "topicRevisionCount": 6,
+      "lessonCount": 24,
+      "lessonRevisionCount": 24,
+      "questionCount": 240,
+      "questionRevisionCount": 240
+    }
+  }
+}

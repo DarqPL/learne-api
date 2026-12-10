@@ -1,0 +1,292 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "homes-neighbourhoods",
+    "topicName": "Homes and Neighbourhoods",
+    "topicOrder": 7
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "readingEvidence": [
+    {
+      "lessonId": "room-rental-description",
+      "title": "A Room Rental Description",
+      "wordCount": 98,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "How many bedrooms does the flat have?",
+          "correctAnswer": "Two",
+          "excerpt": "The flat has two bedrooms and a living room."
+        },
+        {
+          "questionText": "Where is the kitchen?",
+          "correctAnswer": "Beside the living room",
+          "excerpt": "The kitchen is beside the living room, and the bathroom is across the hall."
+        },
+        {
+          "questionText": "What furniture is in the first bedroom?",
+          "correctAnswer": "A bed and a wardrobe",
+          "excerpt": "The first bedroom has a bed and a wardrobe."
+        },
+        {
+          "questionText": "What is in the second bedroom?",
+          "correctAnswer": "A desk and chair",
+          "excerpt": "The second bedroom has a desk and chair."
+        },
+        {
+          "questionText": "What does the shared garden have?",
+          "correctAnswer": "A table",
+          "excerpt": "The shared garden has a table."
+        },
+        {
+          "questionText": "How far is the flat from Oak Street bus stop?",
+          "correctAnswer": "Four minutes on foot",
+          "excerpt": "The flat is four minutes on foot from Oak Street bus stop."
+        },
+        {
+          "questionText": "What does the monthly rent include?",
+          "correctAnswer": "Water",
+          "excerpt": "Monthly rent includes water."
+        },
+        {
+          "questionText": "How can someone contact Alex?",
+          "correctAnswer": "By email",
+          "excerpt": "For a visit, contact Alex by email."
+        },
+        {
+          "questionText": "When can visitors see the flat?",
+          "correctAnswer": "Saturday from 10:00 to 12:00",
+          "excerpt": "Visitors can see the flat on Saturday from 10:00 to 12:00."
+        },
+        {
+          "questionText": "What kind of street is the flat on?",
+          "correctAnswer": "A quiet street",
+          "excerpt": "It is on a quiet street near a bakery."
+        }
+      ]
+    },
+    {
+      "lessonId": "neighbourhood-information-page",
+      "title": "A Neighbourhood Information Page",
+      "wordCount": 100,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Where is Maple Corner Library?",
+          "correctAnswer": "Beside the bus station",
+          "excerpt": "The library is beside the bus station and across from Willow Park."
+        },
+        {
+          "questionText": "When does the library open on weekdays?",
+          "correctAnswer": "At 9:00",
+          "excerpt": "Maple Corner Library opens from 9:00 to 18:00 Monday to Friday."
+        },
+        {
+          "questionText": "What time does the library close on Saturday?",
+          "correctAnswer": "At 14:00",
+          "excerpt": "On Saturday, it opens from 10:00 to 14:00."
+        },
+        {
+          "questionText": "What is across from the library?",
+          "correctAnswer": "Willow Park",
+          "excerpt": "The library is beside the bus station and across from Willow Park."
+        },
+        {
+          "questionText": "How long is the walk from the library to the Green Market?",
+          "correctAnswer": "A six-minute walk",
+          "excerpt": "The Green Market is a six-minute walk from the library."
+        },
+        {
+          "questionText": "On which days is the Green Market open?",
+          "correctAnswer": "Tuesday to Sunday",
+          "excerpt": "It opens Tuesday to Sunday from 8:00 to 13:00."
+        },
+        {
+          "questionText": "What are the Green Market's opening hours?",
+          "correctAnswer": "8:00 to 13:00",
+          "excerpt": "It opens Tuesday to Sunday from 8:00 to 13:00."
+        },
+        {
+          "questionText": "What place is next to Hill Street Cafe?",
+          "correctAnswer": "The community pool",
+          "excerpt": "The community pool is next to Hill Street Cafe."
+        },
+        {
+          "questionText": "What time does the swimming pool close?",
+          "correctAnswer": "At 19:00",
+          "excerpt": "It opens every day at 7:00 and closes at 19:00."
+        },
+        {
+          "questionText": "How can people ask a question?",
+          "correctAnswer": "Call the information desk",
+          "excerpt": "Call the information desk at 555-0142."
+        }
+      ]
+    },
+    {
+      "lessonId": "directions-to-community-location",
+      "title": "Directions to a Community Location",
+      "wordCount": 70,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Where does the route start?",
+          "correctAnswer": "Maple Square",
+          "excerpt": "Start at Maple Square, beside the bus station."
+        },
+        {
+          "questionText": "What place should you walk past first?",
+          "correctAnswer": "Oak Bakery",
+          "excerpt": "From Maple Square, walk past Oak Bakery on Maple Street."
+        },
+        {
+          "questionText": "What should you do after Oak Bakery?",
+          "correctAnswer": "Turn left at the Red Post Office",
+          "excerpt": "After Oak Bakery, turn left at Red Post Office."
+        },
+        {
+          "questionText": "Which street do you cross?",
+          "correctAnswer": "Pine Street",
+          "excerpt": "Cross Pine Street and stop beside Cedar Community Hall."
+        },
+        {
+          "questionText": "What is the destination?",
+          "correctAnswer": "Cedar Community Hall",
+          "excerpt": "Cross Pine Street and stop beside Cedar Community Hall."
+        },
+        {
+          "questionText": "What place is next to the hall?",
+          "correctAnswer": "Willow Park",
+          "excerpt": "The hall is next to Willow Park."
+        },
+        {
+          "questionText": "What place is beside Maple Square?",
+          "correctAnswer": "The bus station",
+          "excerpt": "Start at Maple Square, beside the bus station."
+        },
+        {
+          "questionText": "Which street is Oak Bakery on?",
+          "correctAnswer": "Maple Street",
+          "excerpt": "From Maple Square, walk past Oak Bakery on Maple Street."
+        },
+        {
+          "questionText": "Which landmark is at the left turn?",
+          "correctAnswer": "Red Post Office",
+          "excerpt": "After Oak Bakery, turn left at Red Post Office."
+        },
+        {
+          "questionText": "Do you need a map for this route?",
+          "correctAnswer": "No map",
+          "excerpt": "The full route is in these written steps; you do not need a map."
+        }
+      ]
+    },
+    {
+      "lessonId": "neighbourhood-noticeboard",
+      "title": "A Neighbourhood Noticeboard",
+      "wordCount": 75,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What event will the group hold?",
+          "correctAnswer": "A book exchange",
+          "excerpt": "The Maple Street Neighbourhood Group will hold a book exchange on Sunday."
+        },
+        {
+          "questionText": "On which day is the book exchange?",
+          "correctAnswer": "Sunday",
+          "excerpt": "The Maple Street Neighbourhood Group will hold a book exchange on Sunday."
+        },
+        {
+          "questionText": "What time does the event start?",
+          "correctAnswer": "At 11:00",
+          "excerpt": "It starts at 11:00 and ends at 13:00 in the room beside the park gate."
+        },
+        {
+          "questionText": "What time does the event end?",
+          "correctAnswer": "At 13:00",
+          "excerpt": "It starts at 11:00 and ends at 13:00 in the room beside the park gate."
+        },
+        {
+          "questionText": "Where will the event take place?",
+          "correctAnswer": "In the room beside the park gate",
+          "excerpt": "It starts at 11:00 and ends at 13:00 in the room beside the park gate."
+        },
+        {
+          "questionText": "What can a visitor bring to share?",
+          "correctAnswer": "One book",
+          "excerpt": "Bring one book to share, or come to read."
+        },
+        {
+          "questionText": "Can someone come without bringing a book?",
+          "correctAnswer": "They may come to read",
+          "excerpt": "Bring one book to share, or come to read."
+        },
+        {
+          "questionText": "What will be on the welcome table?",
+          "correctAnswer": "Tea and water",
+          "excerpt": "Tea and water will be on the welcome table."
+        },
+        {
+          "questionText": "Is there an entry fee?",
+          "correctAnswer": "No entry fee",
+          "excerpt": "There is no entry fee."
+        },
+        {
+          "questionText": "When should people email Nina with a question?",
+          "correctAnswer": "Before Friday",
+          "excerpt": "To ask a question, email Nina before Friday."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "331 passed in 3.94s"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "b568ca3b778556578aa85c933587b34ddab1342d4b57ae655450a69a7e5d8079",
+  "sqlSha256": "3bcd89bec18033c22792e4007e53e039d653000591fbe70ff9564774bdb3c23e",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "batchSha256": "b568ca3b778556578aa85c933587b34ddab1342d4b57ae655450a69a7e5d8079",
+    "sqlSha256": "3bcd89bec18033c22792e4007e53e039d653000591fbe70ff9564774bdb3c23e",
+    "appliedAt": "2026-12-09T14:07:26.180651+00:00",
+    "topicId": 1655,
+    "topicRevisionId": 290,
+    "lessonIds": [5063, 5064, 5065, 5066],
+    "lessonRevisionIds": [890, 891, 892, 893],
+    "verification": {
+      "topicCount": 7,
+      "topicRevisionCount": 7,
+      "lessonCount": 28,
+      "questionCount": 280,
+      "optionCount": 1120,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true,
+      "futureTopicsAbsent": true
+    }
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "food-menus-recipes",
+    "topicName": "Food, Menus, and Recipes",
+    "topicOrder": 6
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "readingEvidence": [
+    {
+      "lessonId": "cafe-menu",
+      "title": "A Café Menu",
+      "wordCount": 73,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Which item has tomato pieces and rice?",
+          "correctAnswer": "The tomato soup cup",
+          "excerpt": "The tomato soup cup has tomato pieces and rice, and costs $4."
+        },
+        {
+          "questionText": "How much does the bean and rice bowl cost?",
+          "correctAnswer": "$6",
+          "excerpt": "The bean and rice bowl has beans, rice, and lettuce, and costs $6."
+        },
+        {
+          "questionText": "Which costs less, the tomato soup cup or the apple-oat cup?",
+          "correctAnswer": "The apple-oat cup",
+          "excerpt": "The tomato soup cup has tomato pieces and rice, and costs $4.\nThe bean and rice bowl has beans, rice, and lettuce, and costs $6.\nV means the dish has no meat.\nThe apple-oat cup has apple pieces and oats, and costs $3."
+        },
+        {
+          "questionText": "What does the V mark mean?",
+          "correctAnswer": "The dish has no meat",
+          "excerpt": "V means the dish has no meat."
+        },
+        {
+          "questionText": "Where does the cafe take orders?",
+          "correctAnswer": "At the front desk",
+          "excerpt": "Orders are taken at the front desk."
+        },
+        {
+          "questionText": "Which ingredients are in the bean and rice bowl?",
+          "correctAnswer": "Beans, rice, and lettuce",
+          "excerpt": "The bean and rice bowl has beans, rice, and lettuce, and costs $6."
+        },
+        {
+          "questionText": "Which item contains cheese?",
+          "correctAnswer": "The cheese toast",
+          "excerpt": "Cheese toast has bread and cheese, and costs $5."
+        },
+        {
+          "questionText": "How many simple items does the cafe serve today?",
+          "correctAnswer": "Four",
+          "excerpt": "Today the cafe serves four simple items."
+        },
+        {
+          "questionText": "What kind of place uses this menu?",
+          "correctAnswer": "A cafe",
+          "excerpt": "Fictional practice cafe menu - Maple Corner Cafe."
+        },
+        {
+          "questionText": "What fruit is in the apple-oat cup?",
+          "correctAnswer": "Apple",
+          "excerpt": "The apple-oat cup has apple pieces and oats, and costs $3."
+        }
+      ]
+    },
+    {
+      "lessonId": "simple-recipe-card",
+      "title": "A Simple Recipe Card",
+      "wordCount": 66,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Which ingredients does the card list?",
+          "correctAnswer": "Yogurt, banana, berries, and oats",
+          "excerpt": "Ingredients: 1 cup of yogurt, 1 banana, 5 berries, and 2 spoons of oats."
+        },
+        {
+          "questionText": "How many bananas does the card list?",
+          "correctAnswer": "1 banana",
+          "excerpt": "Ingredients: 1 cup of yogurt, 1 banana, 5 berries, and 2 spoons of oats."
+        },
+        {
+          "questionText": "What do you spoon into the bowl first?",
+          "correctAnswer": "The yogurt",
+          "excerpt": "Step 1: Spoon the yogurt into a bowl."
+        },
+        {
+          "questionText": "What do you add after the yogurt goes into the bowl?",
+          "correctAnswer": "Banana and berries",
+          "excerpt": "Step 2: Add banana and berries."
+        },
+        {
+          "questionText": "What goes into the bowl after the banana and berries?",
+          "correctAnswer": "The oats",
+          "excerpt": "Step 3: Add oats to the bowl."
+        },
+        {
+          "questionText": "What is the last step?",
+          "correctAnswer": "Mix everything with a spoon",
+          "excerpt": "Step 4: Mix everything with a spoon."
+        },
+        {
+          "questionText": "How many berries does the card list?",
+          "correctAnswer": "5 berries",
+          "excerpt": "Ingredients: 1 cup of yogurt, 1 banana, 5 berries, and 2 spoons of oats."
+        },
+        {
+          "questionText": "How many spoons of oats does the card list?",
+          "correctAnswer": "2 spoons",
+          "excerpt": "Ingredients: 1 cup of yogurt, 1 banana, 5 berries, and 2 spoons of oats."
+        },
+        {
+          "questionText": "What do you use to mix the cup?",
+          "correctAnswer": "A spoon",
+          "excerpt": "Step 4: Mix everything with a spoon."
+        },
+        {
+          "questionText": "How much does this recipe card make?",
+          "correctAnswer": "One small cup",
+          "excerpt": "This card makes one small cup."
+        }
+      ]
+    },
+    {
+      "lessonId": "food-fair-information-sheet",
+      "title": "A Food Fair Information Sheet",
+      "wordCount": 84,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What day is the food fair?",
+          "correctAnswer": "Saturday",
+          "excerpt": "The fair is on Saturday at Maple Hall."
+        },
+        {
+          "questionText": "Where is the fair?",
+          "correctAnswer": "Maple Hall",
+          "excerpt": "The fair is on Saturday at Maple Hall."
+        },
+        {
+          "questionText": "What time does the fair open?",
+          "correctAnswer": "10:00",
+          "excerpt": "It opens at 10:00 and closes at 15:00."
+        },
+        {
+          "questionText": "What time does the fair close?",
+          "correctAnswer": "15:00",
+          "excerpt": "It opens at 10:00 and closes at 15:00."
+        },
+        {
+          "questionText": "Which stall has tomato soup on its menu?",
+          "correctAnswer": "The soup stall",
+          "excerpt": "The soup stall is open from 10:00 to 13:00, and its menu has tomato soup."
+        },
+        {
+          "questionText": "What time does the fruit cup stall open?",
+          "correctAnswer": "11:00",
+          "excerpt": "The fruit cup stall opens at 11:00 and closes at 15:00."
+        },
+        {
+          "questionText": "Which stall is open from 12:00?",
+          "correctAnswer": "The bread stall",
+          "excerpt": "The bread stall is open from 12:00 to 15:00."
+        },
+        {
+          "questionText": "When does the music begin?",
+          "correctAnswer": "13:00",
+          "excerpt": "Music begins at 13:00 beside the main table."
+        },
+        {
+          "questionText": "Where does the music begin?",
+          "correctAnswer": "Beside the main table",
+          "excerpt": "Music begins at 13:00 beside the main table."
+        },
+        {
+          "questionText": "What can visitors read at each table?",
+          "correctAnswer": "Stall menus",
+          "excerpt": "Visitors can read stall menus at each table."
+        }
+      ]
+    },
+    {
+      "lessonId": "lunch-message-dietary-preferences",
+      "title": "A Lunch Message with Dietary Preferences",
+      "wordCount": 63,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What kind of lunch does Mia prefer?",
+          "correctAnswer": "Without meat",
+          "excerpt": "Mia: I prefer lunch without meat."
+        },
+        {
+          "questionText": "Which two foods does Mia say she likes?",
+          "correctAnswer": "Rice and beans",
+          "excerpt": "I like rice and beans, and I do not want cheese today."
+        },
+        {
+          "questionText": "What does Mia not want today?",
+          "correctAnswer": "Cheese",
+          "excerpt": "I like rice and beans, and I do not want cheese today."
+        },
+        {
+          "questionText": "What can Leo bring for lunch?",
+          "correctAnswer": "A rice and bean bowl without cheese",
+          "excerpt": "Leo: I can bring a rice and bean bowl without cheese. Is that okay?"
+        },
+        {
+          "questionText": "Does Mia agree with Leo's meal idea?",
+          "correctAnswer": "Yes, that is good",
+          "excerpt": "Mia: Yes, that is good. Please add lettuce."
+        },
+        {
+          "questionText": "What does Mia ask Leo to add?",
+          "correctAnswer": "Lettuce",
+          "excerpt": "Mia: Yes, that is good. Please add lettuce."
+        },
+        {
+          "questionText": "What time will Leo bring lunch?",
+          "correctAnswer": "12:15",
+          "excerpt": "Leo: I will bring it at 12:15 to the library table."
+        },
+        {
+          "questionText": "Where will Leo bring the lunch?",
+          "correctAnswer": "The library table",
+          "excerpt": "Leo: I will bring it at 12:15 to the library table."
+        },
+        {
+          "questionText": "Who says he can bring the meal?",
+          "correctAnswer": "Leo",
+          "excerpt": "Leo: I can bring a rice and bean bowl without cheese. Is that okay?"
+        },
+        {
+          "questionText": "What does Mia say after Leo gives the time and place?",
+          "correctAnswer": "She will meet him there",
+          "excerpt": "Mia: Great. I will meet you there."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "310 passed"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "2429b654a76058c82c98abc3921123c8fe6f3c267d975a0902f20c2d57667919",
+  "sqlSha256": "32456ea99f284677e5853edec3bb7d7f48883af1c57392a46c584f3bb29101d3",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "batchArchive": "a2-reading-topic-6-applied.json",
+    "topicId": 1654,
+    "topicRevisionId": 289,
+    "lessonIds": [5059, 5060, 5061, 5062],
+    "lessonRevisionIds": [886, 887, 888, 889],
+    "verification": {
+      "topicCount": 6,
+      "topicRevisionCount": 6,
+      "lessonCount": 24,
+      "questionCount": 240,
+      "optionCount": 960,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true,
+      "futureTopicsAbsent": true
+    }
+  },
+  "correctionReview": {
+    "status": "APPLIED_DEV",
+    "approvalStatus": "APPROVED",
+    "sqlFile": "a2-reading-topic-6-correction.sql",
+    "manifestFile": "a2-reading-topic-6-correction-review.json",
+    "batchSha256": "c4ee2300a6668d56d724d0961fdfa2b683c96e99fa40f3cc4e745266766a48c1",
+    "sqlSha256": "1ff7871e1a88a4d3a943e0119f9298f4c6876391c69615cc55c8dea69f775bff",
+    "transactionResult": "COMMIT"
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "formatVersion": 1,
+  "status": "REVIEW_ONLY",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "shopping-product-information",
+    "topicName": "Shopping and Product Information",
+    "topicOrder": 5
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "productEvidence": [
+    {
+      "lessonId": "product-label",
+      "title": "A Product Label",
+      "wordCount": 62,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What fruit is named in the contents?",
+          "knowledgePoint": "product-ingredient",
+          "correctAnswer": "Apple",
+          "excerpt": "Contents: apple juice and water.",
+          "numericValues": []
+        },
+        {
+          "questionText": "What is mixed with the apple juice?",
+          "knowledgePoint": "product-ingredient",
+          "correctAnswer": "Water",
+          "excerpt": "Contents: apple juice and water.",
+          "numericValues": []
+        },
+        {
+          "questionText": "How much juice is in the bottle?",
+          "knowledgePoint": "product-volume",
+          "correctAnswer": "250 ml",
+          "excerpt": "Bottle size: 250 ml.",
+          "numericValues": [
+            "250"
+          ]
+        },
+        {
+          "questionText": "How many servings are in one bottle?",
+          "knowledgePoint": "product-servings",
+          "correctAnswer": "2 servings",
+          "excerpt": "Servings per bottle: 2.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "Where should the unopened bottle be kept?",
+          "knowledgePoint": "storage-before-opening",
+          "correctAnswer": "In a cool, dry cupboard",
+          "excerpt": "Before opening, keep the bottle in a cool, dry cupboard.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Where should the bottle be kept after opening?",
+          "knowledgePoint": "storage-after-opening",
+          "correctAnswer": "In the fridge",
+          "excerpt": "After opening, keep it in the fridge and use it within 2 days.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "How soon should the opened juice be used?",
+          "knowledgePoint": "use-time",
+          "correctAnswer": "Within 2 days",
+          "excerpt": "After opening, keep it in the fridge and use it within 2 days.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "What should a customer pour the drink into?",
+          "knowledgePoint": "product-use",
+          "correctAnswer": "A clean glass",
+          "excerpt": "Pour into a clean glass.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Is this label for a real drink?",
+          "knowledgePoint": "fictional-source",
+          "correctAnswer": "It is invented for practice",
+          "excerpt": "This label is invented for A2 reading practice, not for a real drink.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "Which two actions are listed after opening?",
+          "knowledgePoint": "after-opening-instructions",
+          "correctAnswer": "Keep it in the fridge and use it within 2 days",
+          "excerpt": "After opening, keep it in the fridge and use it within 2 days.",
+          "numericValues": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "small-shop-price-list",
+      "title": "A Small Shop Price List",
+      "wordCount": 63,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Which item is sold in a 250 ml size?",
+          "knowledgePoint": "item-size",
+          "correctAnswer": "Apple juice",
+          "excerpt": "Apple juice | 250 ml | $2",
+          "numericValues": [
+            "250",
+            "2"
+          ]
+        },
+        {
+          "questionText": "How much do the oat biscuits cost?",
+          "knowledgePoint": "item-price",
+          "correctAnswer": "$3",
+          "excerpt": "Oat biscuits | 200 g | $3",
+          "numericValues": [
+            "200",
+            "3"
+          ]
+        },
+        {
+          "questionText": "Which mug costs less?",
+          "knowledgePoint": "price-comparison",
+          "correctAnswer": "The red mug",
+          "excerpt": "Red mug | 300 ml | $4\nBlue mug | 300 ml | $5",
+          "numericValues": [
+            "300",
+            "4",
+            "300",
+            "5"
+          ]
+        },
+        {
+          "questionText": "What must a customer buy to use the offer?",
+          "knowledgePoint": "offer-condition",
+          "correctAnswer": "2 blue mugs on Friday",
+          "excerpt": "Friday offer: Buy 2 blue mugs for $8 total.\nThe offer is only for blue mugs on Friday; it does not include red mugs.",
+          "numericValues": [
+            "2",
+            "8"
+          ]
+        },
+        {
+          "questionText": "What is the total price for the offer?",
+          "knowledgePoint": "offer-price",
+          "correctAnswer": "$8",
+          "excerpt": "Friday offer: Buy 2 blue mugs for $8 total.",
+          "numericValues": [
+            "2",
+            "8"
+          ]
+        },
+        {
+          "questionText": "On which day is the offer available?",
+          "knowledgePoint": "offer-day",
+          "correctAnswer": "Friday",
+          "excerpt": "Friday offer: Buy 2 blue mugs for $8 total.",
+          "numericValues": [
+            "2",
+            "8"
+          ]
+        },
+        {
+          "questionText": "Which mugs are included in the offer?",
+          "knowledgePoint": "offer-item",
+          "correctAnswer": "Blue mugs",
+          "excerpt": "The offer is only for blue mugs on Friday; it does not include red mugs.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Which mugs are not included in the offer?",
+          "knowledgePoint": "offer-exclusion",
+          "correctAnswer": "Red mugs",
+          "excerpt": "The offer is only for blue mugs on Friday; it does not include red mugs.",
+          "numericValues": []
+        },
+        {
+          "questionText": "What currency does the list use?",
+          "knowledgePoint": "price-currency",
+          "correctAnswer": "Dollars",
+          "excerpt": "All prices are in dollars.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Does this price list offer delivery?",
+          "knowledgePoint": "shop-service",
+          "correctAnswer": "This list has no delivery service",
+          "excerpt": "This list has no delivery service.",
+          "numericValues": []
+        }
+      ]
+    },
+    {
+      "lessonId": "online-product-description",
+      "title": "An Online Product Description",
+      "wordCount": 78,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "What color is the lamp shade?",
+          "knowledgePoint": "product-feature",
+          "correctAnswer": "White",
+          "excerpt": "The lamp has a white shade and 3 brightness settings.",
+          "numericValues": [
+            "3"
+          ]
+        },
+        {
+          "questionText": "How many brightness settings does the lamp have?",
+          "knowledgePoint": "product-feature-count",
+          "correctAnswer": "3",
+          "excerpt": "The lamp has a white shade and 3 brightness settings.",
+          "numericValues": [
+            "3"
+          ]
+        },
+        {
+          "questionText": "How long is the lamp cable?",
+          "knowledgePoint": "product-dimension",
+          "correctAnswer": "1.5 m",
+          "excerpt": "Its cable is 1.5 m long.",
+          "numericValues": [
+            "1.5"
+          ]
+        },
+        {
+          "questionText": "How high is the lamp?",
+          "knowledgePoint": "product-dimension",
+          "correctAnswer": "24 cm",
+          "excerpt": "The lamp is 24 cm high, and its base is 10 cm wide.",
+          "numericValues": [
+            "24",
+            "10"
+          ]
+        },
+        {
+          "questionText": "How wide is the lamp base?",
+          "knowledgePoint": "product-dimension",
+          "correctAnswer": "10 cm",
+          "excerpt": "The lamp is 24 cm high, and its base is 10 cm wide.",
+          "numericValues": [
+            "24",
+            "10"
+          ]
+        },
+        {
+          "questionText": "How long does delivery take?",
+          "knowledgePoint": "delivery-time",
+          "correctAnswer": "2 days",
+          "excerpt": "Delivery takes 2 days to addresses in Pine Town.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "What is the delivery fee per order?",
+          "knowledgePoint": "delivery-fee",
+          "correctAnswer": "$4",
+          "excerpt": "Delivery is available only to Pine Town addresses and costs $4 per order.",
+          "numericValues": [
+            "4"
+          ]
+        },
+        {
+          "questionText": "Where is delivery available?",
+          "knowledgePoint": "delivery-area",
+          "correctAnswer": "Only to Pine Town addresses",
+          "excerpt": "Delivery is available only to Pine Town addresses and costs $4 per order.",
+          "numericValues": [
+            "4"
+          ]
+        },
+        {
+          "questionText": "What is not included with the lamp?",
+          "knowledgePoint": "product-limitation",
+          "correctAnswer": "The bulb",
+          "excerpt": "The lamp is for indoor use only, and the bulb is not included.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Which colors can a customer choose?",
+          "knowledgePoint": "product-color-choice",
+          "correctAnswer": "White or green",
+          "excerpt": "It comes in white or green.",
+          "numericValues": []
+        }
+      ]
+    },
+    {
+      "lessonId": "return-exchange-notice",
+      "title": "A Return or Exchange Notice",
+      "wordCount": 74,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Which shop is named in the notice?",
+          "knowledgePoint": "notice-location",
+          "correctAnswer": "Willow Street Shop",
+          "excerpt": "Fictional practice return and exchange notice - Willow Street Shop.",
+          "numericValues": []
+        },
+        {
+          "questionText": "How long is the return period?",
+          "knowledgePoint": "return-window",
+          "correctAnswer": "14 days",
+          "excerpt": "For a return, bring the receipt within 14 days of purchase.",
+          "numericValues": [
+            "14"
+          ]
+        },
+        {
+          "questionText": "What must a customer bring for a return?",
+          "knowledgePoint": "return-proof",
+          "correctAnswer": "The receipt",
+          "excerpt": "For a return, bring the receipt within 14 days of purchase.",
+          "numericValues": [
+            "14"
+          ]
+        },
+        {
+          "questionText": "What condition must a returned item meet?",
+          "knowledgePoint": "return-condition",
+          "correctAnswer": "Unused and in its original box",
+          "excerpt": "The item must be unused and in its original box.",
+          "numericValues": []
+        },
+        {
+          "questionText": "How long is the exchange period?",
+          "knowledgePoint": "exchange-window",
+          "correctAnswer": "7 days",
+          "excerpt": "For an exchange, bring the receipt within 7 days.",
+          "numericValues": [
+            "7"
+          ]
+        },
+        {
+          "questionText": "What condition must an exchange item meet?",
+          "knowledgePoint": "exchange-condition",
+          "correctAnswer": "Unused and in the original box",
+          "excerpt": "Exchange items must also be unused and in the original box.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Who can customers ask for help?",
+          "knowledgePoint": "notice-help",
+          "correctAnswer": "A shop assistant",
+          "excerpt": "Ask a shop assistant at the counter for help.",
+          "numericValues": []
+        },
+        {
+          "questionText": "Is this a real store policy?",
+          "knowledgePoint": "fictional-policy",
+          "correctAnswer": "It is an invented practice notice",
+          "excerpt": "This notice is invented for A2 reading practice and is not a real store policy.",
+          "numericValues": [
+            "2"
+          ]
+        },
+        {
+          "questionText": "From which event is the 14-day period counted?",
+          "knowledgePoint": "return-start-date",
+          "correctAnswer": "The purchase",
+          "excerpt": "For a return, bring the receipt within 14 days of purchase.",
+          "numericValues": [
+            "14"
+          ]
+        },
+        {
+          "questionText": "Where should customers ask for help?",
+          "knowledgePoint": "notice-help-location",
+          "correctAnswer": "At the counter",
+          "excerpt": "Ask a shop assistant at the counter for help.",
+          "numericValues": []
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PENDING"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "f886f7894d0c380b75d8136d305560a854fcc7c5c1efba5b7100e51844029db9",
+  "sqlSha256": "ee6c494ba4f9dac6277254292682a6b9ec4dfb12051f4b43b6aba8c2d88d02a7"
+}

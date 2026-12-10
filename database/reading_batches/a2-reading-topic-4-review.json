@@ -1,0 +1,290 @@
+{
+  "formatVersion": 1,
+  "status": "APPLIED_DEV",
+  "approvalRequired": true,
+  "approvalStatus": "APPROVED",
+  "target": {
+    "courseId": 241,
+    "revisionId": 43,
+    "courseName": "A2 Reading: Everyday English",
+    "teacherEmail": "doan.thu.trang@learne.local",
+    "skill": "READING",
+    "level": "A2",
+    "topicId": "invitations-and-social-plans",
+    "topicName": "Invitations and Social Plans",
+    "topicOrder": 4
+  },
+  "counts": {
+    "lessonCount": 4,
+    "questionCount": 40,
+    "optionCount": 160
+  },
+  "exchangeEvidence": [
+    {
+      "lessonId": "birthday-invitation-reply",
+      "title": "A Birthday Invitation and Reply",
+      "wordCount": 63,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who sends the birthday invitation?",
+          "correctAnswer": "Mia",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "What event does Mia invite Lena to?",
+          "correctAnswer": "A birthday picnic",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "On what date is the picnic?",
+          "correctAnswer": "Saturday, 14 June",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "Where will the picnic take place?",
+          "correctAnswer": "At Oak Park",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "What time does the picnic start?",
+          "correctAnswer": "2:00",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "When does the picnic finish?",
+          "correctAnswer": "4:00",
+          "excerpt": "Mia: My birthday picnic is on Saturday, 14 June, from 2:00 to 4:00 at Oak Park."
+        },
+        {
+          "questionText": "Where should Lena meet Mia?",
+          "correctAnswer": "By the blue gate",
+          "excerpt": "Mia: Please meet me by the blue gate."
+        },
+        {
+          "questionText": "Can Lena attend the picnic?",
+          "correctAnswer": "Yes, she can come",
+          "excerpt": "Lena: Thanks for the invitation; yes, I can come at 2:30 after art class."
+        },
+        {
+          "questionText": "What time can Lena arrive?",
+          "correctAnswer": "2:30",
+          "excerpt": "Lena: Thanks for the invitation; yes, I can come at 2:30 after art class."
+        },
+        {
+          "questionText": "What will Mia bring to the picnic?",
+          "correctAnswer": "A cake and paper cups",
+          "excerpt": "Mia: I will bring a cake and paper cups."
+        }
+      ]
+    },
+    {
+      "lessonId": "weekend-walk-plans",
+      "title": "Planning a Weekend Walk",
+      "wordCount": 67,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who suggests going for a walk?",
+          "correctAnswer": "Noah",
+          "excerpt": "Noah: I am free on Sunday morning; would you like a walk?"
+        },
+        {
+          "questionText": "What activity does Noah suggest?",
+          "correctAnswer": "A walk",
+          "excerpt": "Noah: I am free on Sunday morning; would you like a walk?"
+        },
+        {
+          "questionText": "When is Noah free?",
+          "correctAnswer": "Sunday morning",
+          "excerpt": "Noah: I am free on Sunday morning; would you like a walk?"
+        },
+        {
+          "questionText": "Which path does Amira prefer?",
+          "correctAnswer": "The river path",
+          "excerpt": "Amira: Yes, I prefer the river path because it is quiet."
+        },
+        {
+          "questionText": "Why does Amira prefer the river path?",
+          "correctAnswer": "It is quiet",
+          "excerpt": "Amira: Yes, I prefer the river path because it is quiet."
+        },
+        {
+          "questionText": "What time does Noah first suggest?",
+          "correctAnswer": "9:00",
+          "excerpt": "Noah: We could meet at the east gate at 9:00."
+        },
+        {
+          "questionText": "What time do they finally agree to meet?",
+          "correctAnswer": "9:30",
+          "excerpt": "Amira: The east gate is easy for me; let's meet there at 9:30 instead."
+        },
+        {
+          "questionText": "Where do they agree to meet?",
+          "correctAnswer": "At the east gate",
+          "excerpt": "Amira: The east gate is easy for me; let's meet there at 9:30 instead."
+        },
+        {
+          "questionText": "What will Noah bring?",
+          "correctAnswer": "Water",
+          "excerpt": "Noah: Great. I will bring water."
+        },
+        {
+          "questionText": "What will Amira bring?",
+          "correctAnswer": "Two apples",
+          "excerpt": "Amira: I will bring two apples."
+        }
+      ]
+    },
+    {
+      "lessonId": "neighbourhood-event-message",
+      "title": "A Neighbourhood Event Message",
+      "wordCount": 79,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Who sends the group invitation?",
+          "correctAnswer": "Jo",
+          "excerpt": "Jo: Join our garden morning on Sunday, 22 June, from 9:00 to 11:00 at Maple Square."
+        },
+        {
+          "questionText": "Who may join the garden morning?",
+          "correctAnswer": "Children and adults",
+          "excerpt": "Jo: Children and adults may join."
+        },
+        {
+          "questionText": "On what date is the garden morning?",
+          "correctAnswer": "Sunday, 22 June",
+          "excerpt": "Jo: Join our garden morning on Sunday, 22 June, from 9:00 to 11:00 at Maple Square."
+        },
+        {
+          "questionText": "Where will the garden morning take place?",
+          "correctAnswer": "At Maple Square",
+          "excerpt": "Jo: Join our garden morning on Sunday, 22 June, from 9:00 to 11:00 at Maple Square."
+        },
+        {
+          "questionText": "What time does the event start?",
+          "correctAnswer": "9:00",
+          "excerpt": "Jo: Join our garden morning on Sunday, 22 June, from 9:00 to 11:00 at Maple Square."
+        },
+        {
+          "questionText": "What time does the event finish?",
+          "correctAnswer": "11:00",
+          "excerpt": "Jo: Join our garden morning on Sunday, 22 June, from 9:00 to 11:00 at Maple Square."
+        },
+        {
+          "questionText": "What should people bring?",
+          "correctAnswer": "A hat and a bottle of water",
+          "excerpt": "Jo: Please bring a hat and a bottle of water."
+        },
+        {
+          "questionText": "Who will Kai bring with him?",
+          "correctAnswer": "His brother",
+          "excerpt": "Kai: I will come with my brother."
+        },
+        {
+          "questionText": "Where will Kai meet the group?",
+          "correctAnswer": "Beside the fountain",
+          "excerpt": "Kai: We can meet the group beside the fountain at 9:00."
+        },
+        {
+          "questionText": "What will people do at the event?",
+          "correctAnswer": "Plant flowers",
+          "excerpt": "Jo: The event is free; we will plant flowers in the garden beds."
+        }
+      ]
+    },
+    {
+      "lessonId": "changing-social-plans",
+      "title": "Changing Social Plans",
+      "wordCount": 81,
+      "evidenceExcerptCount": 10,
+      "evidence": [
+        {
+          "questionText": "Where did Ella first plan to meet Ben?",
+          "correctAnswer": "At the park cafe",
+          "excerpt": "Ella: I planned to meet Ben at the park cafe at 3:00 on Saturday."
+        },
+        {
+          "questionText": "What time was the first meeting?",
+          "correctAnswer": "3:00",
+          "excerpt": "Ella: I planned to meet Ben at the park cafe at 3:00 on Saturday."
+        },
+        {
+          "questionText": "On what day was the first meeting planned?",
+          "correctAnswer": "Saturday",
+          "excerpt": "Ella: I planned to meet Ben at the park cafe at 3:00 on Saturday."
+        },
+        {
+          "questionText": "Why can Ella not reach the park cafe by 3:00?",
+          "correctAnswer": "Her bus is delayed",
+          "excerpt": "Ella: I cannot reach the park cafe by 3:00 because my bus is delayed."
+        },
+        {
+          "questionText": "Where does Ella suggest meeting instead?",
+          "correctAnswer": "At the station cafe",
+          "excerpt": "Ella: Could we meet at the station cafe at 3:30 instead?"
+        },
+        {
+          "questionText": "What time does Ella suggest for the new meeting?",
+          "correctAnswer": "3:30",
+          "excerpt": "Ella: Could we meet at the station cafe at 3:30 instead?"
+        },
+        {
+          "questionText": "Where will Ben wait?",
+          "correctAnswer": "Beside the ticket desk",
+          "excerpt": "Ben: Yes, I will wait beside the ticket desk."
+        },
+        {
+          "questionText": "What time will Ella's bus arrive?",
+          "correctAnswer": "3:20",
+          "excerpt": "Ella: My bus will arrive at 3:20. I will message Ben when I get there."
+        },
+        {
+          "questionText": "What will Ella do when she gets there?",
+          "correctAnswer": "Message Ben",
+          "excerpt": "Ella: My bus will arrive at 3:20. I will message Ben when I get there."
+        },
+        {
+          "questionText": "What will Ben bring?",
+          "correctAnswer": "The film tickets",
+          "excerpt": "Ben: Okay, I will bring the film tickets."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "command": "python -m pytest scripts -q",
+    "status": "PASS",
+    "result": "269 passed"
+  },
+  "digestInputs": {
+    "batch": "exact-file-bytes",
+    "sql": "exact-rendered-utf8"
+  },
+  "batchSha256": "02c44ba57e96f12fa3a452ae6e75c3e47211860943694bbd0af744761ed73072",
+  "sqlSha256": "4201d1454ea714fefb0caf8f0b0159740b0a317e3fd38d52dadf086d5c8954e8",
+  "application": {
+    "target": "LOCAL_DEV",
+    "courseId": 241,
+    "revisionId": 43,
+    "status": "APPLIED",
+    "transactionResult": "COMMIT",
+    "topicId": 1652,
+    "topicRevisionId": 287,
+    "lessonIds": [5051, 5052, 5053, 5054],
+    "lessonRevisionIds": [878, 879, 880, 881],
+    "verification": {
+      "topicCount": 4,
+      "topicRevisionCount": 4,
+      "lessonCount": 16,
+      "questionCount": 160,
+      "optionCount": 640,
+      "exactBatchContent": true,
+      "sourceRevisionParity": true,
+      "fourDistinctOptionsAndOneCorrectAnswerPerQuestion": true,
+      "priorTopicIdsPreserved": true,
+      "futureTopicsAbsent": true
+    }
+  }
+}
