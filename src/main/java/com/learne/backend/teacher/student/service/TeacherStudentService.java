@@ -1,9 +1,11 @@
 package com.learne.backend.teacher.student.service;
 
 import com.learne.backend.admin.user.service.TemporaryPasswordGenerator;
+import com.learne.backend.auth.session.service.RefreshTokenService;
 import com.learne.backend.cache.CacheInvalidationService;
 import com.learne.backend.domain.auth.AccountIdentityRules;
 import com.learne.backend.domain.auth.AccountOrigin;
+import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.domain.auth.UserRole;
@@ -15,6 +17,7 @@ import com.learne.backend.teacher.student.dto.TeacherStudentResponse;
 import com.learne.backend.teacher.student.repository.TeacherStudentRepository;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +45,8 @@ public class TeacherStudentService {
     private final PasswordEncoder passwordEncoder;
     private final StudentInvitationMailService mail;
     private final StudentInvitationDeliveryService deliveries;
+    private final StudentInvitationCancellationService invitationCancellations;
+    private final RefreshTokenService refreshTokens;
     private final CacheInvalidationService cacheInvalidation;
 
     public TeacherStudentService(
@@ -51,6 +56,8 @@ public class TeacherStudentService {
             PasswordEncoder passwordEncoder,
             StudentInvitationMailService mail,
             StudentInvitationDeliveryService deliveries,
+            StudentInvitationCancellationService invitationCancellations,
+            RefreshTokenService refreshTokens,
             CacheInvalidationService cacheInvalidation) {
         this.students = students;
         this.users = users;
@@ -58,6 +65,8 @@ public class TeacherStudentService {
         this.passwordEncoder = passwordEncoder;
         this.mail = mail;
         this.deliveries = deliveries;
+        this.invitationCancellations = invitationCancellations;
+        this.refreshTokens = refreshTokens;
         this.cacheInvalidation = cacheInvalidation;
     }
 
@@ -115,6 +124,52 @@ public class TeacherStudentService {
                 .toList();
         return new NumberedPageResponse<>(content, result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Transactional
+    public void lock(User currentTeacher, long studentId) {
+        User student = requireOwnedStudentForUpdate(currentTeacher, studentId);
+        if (student.isLocked()) {
+            if (student.getLockSource() == LockSource.TEACHER) return;
+            throw new ApiException(HttpStatus.CONFLICT, "Student is locked by an administrator.");
+        }
+
+        student.setLocked(true);
+        student.setLockSource(LockSource.TEACHER);
+        student.setLockedAt(OffsetDateTime.now());
+        students.save(student);
+        refreshTokens.revokeAllActiveTokens(student);
+        evictStudentCaches(student);
+        if (student.getInvitationGeneration() != null) {
+            invitationCancellations.cancelPending(student);
+        }
+    }
+
+    @Transactional
+    public void unlock(User currentTeacher, long studentId) {
+        User student = requireOwnedStudentForUpdate(currentTeacher, studentId);
+        if (!student.isLocked()) return;
+        if (student.getLockSource() != LockSource.TEACHER) {
+            throw new ApiException(HttpStatus.CONFLICT, "Student is locked by an administrator.");
+        }
+
+        student.setLocked(false);
+        student.setLockSource(null);
+        student.setLockedAt(null);
+        students.save(student);
+        evictStudentCaches(student);
+    }
+
+    private User requireOwnedStudentForUpdate(User currentTeacher, long studentId) {
+        return students.findOwnedStudentForUpdate(studentId, currentTeacher.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Student not found."));
+    }
+
+    /** Evicts every read model that can expose a student's lock state or course access. */
+    private void evictStudentCaches(User student) {
+        cacheInvalidation.evictAdminDashboard();
+        cacheInvalidation.evictAccessForStudent(student.getId());
+        cacheInvalidation.evictStudentLearning(student.getId());
     }
 
     private static String normalizeQuery(String q) {

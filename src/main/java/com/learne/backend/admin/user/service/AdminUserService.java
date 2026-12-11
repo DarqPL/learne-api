@@ -25,6 +25,7 @@ import com.learne.backend.student.learning.repository.CourseEnrollmentRepository
 import com.learne.backend.student.learning.repository.QuizAttemptRepository;
 import com.learne.backend.student.learning.repository.UserStatsRepository;
 import com.learne.backend.teacher.profile.repository.TeacherProfileRepository;
+import com.learne.backend.teacher.student.service.StudentInvitationCancellationService;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
@@ -51,6 +52,7 @@ public class AdminUserService {
     private final AiConversationRepository aiConversationRepository;
     private final CacheInvalidationService cacheInvalidationService;
     private final TeacherInvitationService invitations;
+    private final StudentInvitationCancellationService invitationCancellations;
 
     public AdminUserService(
             UserRepository userRepository,
@@ -64,8 +66,10 @@ public class AdminUserService {
             QuizAttemptRepository quizAttemptRepository,
             GrammarCheckRepository grammarCheckRepository,
             AiConversationRepository aiConversationRepository,
-            CacheInvalidationService cacheInvalidationService, TeacherInvitationService invitations) {
+            CacheInvalidationService cacheInvalidationService, TeacherInvitationService invitations,
+            StudentInvitationCancellationService invitationCancellations) {
         this.invitations = invitations;
+        this.invitationCancellations = invitationCancellations;
         this.userRepository = userRepository;
         this.teacherProfileRepository = teacherProfileRepository;
         this.refreshTokenService = refreshTokenService;
@@ -162,6 +166,9 @@ public class AdminUserService {
         user.setLockSource(LockSource.ADMIN);
         userRepository.save(user);
         refreshTokenService.revokeAllActiveTokens(user);
+        if (user.getRole() == UserRole.STUDENT && user.getInvitationGeneration() != null) {
+            invitationCancellations.cancelPending(user);
+        }
         evictLockCaches(user);
     }
 

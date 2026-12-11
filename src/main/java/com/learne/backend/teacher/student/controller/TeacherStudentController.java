@@ -1,6 +1,7 @@
 package com.learne.backend.teacher.student.controller;
 
 import com.learne.backend.domain.auth.User;
+import com.learne.backend.shared.api.ApiMessageResponse;
 import com.learne.backend.shared.pagination.NumberedPageResponse;
 import com.learne.backend.teacher.student.dto.CreateTeacherStudentRequest;
 import com.learne.backend.teacher.student.dto.TeacherStudentResponse;
@@ -9,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,5 +43,17 @@ class TeacherStudentController {
         int normalizedPage = page == null ? 0 : Math.max(0, page);
         int normalizedSize = size == null ? 20 : Math.max(1, Math.min(size, 100));
         return teacherStudentService.list((User) authentication.getPrincipal(), normalizedPage, normalizedSize, q);
+    }
+
+    @PostMapping("/{studentId}/lock")
+    ApiMessageResponse lock(@PathVariable long studentId, Authentication authentication) {
+        teacherStudentService.lock((User) authentication.getPrincipal(), studentId);
+        return new ApiMessageResponse("Student locked successfully.");
+    }
+
+    @PostMapping("/{studentId}/unlock")
+    ApiMessageResponse unlock(@PathVariable long studentId, Authentication authentication) {
+        teacherStudentService.unlock((User) authentication.getPrincipal(), studentId);
+        return new ApiMessageResponse("Student unlocked successfully.");
     }
 }
