@@ -1,0 +1,1 @@
+ALTER TABLE orders ADD COLUMN settlement_review_required BOOLEAN NOT NULL DEFAULT FALSE;

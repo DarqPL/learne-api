@@ -208,6 +208,7 @@
 					<exclude>V25__*.sql</exclude>
 					<exclude>V26__*.sql</exclude>
 					<exclude>V27__*.sql</exclude>
+					<exclude>V38__*.sql</exclude>
 				</excludes>
 			</testResource>
 		</testResources>

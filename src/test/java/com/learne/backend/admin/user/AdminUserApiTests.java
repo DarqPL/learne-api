@@ -12,6 +12,7 @@ import com.learne.backend.cache.CacheKeySupport;
 import com.learne.backend.cache.CacheNames;
 import com.learne.backend.admin.user.service.TeacherInvitationMailService;
 import com.learne.backend.admin.user.service.TemporaryPasswordGenerator;
+import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.RefreshTokenRepository;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
@@ -164,6 +165,7 @@ class AdminUserApiTests {
         User lockedStudent = userRepository.findById(student.getId()).orElseThrow();
         assertThat(lockedStudent.isLocked()).isTrue();
         assertThat(lockedStudent.getLockedAt()).isNotNull();
+        assertThat(lockedStudent.getLockSource()).isEqualTo(LockSource.ADMIN);
         assertThat(refreshTokenRepository.findAllByUserAndRevokedFalse(lockedStudent)).isEmpty();
 
         mockMvc.perform(post("/api/auth/refresh").cookie(studentRefreshCookie))
@@ -238,6 +240,7 @@ class AdminUserApiTests {
         User unlockedStudent = userRepository.findById(student.getId()).orElseThrow();
         assertThat(unlockedStudent.isLocked()).isFalse();
         assertThat(unlockedStudent.getLockedAt()).isNull();
+        assertThat(unlockedStudent.getLockSource()).isNull();
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -249,6 +252,35 @@ class AdminUserApiTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.id").value(student.getId()));
+    }
+
+    @Test
+    void legacyLockedUserWithoutLockSourceIsStillLocked() throws Exception {
+        User admin = saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        jdbcTemplate.update("""
+                update users set is_locked = true, locked_at = ?, lock_source = null where id = ?
+                """, OffsetDateTime.now(), student.getId());
+
+        User legacyStudent = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(legacyStudent.isLocked()).isTrue();
+        assertThat(legacyStudent.getLockSource()).isNull();
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "student@example.com",
+                                  "password": "Password123"
+                                }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Account is not allowed to sign in."));
+
+        mockMvc.perform(get("/api/admin/students/%d".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + loginAndGetAccessToken("admin@example.com", "Password123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.locked").value(true));
     }
 
     @Test

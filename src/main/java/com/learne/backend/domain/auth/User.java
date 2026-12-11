@@ -56,6 +56,10 @@ public class User {
     private UUID invitationGeneration;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "lock_source", length = 16)
+    private LockSource lockSource;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "account_origin", nullable = false)
     private AccountOrigin accountOrigin = AccountOrigin.SELF_REGISTERED;
 
@@ -171,6 +175,14 @@ public class User {
 
     public void setInvitationGeneration(UUID invitationGeneration) {
         this.invitationGeneration = invitationGeneration;
+    }
+
+    public LockSource getLockSource() {
+        return lockSource;
+    }
+
+    public void setLockSource(LockSource lockSource) {
+        this.lockSource = lockSource;
     }
 
     public User getOwnerTeacher() {

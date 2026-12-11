@@ -13,6 +13,7 @@ import com.learne.backend.ai.tutor.repository.AiConversationRepository;
 import com.learne.backend.auth.session.service.RefreshTokenService;
 import com.learne.backend.cache.CacheInvalidationService;
 import com.learne.backend.domain.auth.AccountOrigin;
+import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.domain.auth.UserRole;
@@ -154,10 +155,11 @@ public class AdminUserService {
         if (currentAdmin.getId().equals(userId)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Admin cannot lock their own account.");
         }
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found."));
         user.setLocked(true);
         user.setLockedAt(OffsetDateTime.now());
+        user.setLockSource(LockSource.ADMIN);
         userRepository.save(user);
         refreshTokenService.revokeAllActiveTokens(user);
         evictLockCaches(user);
@@ -165,10 +167,11 @@ public class AdminUserService {
 
     @Transactional
     public void unlockUser(Long userId) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found."));
         user.setLocked(false);
         user.setLockedAt(null);
+        user.setLockSource(null);
         userRepository.save(user);
         evictLockCaches(user);
     }
