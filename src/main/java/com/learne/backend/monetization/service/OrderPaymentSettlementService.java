@@ -1,6 +1,8 @@
 package com.learne.backend.monetization.service;
 
 import com.learne.backend.cache.CacheInvalidationService;
+import com.learne.backend.domain.auth.AccountOrigin;
+import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.monetization.entity.Coupon;
 import com.learne.backend.monetization.entity.CouponRedemption;
@@ -11,6 +13,7 @@ import com.learne.backend.monetization.entity.Subscription;
 import com.learne.backend.monetization.enums.CourseEntitlementSource;
 import com.learne.backend.monetization.enums.OrderStatus;
 import com.learne.backend.monetization.enums.OrderType;
+import com.learne.backend.monetization.enums.PlanCode;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.CouponRedemptionRepository;
 import com.learne.backend.monetization.repository.CouponRepository;
@@ -91,8 +94,16 @@ public class OrderPaymentSettlementService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Order has expired.");
         }
 
-        userRepository.findByIdForUpdate(order.getUser().getId())
+        User lockedUser = userRepository.findByIdForUpdate(order.getUser().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order user not found."));
+        if (isIneligibleProPlusSettlement(order, lockedUser)) {
+            order.setStatus(OrderStatus.PAID);
+            order.setPaidAt(paidAt);
+            order.setSettlementReviewRequired(true);
+            Order savedOrder = orderRepository.save(order);
+            evictAccessCaches(savedOrder);
+            return savedOrder;
+        }
         Coupon coupon = lockAndValidateCouponUsage(order);
         try {
             order.setStatus(OrderStatus.PAID);
@@ -128,6 +139,16 @@ public class OrderPaymentSettlementService {
             org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             throw failure;
         }
+    }
+
+    private boolean isIneligibleProPlusSettlement(Order order, User lockedUser) {
+        if (order.getOrderType() != OrderType.PLAN_SUBSCRIPTION) {
+            return false;
+        }
+        if (lockedUser.getAccountOrigin() == AccountOrigin.TEACHER_CREATED) {
+            return false;
+        }
+        return order.getItems().stream().anyMatch(item -> item.getPlanCode() == PlanCode.PRO_PLUS);
     }
 
     private void evictAccessCaches(Order order) {

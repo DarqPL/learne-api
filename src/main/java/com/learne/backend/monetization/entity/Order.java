@@ -71,6 +71,9 @@ public class Order {
     @Column(name = "paid_at")
     private Instant paidAt;
 
+    @Column(name = "settlement_review_required", nullable = false)
+    private boolean settlementReviewRequired = false;
+
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
@@ -123,6 +126,8 @@ public class Order {
     public void setDedupeKey(String dedupeKey) { this.dedupeKey = dedupeKey; }
     public Instant getPaidAt() { return paidAt; }
     public void setPaidAt(Instant paidAt) { this.paidAt = paidAt; }
+    public boolean isSettlementReviewRequired() { return settlementReviewRequired; }
+    public void setSettlementReviewRequired(boolean settlementReviewRequired) { this.settlementReviewRequired = settlementReviewRequired; }
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
     public Instant getCreatedAt() { return createdAt; }
