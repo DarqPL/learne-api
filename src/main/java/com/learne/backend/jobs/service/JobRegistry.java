@@ -41,9 +41,14 @@ public final class JobRegistry {
     public static QueueName queueFor(JobType type) {
         return switch (type) {
             case COURSE_ENRICHMENT -> QueueName.AI;
-            case REGISTRATION_OTP_MAIL, PASSWORD_RESET_MAIL, TEACHER_INVITATION_MAIL -> QueueName.MAIL_AUTH;
+            case REGISTRATION_OTP_MAIL, PASSWORD_RESET_MAIL, TEACHER_INVITATION_MAIL, STUDENT_INVITATION_MAIL -> QueueName.MAIL_AUTH;
             case PAYMENT_CONFIRMATION_MAIL, COURSE_PENDING_REVIEW_MAIL, COURSE_REVIEW_RESULT_MAIL -> QueueName.MAIL_NOTICE;
             case MEDIA_CLEANUP -> QueueName.MEDIA;
         };
+    }
+
+    /** Invitations share the auth queue behind ordinary auth mail, which is the default priority. */
+    public static boolean invitationMail(JobType type) {
+        return type == JobType.TEACHER_INVITATION_MAIL || type == JobType.STUDENT_INVITATION_MAIL;
     }
 }

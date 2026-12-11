@@ -16,6 +16,8 @@ public final class MailJobHandler implements JobHandler {
     private final MailEligibilityService eligibility;
     private final MailTemplateRenderer renderer;
     private final MailTransport transport;
+    /** Only invitation types turn an expired credential into a terminal job; codes can be requested again. */
+    private final boolean invitation;
 
     public MailJobHandler(JobType type, JobStore store, JobPayloadCipher cipher, MailPayloadCodec codec,
                           MailEligibilityService eligibility, MailTemplateRenderer renderer, MailTransport transport) {
@@ -23,6 +25,7 @@ public final class MailJobHandler implements JobHandler {
             throw new IllegalArgumentException("Invalid mail handler type");
         this.type = type; this.store = store; this.cipher = cipher; this.codec = codec;
         this.eligibility = eligibility; this.renderer = renderer; this.transport = transport;
+        this.invitation = JobRegistry.invitationMail(type);
     }
 
     @Override public JobType type() { return type; }
@@ -49,7 +52,7 @@ public final class MailJobHandler implements JobHandler {
                 try { plaintext = cipher.decrypt(lease.jobId(), type, payload.generation(), lease.secret()); }
                 catch (SecurityException ignored) { throw permanent(JobErrorCode.PAYLOAD_DECRYPTION_FAILED); }
             }
-            if (payload.template() == MailTemplate.TEACHER_INVITATION
+            if (MailPayloadCodec.isInvitation(payload.template())
                     && skip(lease, eligibility.checkInvitationPassword(payload, plaintext))) return;
             org.springframework.mail.SimpleMailMessage message;
             try { message = renderer.render(payload, plaintext); }
@@ -69,7 +72,7 @@ public final class MailJobHandler implements JobHandler {
 
     private boolean skip(JobLease lease, MailEligibilityService.Result result) {
         if (result == MailEligibilityService.Result.ALLOW) return false;
-        var terminal = type == JobType.TEACHER_INVITATION_MAIL && result == MailEligibilityService.Result.CODE_EXPIRED
+        var terminal = invitation && result == MailEligibilityService.Result.CODE_EXPIRED
                 ? JobState.DEAD : JobState.SKIPPED;
         if (!Thread.currentThread().isInterrupted()) store.complete(lease, terminal, result.name());
         return true;

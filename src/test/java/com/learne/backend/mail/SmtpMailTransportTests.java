@@ -65,7 +65,7 @@ class SmtpMailTransportTests {
                         () -> org.mockito.Mockito.mock(org.springframework.mail.javamail.JavaMailSender.class))
                 .run(c -> {
                     assertThat(c).hasNotFailed().hasSingleBean(SmtpMailTransport.class).hasSingleBean(MailJobProducer.class);
-                    assertThat(c.getBeansOfType(JobHandler.class)).hasSize(6);
+                    assertThat(c.getBeansOfType(JobHandler.class)).hasSize(7);
                 });
     }
 }

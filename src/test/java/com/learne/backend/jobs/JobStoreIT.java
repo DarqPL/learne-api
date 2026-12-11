@@ -2,6 +2,8 @@ package com.learne.backend.jobs;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import com.learne.backend.jobs.model.*;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -14,11 +16,11 @@ class JobStoreIT extends JobsPostgresTestSupport {
         for (JobType type : JobType.values()) {
             QueueName queue = switch (type) {
                 case COURSE_ENRICHMENT -> QueueName.AI;
-                case REGISTRATION_OTP_MAIL, PASSWORD_RESET_MAIL, TEACHER_INVITATION_MAIL -> QueueName.MAIL_AUTH;
+                case REGISTRATION_OTP_MAIL, PASSWORD_RESET_MAIL, TEACHER_INVITATION_MAIL, STUDENT_INVITATION_MAIL -> QueueName.MAIL_AUTH;
                 case PAYMENT_CONFIRMATION_MAIL, COURSE_PENDING_REVIEW_MAIL, COURSE_REVIEW_RESULT_MAIL -> QueueName.MAIL_NOTICE;
                 case MEDIA_CLEANUP -> QueueName.MEDIA;
             };
-            int priority = type == JobType.TEACHER_INVITATION_MAIL ? 1 : 0;
+            int priority = type == JobType.TEACHER_INVITATION_MAIL || type == JobType.STUDENT_INVITATION_MAIL ? 1 : 0;
             var job = new JobSpec(UUID.randomUUID(), queue, type, 1, priority, type.name(), "{}", null, null);
             UUID id = new TransactionTemplate(manager).execute(status -> store.enqueue(job));
             assertThat(jdbc.queryForMap("select queue,type,max_attempts,priority,payload_version,state,attempts from background_jobs where id=?", id))
@@ -27,6 +29,28 @@ class JobStoreIT extends JobsPostgresTestSupport {
                     .containsEntry("priority", priority).containsEntry("payload_version", 1)
                     .containsEntry("state", JobState.READY.name()).containsEntry("attempts", 0);
         }
+    }
+
+    @Test
+    void studentInvitationIsMailAuthOnlyWithPriorityOne() {
+        assertThat(com.learne.backend.jobs.service.JobRegistry.queueFor(JobType.STUDENT_INVITATION_MAIL)).isEqualTo(QueueName.MAIL_AUTH);
+        UUID id = new TransactionTemplate(manager).execute(status -> store.enqueue(new JobSpec(UUID.randomUUID(), QueueName.MAIL_AUTH,
+                JobType.STUDENT_INVITATION_MAIL, 1, 1, "student-invitation:7:generation", "{}", Instant.now().plusSeconds(86400),
+                new Ciphertext("test-v1", new byte[12], new byte[16]))));
+        assertThat(jdbc.queryForMap("select queue,type,priority,payload_version,expires_at,secret_key_id from background_jobs where id=?", id))
+                .containsEntry("queue", "MAIL_AUTH").containsEntry("type", "STUDENT_INVITATION_MAIL")
+                .containsEntry("priority", 1).containsEntry("payload_version", 1)
+                .containsEntry("secret_key_id", "test-v1").extractingByKey("expires_at").isNotNull();
+        // Any other lane or priority is rejected before reaching the queue.
+        for (JobSpec invalid : List.of(
+                new JobSpec(UUID.randomUUID(), QueueName.MAIL_NOTICE, JobType.STUDENT_INVITATION_MAIL, 1, 1, "bad", "{}", null, null),
+                new JobSpec(UUID.randomUUID(), QueueName.MAIL_AUTH, JobType.STUDENT_INVITATION_MAIL, 1, 0, "bad", "{}", null, null),
+                new JobSpec(UUID.randomUUID(), QueueName.MAIL_AUTH, JobType.STUDENT_INVITATION_MAIL, 1, 2, "bad", "{}", null, null),
+                new JobSpec(UUID.randomUUID(), QueueName.AI, JobType.STUDENT_INVITATION_MAIL, 1, 1, "bad", "{}", null, null))) {
+            assertThatThrownBy(() -> new TransactionTemplate(manager).execute(status -> store.enqueue(invalid)))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid job lane or priority").hasNoCause();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from background_jobs", Integer.class)).isOne();
     }
 
     @Test

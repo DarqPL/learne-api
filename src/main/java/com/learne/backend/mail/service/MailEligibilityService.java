@@ -75,7 +75,7 @@ public final class MailEligibilityService {
     /** Rechecks all invitation state after decryption, then compares with the current hash. */
     public Result checkInvitationPassword(MailPayload payload, byte[] secret) {
         MailPayloadCodec.validate(payload);
-        if (payload.template() != MailTemplate.TEACHER_INVITATION || secret == null || secret.length == 0 || secret.length > 4096)
+        if (!MailPayloadCodec.isInvitation(payload.template()) || secret == null || secret.length == 0 || secret.length > 4096)
             throw new IllegalArgumentException("Invalid invitation secret");
         if (expired(payload)) return Result.CODE_EXPIRED;
         return inRead(() -> {
@@ -83,9 +83,9 @@ public final class MailEligibilityService {
             if (current != Result.ALLOW) return current;
             var row = one("""
                     SELECT password_hash FROM users WHERE id=? AND invitation_generation=?
-                    AND must_change_password=true AND is_active=true AND is_locked=false AND role='TEACHER'
+                    AND must_change_password=true AND is_active=true AND is_locked=false AND role=?
                     AND lower(trim(email))=?
-                    """, payload.recipientUserId(), UUID.fromString(payload.generation()), normalize(payload.recipientEmail()));
+                    """, payload.recipientUserId(), UUID.fromString(payload.generation()), invitationRole(payload.template()), normalize(payload.recipientEmail()));
             if (row == null) return Result.GENERATION_STALE;
             CharBuffer plaintext = null;
             try {
@@ -134,8 +134,8 @@ public final class MailEligibilityService {
                 if (token == null || !p.generation().equals(token.get("id").toString())) yield Result.GENERATION_STALE;
                 yield verification(token);
             }
-            case TEACHER_INVITATION -> {
-                if (!"TEACHER".equals(user.get("role")) || !activeUnlocked(user)) yield Result.RECIPIENT_UNAVAILABLE;
+            case TEACHER_INVITATION, STUDENT_INVITATION -> {
+                if (!invitationRole(p.template()).equals(user.get("role")) || !activeUnlocked(user)) yield Result.RECIPIENT_UNAVAILABLE;
                 if (!Boolean.TRUE.equals(user.get("must_change_password"))
                         || !p.generation().equals(Objects.toString(user.get("invitation_generation"), null))) yield Result.GENERATION_STALE;
                 yield Result.ALLOW;
@@ -195,6 +195,14 @@ public final class MailEligibilityService {
     }
     private static boolean activeUnlocked(Map<String, Object> user) {
         return Boolean.TRUE.equals(user.get("is_active")) && !Boolean.TRUE.equals(user.get("is_locked"));
+    }
+    /** An invitation is only ever valid for the account role it was issued for. */
+    private static String invitationRole(MailTemplate template) {
+        return switch (template) {
+            case TEACHER_INVITATION -> "TEACHER";
+            case STUDENT_INVITATION -> "STUDENT";
+            default -> throw new IllegalArgumentException("Invalid invitation template");
+        };
     }
     private static String normalize(String email) { return email.trim().toLowerCase(Locale.ROOT); }
     private static Instant instant(Object value) {

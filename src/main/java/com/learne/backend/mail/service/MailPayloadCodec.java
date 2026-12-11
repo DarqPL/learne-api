@@ -55,8 +55,12 @@ public final class MailPayloadCodec {
     }
 
     public static boolean requiresSecret(MailTemplate template) {
-        return template == MailTemplate.REGISTRATION_OTP || template == MailTemplate.PASSWORD_RESET
-                || template == MailTemplate.TEACHER_INVITATION;
+        return template == MailTemplate.REGISTRATION_OTP || template == MailTemplate.PASSWORD_RESET || isInvitation(template);
+    }
+
+    /** Templates whose secret is a temporary password bound to a user's invitation generation. */
+    public static boolean isInvitation(MailTemplate template) {
+        return template == MailTemplate.TEACHER_INVITATION || template == MailTemplate.STUDENT_INVITATION;
     }
 
     public static void validate(MailPayload payload) {
@@ -93,7 +97,7 @@ public final class MailPayloadCodec {
                 if (p.orderId() == null || p.orderId() <= 0) throw invalid();
             } else if (p.orderId() != null) throw invalid();
             Set<String> keys = switch (p.template()) {
-                case REGISTRATION_OTP, PASSWORD_RESET, TEACHER_INVITATION -> Set.of();
+                case REGISTRATION_OTP, PASSWORD_RESET, TEACHER_INVITATION, STUDENT_INVITATION -> Set.of();
                 case PAYMENT_CONFIRMATION -> legacyPayment
                         ? Set.of("amountVnd", "itemDescription", "paidAt")
                         : Set.of("amountVnd", "itemDescription", "paidAt", "orderPublicId");

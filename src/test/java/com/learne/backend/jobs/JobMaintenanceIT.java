@@ -17,7 +17,7 @@ class JobMaintenanceIT extends JobsPostgresTestSupport {
         UUID id = UUID.randomUUID();
         QueueName queue = type == JobType.MEDIA_CLEANUP ? QueueName.MEDIA : QueueName.MAIL_AUTH;
         new TransactionTemplate(manager).executeWithoutResult(s -> enqueuer.enqueue(new JobSpec(id, queue,
-                type, 1, type == JobType.TEACHER_INVITATION_MAIL ? 1 : 0, id.toString(), "{}", expiry,
+                type, 1, type == JobType.TEACHER_INVITATION_MAIL || type == JobType.STUDENT_INVITATION_MAIL ? 1 : 0, id.toString(), "{}", expiry,
                 new Ciphertext("test-v1", new byte[12], new byte[16]))));
         return id;
     }

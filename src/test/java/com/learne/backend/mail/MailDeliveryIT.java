@@ -74,8 +74,8 @@ class MailDeliveryIT extends MailPostgresTestSupport {
                 user(7, "STUDENT");
                 jdbc.update("insert into password_reset_tokens(id,user_id,token_hash,expires_at) values(42,7,'token-hash',?)", Timestamp.from(now.plusSeconds(3600)));
             }
-            case TEACHER_INVITATION -> {
-                user(7, "TEACHER");
+            case TEACHER_INVITATION, STUDENT_INVITATION -> {
+                user(7, template == MailTemplate.TEACHER_INVITATION ? "TEACHER" : "STUDENT");
                 jdbc.update("update users set invitation_generation=?,must_change_password=true where id=7", UUID.fromString(generation));
             }
             case PAYMENT_CONFIRMATION -> {
@@ -89,7 +89,7 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         boolean auth = MailPayloadCodec.requiresSecret(template);
         boolean course = template == MailTemplate.COURSE_PENDING_REVIEW || template == MailTemplate.COURSE_REVIEW_RESULT;
         Map<String, String> values = switch (template) {
-            case REGISTRATION_OTP, PASSWORD_RESET, TEACHER_INVITATION -> Map.of();
+            case REGISTRATION_OTP, PASSWORD_RESET, TEACHER_INVITATION, STUDENT_INVITATION -> Map.of();
             case PAYMENT_CONFIRMATION -> Map.of("amountVnd", "100", "itemDescription", "Item", "paidAt", now.toString(),
                     "orderPublicId", "11111111-1111-4111-8111-111111111111");
             case COURSE_PENDING_REVIEW -> Map.of("courseName", "Snapshot course", "teacherName", "Teacher", "submittedAt", now.toString());
@@ -97,7 +97,7 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         };
         var p = new MailPayload(template == MailTemplate.REGISTRATION_OTP ? 0 : 7, "student@example.test", "Recipient", template,
                 auth ? template == MailTemplate.PASSWORD_RESET ? "42" : generation : null,
-                auth ? now.plusSeconds(template == MailTemplate.TEACHER_INVITATION ? 86400 : 3600) : null,
+                auth ? now.plusSeconds(invitation(template) ? 86400 : 3600) : null,
                 course ? 11L : null, course ? 12L : null, course ? UUID.fromString(generation) : null,
                 template == MailTemplate.COURSE_REVIEW_RESULT ? UUID.randomUUID() : null, template == MailTemplate.PAYMENT_CONFIRMATION ? 13L : null, values);
         if (template == MailTemplate.COURSE_REVIEW_RESULT) jdbc.update("insert into course_review_decisions(id,revision_id,course_id,submission_id,reviewer_id,teacher_id,decision,course_name,recipient_email,rejection_reason,reviewed_at) values(?,12,11,?,8,7,'REJECTED','Snapshot course','student@example.test','Historical rejection reason',?)", p.decisionId(), p.submissionId(), Timestamp.from(now));
@@ -107,6 +107,11 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         byte[] secret = MailPayloadCodec.requiresSecret(p.template()) ? "temporary-password".getBytes(StandardCharsets.UTF_8) : null;
         return new TransactionTemplate(manager).execute(status -> producer.enqueue(p.template().jobType(), UUID.randomUUID().toString(), p, secret));
     }
+    static boolean invitation(MailTemplate template) {
+        return template == MailTemplate.TEACHER_INVITATION || template == MailTemplate.STUDENT_INVITATION;
+    }
+    /** Expired invitations are terminal; expired codes can always be requested again. */
+    static String expiryState(MailTemplate template) { return invitation(template) ? "DEAD" : "SKIPPED"; }
     JobLease claim(MailTemplate template) {
         return store.claim(JobRegistry.queueFor(template.jobType()), Map.of(template.jobType(), Set.of(1)), Duration.ofSeconds(30)).orElseThrow();
     }
@@ -118,11 +123,39 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         assertThat(row.get("secret_key_id")).isNull(); assertThat(row.get("secret_nonce")).isNull(); assertThat(row.get("secret_ciphertext")).isNull();
     }
     @ParameterizedTest @EnumSource(MailTemplate.class)
-    void allSixTemplatesDeliverThroughRealProducerClaimsAndRegisteredHandlers(MailTemplate template) {
+    void allSevenTemplatesDeliverThroughRealProducerClaimsAndRegisteredHandlers(MailTemplate template) {
         var p = seed(template); var id = enqueue(p); execute(claim(template));
         terminal(id, "SUCCEEDED", null);
         assertThat(transport.delivered).hasSize(1);
+        assertThat(transport.delivered.getFirst().getTo()).containsExactly("student@example.test");
         if (template == MailTemplate.COURSE_REVIEW_RESULT) assertThat(transport.delivered.getFirst().getText()).contains("Historical rejection reason").doesNotContain("New mutable reason");
+    }
+    @Test void studentInvitationIsQueuedAsPriorityOneAuthMailAndDeliversTheSpecBody() {
+        var p = seed(MailTemplate.STUDENT_INVITATION); var id = enqueue(p);
+        assertThat(jdbc.queryForMap("select queue,type,priority,payload_version,secret_ciphertext is not null as encrypted from background_jobs where id=?", id))
+                .containsEntry("queue", "MAIL_AUTH").containsEntry("type", "STUDENT_INVITATION_MAIL")
+                .containsEntry("priority", 1).containsEntry("payload_version", 1).containsEntry("encrypted", true);
+        assertThat(jdbc.queryForObject("select payload::text from background_jobs where id=?", String.class, id))
+                .doesNotContainIgnoringCase("password").doesNotContain("temporary-password");
+        var lease = claim(p.template());
+        assertThat(lease.type()).isEqualTo(JobType.STUDENT_INVITATION_MAIL);
+        execute(lease);
+        terminal(id, "SUCCEEDED", null);
+        var message = transport.delivered.getFirst();
+        assertThat(message.getSubject()).isEqualTo("LearnE student account invitation");
+        assertThat(message.getText()).isEqualTo("Hello Recipient,\n\n"
+                + "Your teacher created a LearnE student account for you.\n"
+                + "Your temporary password is temporary-password.\n"
+                + "Sign in at https://learne.test/login and change it after signing in.\n"
+                + "Expires at: " + p.expiresAt());
+    }
+    @Test void studentInvitationIsNotDeliveredToATeacherOrAfterThePasswordWasChanged() {
+        var p = seed(MailTemplate.STUDENT_INVITATION);
+        jdbc.update("update users set role='TEACHER' where id=7");
+        var wrongRole = enqueue(p); execute(claim(p.template())); terminal(wrongRole, "SKIPPED", "RECIPIENT_UNAVAILABLE");
+        jdbc.update("update users set role='STUDENT',must_change_password=false where id=7");
+        var onboarded = enqueue(p); execute(claim(p.template())); terminal(onboarded, "SKIPPED", "GENERATION_STALE");
+        assertThat(transport.delivered).isEmpty();
     }
     @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET"})
     void exhaustedAuthSkipsBeforeAttemptingInvalidCiphertext(MailTemplate template) {
@@ -133,13 +166,13 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         execute(claim(template)); terminal(id, "SKIPPED", "VERIFICATION_ATTEMPTS_EXHAUSTED");
         assertThat(transport.delivered).isEmpty();
     }
-    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION"})
+    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION", "STUDENT_INVITATION"})
     void replacedGenerationSkipsBeforeDecryptingInvalidCiphertext(MailTemplate template) {
         var p = seed(template); var id = enqueue(p);
         switch (template) {
             case REGISTRATION_OTP -> jdbc.update("update registration_otps set mail_generation=?", UUID.randomUUID());
             case PASSWORD_RESET -> jdbc.update("update password_reset_tokens set used_at=clock_timestamp()");
-            case TEACHER_INVITATION -> jdbc.update("update users set invitation_generation=? where id=7", UUID.randomUUID());
+            case TEACHER_INVITATION, STUDENT_INVITATION -> jdbc.update("update users set invitation_generation=? where id=7", UUID.randomUUID());
             default -> throw new AssertionError();
         }
         jdbc.update("update background_jobs set secret_key_id='unavailable-key' where id=?", id);
@@ -163,15 +196,15 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         var eligibility = new MailEligibilityService(jdbc, manager, passwords, clock);
         return new MailJobHandler(template.jobType(), store, cipher, codec, eligibility, renderer, transport);
     }
-    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION"})
+    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION", "STUDENT_INVITATION"})
     void expiryAfterRealClaimUsesTemplateTerminalPolicyAndPurgesSecret(MailTemplate template) {
         var p = seed(template); var id = enqueue(p); var lease = claim(template);
         var clock = new DeliveryClock(p.expiresAt().plusSeconds(1));
         controlledHandler(template, clock, new MailTemplateRenderer("https://learne.test", "")).execute(lease);
-        terminal(id, template == MailTemplate.TEACHER_INVITATION ? "DEAD" : "SKIPPED", "CODE_EXPIRED");
+        terminal(id, expiryState(template), "CODE_EXPIRED");
         assertThat(transport.delivered).isEmpty();
     }
-    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION"})
+    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION", "STUDENT_INVITATION"})
     void expiryWhileRenderingPausedUsesPresendTerminalPolicyAndPurgesSecret(MailTemplate template) throws Exception {
         var p = seed(template); var id = enqueue(p); var lease = claim(template);
         var clock = new DeliveryClock(now);
@@ -192,7 +225,7 @@ class MailDeliveryIT extends MailPostgresTestSupport {
             clock.current = p.expiresAt().plusSeconds(1);
             resume.countDown();
             result.get(5, TimeUnit.SECONDS);
-            terminal(id, template == MailTemplate.TEACHER_INVITATION ? "DEAD" : "SKIPPED", "CODE_EXPIRED");
+            terminal(id, expiryState(template), "CODE_EXPIRED");
             assertThat(transport.delivered).isEmpty();
         } finally {
             resume.countDown(); executor.shutdownNow();
@@ -233,8 +266,9 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         jdbc.update("insert into course_revisions(id,course_id,teacher_id,revision_number,status,name,type,level) values(14,11,8,2,'DRAFT','New','GENERAL','A1')");
         execute(claim(p.template())); terminal(id, "SKIPPED", "REVIEW_NO_LONGER_PENDING"); assertThat(transport.delivered).isEmpty();
     }
-    @Test void invitationWrongCurrentPasswordSkips() {
-        var p = seed(MailTemplate.TEACHER_INVITATION); var id = enqueue(p);
+    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"TEACHER_INVITATION", "STUDENT_INVITATION"})
+    void invitationWrongCurrentPasswordSkips(MailTemplate template) {
+        var p = seed(template); var id = enqueue(p);
         jdbc.update("update users set password_hash=? where id=7", passwords.encode("rotated-password"));
         execute(claim(p.template())); terminal(id, "SKIPPED", "GENERATION_STALE"); assertThat(transport.delivered).isEmpty();
     }
@@ -321,9 +355,9 @@ class MailDeliveryIT extends MailPostgresTestSupport {
         assertThatThrownBy(() -> execute(lease)).isInstanceOf(PermanentJobException.class).hasMessage("INVALID_INPUT").hasNoCause();
         handler(lease).failPermanently(lease, "INVALID_INPUT"); terminal(id, "DEAD", "INVALID_INPUT"); assertThat(transport.delivered).isEmpty();
     }
-    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION"})
+    @ParameterizedTest @EnumSource(value = MailTemplate.class, names = {"REGISTRATION_OTP", "PASSWORD_RESET", "TEACHER_INVITATION", "STUDENT_INVITATION"})
     void runtimeExpiryTerminalPolicyPurgesAuthSecret(MailTemplate template) {
         var p = seed(template); var id = enqueue(p); var lease = claim(template);
-        handler(lease).failPermanently(lease, "JOB_EXPIRED"); terminal(id, template == MailTemplate.TEACHER_INVITATION ? "DEAD" : "SKIPPED", "JOB_EXPIRED");
+        handler(lease).failPermanently(lease, "JOB_EXPIRED"); terminal(id, expiryState(template), "JOB_EXPIRED");
     }
 }

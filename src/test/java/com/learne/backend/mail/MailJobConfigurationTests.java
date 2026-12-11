@@ -49,16 +49,16 @@ class MailJobConfigurationTests {
             assertThat(context.getBeansOfType(JobHandler.class)).isEmpty();
         });
     }
-    @Test void fakeTransportActivatesSixExactProductionHandlerRegistrations() {
+    @Test void fakeTransportActivatesSevenExactProductionHandlerRegistrations() {
         runner(true).withUserConfiguration(Transport.class).run(context -> {
             assertThat(context).hasNotFailed().hasSingleBean(MailJobProducer.class).hasSingleBean(MailEligibilityService.class);
-            assertThat(context.getBeansOfType(JobHandler.class)).hasSize(6);
+            assertThat(context.getBeansOfType(JobHandler.class)).hasSize(7);
             var registry = context.getBean(JobRegistry.class);
             for (var template : MailTemplate.values()) {
                 assertThat(registry.find(template.jobType(), 1)).isPresent();
                 assertThat(registry.find(template.jobType(), 2)).isEmpty();
             }
-            assertThat(registry.supported(QueueName.MAIL_AUTH)).hasSize(3);
+            assertThat(registry.supported(QueueName.MAIL_AUTH)).hasSize(4);
             assertThat(registry.supported(QueueName.MAIL_NOTICE)).hasSize(3);
             com.learne.backend.jobs.maintenance.JobRetryCommand.SUPPORTED.forEach((type,version)-> {
                 if(type!=JobType.MEDIA_CLEANUP) assertThat(registry.find(type,version)).isPresent();
