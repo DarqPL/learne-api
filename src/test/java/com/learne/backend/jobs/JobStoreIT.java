@@ -2,10 +2,14 @@ package com.learne.backend.jobs;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import com.learne.backend.jobs.model.*;
+import com.learne.backend.jobs.service.JobErrorCode;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -135,6 +139,76 @@ class JobStoreIT extends JobsPostgresTestSupport {
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
+
+    @Test
+    void cancelPendingInvitationSkipsReadyAndRetryWaitButNotRunning() {
+        UUID generation = UUID.randomUUID();
+        String current = "student-invitation:11:" + generation;
+        String waiting = "student-invitation:12:" + generation;
+        String leased = "student-invitation:13:" + generation;
+        String newer = "student-invitation:11:" + UUID.randomUUID();
+        String reset = "password-reset:11";
+        // Claim while only one invitation is queued so the lease is known to belong to `leased`.
+        UUID leasedId = invitation(leased);
+        var lease = new TransactionTemplate(manager).execute(status -> store.claim(QueueName.MAIL_AUTH,
+                Map.of(JobType.STUDENT_INVITATION_MAIL, Set.of(1)), Duration.ofMinutes(1))).orElseThrow();
+        assertThat(lease.jobId()).isEqualTo(leasedId);
+        UUID currentId = invitation(current);
+        UUID waitingId = invitation(waiting);
+        UUID newerId = invitation(newer);
+        jdbc.update("update background_jobs set state='RETRY_WAIT',available_at=clock_timestamp()+interval '1 hour' where id=?", waitingId);
+        UUID resetId = new TransactionTemplate(manager).execute(status -> store.enqueue(new JobSpec(UUID.randomUUID(), QueueName.MAIL_AUTH,
+                JobType.PASSWORD_RESET_MAIL, 1, 0, reset, "{}", null, new Ciphertext("test-v1", new byte[12], new byte[16]))));
+        var runningBefore = row(leasedId);
+
+        String code = JobErrorCode.INVITATION_CANCELLED.name();
+        assertThat(cancel(current, code)).isOne();
+        assertThat(cancel(waiting, code)).isOne();
+        for (UUID id : List.of(currentId, waitingId)) {
+            assertThat(row(id)).containsEntry("state", "SKIPPED").containsEntry("last_error_code", code)
+                    .containsEntry("lease_token", null).containsEntry("lease_until", null)
+                    .containsEntry("secret_key_id", null).containsEntry("secret_nonce", null).containsEntry("secret_ciphertext", null)
+                    .containsEntry("attempts", 0);
+            assertThat(row(id).get("completed_at")).isNotNull();
+            assertThat(row(id).get("expires_at")).isNotNull();
+            assertThat(jdbc.queryForObject("select payload::text from background_jobs where id=?", String.class, id)).isEqualTo("{}");
+        }
+        // A later generation, another mail type, and a repeat call are all left alone.
+        assertThat(cancel(current, code)).isZero();
+        for (UUID id : List.of(newerId, resetId)) assertThat(row(id)).containsEntry("state", "READY").containsEntry("secret_key_id", "test-v1")
+                .containsEntry("last_error_code", null).containsEntry("completed_at", null);
+        // A leased job stays owned by its worker and can still finish normally.
+        assertThat(cancel(leased, code)).isZero();
+        var runningAfter = row(leasedId);
+        for (String column : List.of("state", "attempts", "lease_token", "lease_until", "secret_key_id", "secret_nonce",
+                "secret_ciphertext", "completed_at", "last_error_code", "updated_at")) {
+            assertThat(runningAfter.get(column)).as(column).isEqualTo(runningBefore.get(column));
+        }
+        assertThat(runningAfter).containsEntry("state", "RUNNING").containsEntry("secret_key_id", "test-v1");
+        boolean leaseCurrent = new TransactionTemplate(manager).execute(status -> store.isLeaseCurrent(lease));
+        assertThat(leaseCurrent).isTrue();
+        boolean finished = new TransactionTemplate(manager).execute(status -> store.complete(lease, JobState.SUCCEEDED, null));
+        assertThat(finished).isTrue();
+        assertThat(row(leasedId)).containsEntry("state", "SUCCEEDED").containsEntry("last_error_code", null);
+
+        assertThatThrownBy(() -> cancel(current, "UNREVIEWED")).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid job safe code").hasNoCause();
+        for (String invalid : new String[]{null, "", " "}) {
+            assertThatThrownBy(() -> cancel(invalid, code)).isInstanceOf(IllegalArgumentException.class).hasNoCause();
+        }
+    }
+
+    private int cancel(String dedupeKey, String code) {
+        return new TransactionTemplate(manager).execute(status -> store.cancelPendingInvitation(dedupeKey, code));
+    }
+
+    private UUID invitation(String dedupeKey) {
+        return new TransactionTemplate(manager).execute(status -> store.enqueue(new JobSpec(UUID.randomUUID(), QueueName.MAIL_AUTH,
+                JobType.STUDENT_INVITATION_MAIL, 1, 1, dedupeKey, "{}", Instant.now().plusSeconds(3600),
+                new Ciphertext("test-v1", new byte[12], new byte[16]))));
+    }
+
+    private Map<String, Object> row(UUID id) { return jdbc.queryForMap("select * from background_jobs where id=?", id); }
 
     private UUID insert() {
         UUID id = UUID.randomUUID();

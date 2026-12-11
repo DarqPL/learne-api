@@ -175,6 +175,25 @@ public class JobStore implements JobEnqueuer {
         return changed;
     }
 
+    /**
+     * Domain-side cancellation of queued invitation mail, addressed only by its dedupe key.
+     * A leased RUNNING row belongs to its worker and is left to delivery eligibility.
+     * CURRENT_TIMESTAMP instead of clock_timestamp() keeps this usable on the H2 test profile.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int cancelPendingInvitation(String dedupeKey, String safeCode) {
+        if (dedupeKey == null || dedupeKey.isBlank() || dedupeKey.length() > 255 || dedupeKey.indexOf('\0') >= 0)
+            throw new IllegalArgumentException("Invalid job dedupe key");
+        return jdbc.update("""
+                UPDATE background_jobs SET state='SKIPPED',completed_at=CURRENT_TIMESTAMP,
+                    lease_token=NULL,lease_until=NULL,secret_key_id=NULL,secret_nonce=NULL,
+                    secret_ciphertext=NULL,last_error_code=:code,updated_at=CURRENT_TIMESTAMP
+                WHERE dedupe_key=:dedupe AND type IN ('TEACHER_INVITATION_MAIL','STUDENT_INVITATION_MAIL')
+                    AND state IN ('READY','RETRY_WAIT')
+                """, new MapSqlParameterSource("dedupe", dedupeKey)
+                .addValue("code", JobErrorCode.requireApproved(safeCode), Types.VARCHAR));
+    }
+
     @Transactional(propagation = Propagation.REQUIRED)
     public boolean retry(JobLease lease, Instant nextAttempt, String safeCode) {
         validateCode(safeCode);
