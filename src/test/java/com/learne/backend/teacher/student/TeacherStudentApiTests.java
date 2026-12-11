@@ -1,0 +1,290 @@
+package com.learne.backend.teacher.student;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.learne.backend.cache.CacheKeySupport;
+import com.learne.backend.cache.CacheNames;
+import com.learne.backend.domain.auth.AccountOrigin;
+import com.learne.backend.domain.auth.User;
+import com.learne.backend.domain.auth.UserRepository;
+import com.learne.backend.domain.auth.UserRole;
+import com.learne.backend.teacher.student.dto.TeacherStudentInvitationResponse;
+import com.learne.backend.teacher.student.service.StudentInvitationDeliveryService;
+import com.learne.backend.teacher.student.service.StudentInvitationMailService;
+import com.learne.backend.testsupport.TestDatabaseCleaner;
+import java.time.Instant;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.cache.CacheManager;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@SpringBootTest
+class TeacherStudentApiTests {
+
+    @MockitoBean
+    private StudentInvitationMailService mailService;
+
+    @MockitoBean
+    private StudentInvitationDeliveryService deliveryService;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private CacheManager cacheManager;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @BeforeEach
+    void setUp() {
+        TestDatabaseCleaner.clean(jdbcTemplate, cacheManager);
+        when(deliveryService.deliveryByStudentIds(anyList())).thenReturn(Map.of());
+    }
+
+    @Test
+    void createPersistsTeacherCreatedStudentAndRequestsInvitationMail() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+        cacheManager.getCache(CacheNames.ADMIN_DASHBOARD).put(CacheKeySupport.adminDashboard(), "stale");
+
+        mockMvc.perform(post("/api/teacher/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", " Learner ",
+                                "email", " Student@Example.com "))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.fullName").value("Learner"))
+                .andExpect(jsonPath("$.email").value("student@example.com"))
+                .andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.locked").value(false))
+                .andExpect(jsonPath("$.lockSource").value((Object) null))
+                .andExpect(jsonPath("$.mustChangePassword").value(true))
+                .andExpect(jsonPath("$.invitationDelivery.status").value("QUEUED"))
+                .andExpect(jsonPath("$.invitationDelivery.canResend").value(false))
+                .andExpect(jsonPath("$.temporaryPassword").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.invitationGeneration").doesNotExist());
+
+        User saved = userRepository.findByEmailIgnoreCase("student@example.com").orElseThrow();
+        assertThat(saved.getRole()).isEqualTo(UserRole.STUDENT);
+        assertThat(saved.getAccountOrigin()).isEqualTo(AccountOrigin.TEACHER_CREATED);
+        assertThat(saved.getOwnerTeacher().getId()).isEqualTo(teacher.getId());
+        assertThat(saved.isMustChangePassword()).isTrue();
+        assertThat(saved.isActive()).isTrue();
+        assertThat(saved.isLocked()).isFalse();
+        assertThat(saved.getInvitationGeneration()).isNotNull();
+
+        ArgumentCaptor<User> studentCaptor = ArgumentCaptor.forClass(User.class);
+        ArgumentCaptor<String> passwordCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mailService).sendStudentInvitation(studentCaptor.capture(), passwordCaptor.capture(),
+                eq(saved.getInvitationGeneration()), any(Instant.class));
+        assertThat(studentCaptor.getValue().getId()).isEqualTo(saved.getId());
+        assertThat(passwordCaptor.getValue()).isNotBlank();
+        assertThat(passwordEncoder.matches(passwordCaptor.getValue(), saved.getPasswordHash())).isTrue();
+        assertThat(cacheManager.getCache(CacheNames.ADMIN_DASHBOARD).get(CacheKeySupport.adminDashboard())).isNull();
+    }
+
+    @Test
+    void duplicateEmailReturns409() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        saveStudent(teacher, "Existing Student", "student@example.com");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Another Student",
+                                "email", " Student@Example.com "))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email is already registered."));
+
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    @Test
+    void emailOfTwoHundredFiftyFiveCharactersIsAccepted() throws Exception {
+        saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+        String boundaryEmail = "a".repeat(64) + "@" + "b".repeat(63) + "." + "b".repeat(63) + "." + "b".repeat(62);
+        assertThat(boundaryEmail).hasSize(255);
+
+        mockMvc.perform(post("/api/teacher/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Boundary Student",
+                                "email", boundaryEmail))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value(boundaryEmail));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidIdentities")
+    void emailBoundaryAndControlCharactersReturn400(String fullName, String email) throws Exception {
+        saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+        String body = objectMapper.writeValueAsString(Map.of("fullName", fullName, "email", email));
+
+        mockMvc.perform(post("/api/teacher/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    static Stream<Arguments> invalidIdentities() {
+        return Stream.of(
+                Arguments.of("Valid Student", "a".repeat(244) + "@example.com"),
+                Arguments.of("Valid Student", "\u0001student@example.com"),
+                Arguments.of("Valid Student", "student\u007F@example.com"),
+                Arguments.of("Valid Student", "student@localhost"),
+                Arguments.of("Valid Student", "student@example"),
+                Arguments.of(" Control\u0001Name ", "student@example.com"),
+                Arguments.of(" ", "student@example.com"),
+                Arguments.of("x".repeat(256), "student@example.com"));
+    }
+
+    @Test
+    void listReturnsOnlyOwnedStudentsAndSearchesNameOrEmail() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User otherTeacher = saveUser("other.teacher@example.com", "Other Teacher", UserRole.TEACHER);
+        User alice = saveStudent(teacher, "Alice Nguyen", "alice@example.com");
+        User bob = saveStudent(teacher, "Bob Percent", "bob!%literal@example.com");
+        User otherAlice = saveStudent(otherTeacher, "Alice Other", "alice.other@example.com");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+        when(deliveryService.deliveryByStudentIds(anyList())).thenReturn(Map.of(
+                alice.getId(), new TeacherStudentInvitationResponse(
+                        "SENT", Instant.parse("2026-12-11T10:00:00Z"), Instant.parse("2026-12-11T10:01:00Z"),
+                        null, false)));
+
+        mockMvc.perform(get("/api/teacher/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(bob.getId()))
+                .andExpect(jsonPath("$.content[1].id").value(alice.getId()))
+                .andExpect(jsonPath("$.content[?(@.id == %d)].email".formatted(alice.getId()))
+                        .value("alice@example.com"))
+                .andExpect(jsonPath("$.content[?(@.id == %d)].invitationDelivery.status".formatted(alice.getId()))
+                        .value("SENT"))
+                .andExpect(jsonPath("$.content[?(@.id == %d)].invitationDelivery.canResend".formatted(alice.getId()))
+                        .value(false))
+                .andExpect(jsonPath("$.content[?(@.id == %d)]".formatted(otherAlice.getId())).isEmpty());
+
+        mockMvc.perform(get("/api/teacher/students").param("q", "ALICE")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(alice.getId()));
+
+        mockMvc.perform(get("/api/teacher/students").param("q", "alice@other")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0));
+
+        mockMvc.perform(get("/api/teacher/students").param("q", "%")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(bob.getId()));
+
+        mockMvc.perform(get("/api/teacher/students").param("q", "!")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(bob.getId()));
+
+        mockMvc.perform(get("/api/teacher/students").param("q", "_")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0));
+    }
+
+    private User saveUser(String email, String fullName, UserRole role) {
+        User user = new User();
+        user.setEmail(email);
+        user.setFullName(fullName);
+        user.setPasswordHash(passwordEncoder.encode("Password123"));
+        user.setRole(role);
+        user.setActive(true);
+        user.setLocked(false);
+        user.setMustChangePassword(false);
+        return userRepository.save(user);
+    }
+
+    private User saveStudent(User teacher, String fullName, String email) {
+        User student = new User();
+        student.setEmail(email.toLowerCase());
+        student.setFullName(fullName);
+        student.setPasswordHash(passwordEncoder.encode("Password123"));
+        student.setRole(UserRole.STUDENT);
+        student.setActive(true);
+        student.setLocked(false);
+        student.setMustChangePassword(true);
+        student.setAccountOrigin(AccountOrigin.TEACHER_CREATED);
+        student.setOwnerTeacher(teacher);
+        return userRepository.save(student);
+    }
+
+    private String loginAndGetAccessToken(String email, String password) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+        return body.get("accessToken").asText();
+    }
+}
