@@ -127,6 +127,43 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void mistakeReviewPoolExcludesPlacementLessonQuestions() throws Exception {
+        User admin = saveUser("pool-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("pool-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("pool-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)));
+
+        var lesson = lessonRepository.findById(lessonId).orElseThrow();
+        lesson.setPlacementTest(true);
+        lessonRepository.saveAndFlush(lesson);
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
+
+    @Test
     void mistakeReviewLifecycleIsOwnerScopedAndIdempotentWithoutProgressSideEffects() throws Exception {
         User admin = saveUser("review-admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("review-teacher@example.com", UserRole.TEACHER);
@@ -503,6 +540,112 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.content", hasSize(0)))
                 .andExpect(jsonPath("$.hasNext").value(false))
                 .andExpect(jsonPath("$.nextCursor").value((Object) null));
+    }
+
+    @Test
+    void placementOnlyApprovedCourseIsAbsentFromCatalogAndDetail() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        jdbcTemplate.update("""
+                update lessons
+                set is_placement_test = true
+                where topic_id in (select id from topics where course_id = ?)
+                """, courseId);
+
+        mockMvc.perform(get("/api/student/courses")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        mockMvc.perform(get("/api/student/courses/%d".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Course not found."));
+    }
+
+    @Test
+    void enrollRejectsPlacementOnlyCourseAndCreatesNoProgress() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        jdbcTemplate.update("""
+                update lessons
+                set is_placement_test = true
+                where topic_id in (select id from topics where course_id = ?)
+                """, courseId);
+
+        mockMvc.perform(post("/api/student/courses/%d/enroll".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Course not found."));
+
+        assertEquals(0, count("select count(*) from course_enrollments where user_id = ? and course_id = ?",
+                student.getId(), courseId));
+        assertEquals(0, count("select count(*) from lesson_progress where user_id = ?", student.getId()));
+    }
+
+    @Test
+    void staleEnrollmentCannotReadOrSubmitPlacementLessonQuiz() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+
+        jdbcTemplate.update("""
+                update lessons
+                set is_placement_test = true
+                where topic_id in (select id from topics where course_id = ?)
+                """, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long optionId = correctOptionId(questionId);
+
+        mockMvc.perform(get("/api/student/enrollments/%d/lessons/%d/quiz".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Lesson not found."));
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, optionId)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Lesson not found."));
+
+        assertEquals(0, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+    }
+
+    @Test
+    void normalCourseStillEnrollsAndServesQuiz() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+
+        mockMvc.perform(get("/api/student/enrollments/%d/lessons/%d/quiz"
+                                .formatted(enrollmentId, firstLessonId(enrollmentId)))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions", hasSize(1)));
     }
 
     @Test
@@ -1493,6 +1636,34 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void historicalQuizAttemptOnPlacementLessonIsNotReadable() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long correctOptionId = correctOptionId(questionId);
+
+        MvcResult result = submitCorrectAnswer(studentToken, enrollmentId, firstLessonId, questionId, correctOptionId)
+                .andReturn();
+        long attemptId = objectMapper.readTree(result.getResponse().getContentAsString()).get("attemptId").asLong();
+
+        var lesson = lessonRepository.findById(firstLessonId).orElseThrow();
+        lesson.setPlacementTest(true);
+        lessonRepository.saveAndFlush(lesson);
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz attempt not found."));
+    }
+
+    @Test
     void firstPassingAttemptPersistsZeroXpWhenAwardAlreadyExists() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
@@ -1751,6 +1922,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     private long firstLessonId(long enrollmentId) {
         CourseEnrollment enrollment = courseEnrollmentRepository.findById(enrollmentId).orElseThrow();
         return lessonProgressRepository.findByCourseEnrollmentOrderedForLearning(enrollment).get(0).getLesson().getId();
+    }
+
+    private int count(String sql, Object... args) {
+        Integer value = jdbcTemplate.queryForObject(sql, Integer.class, args);
+        return value == null ? 0 : value;
     }
 
     private long secondLessonId(long enrollmentId) {

@@ -1,7 +1,9 @@
 package com.learne.backend.teacher.content.entity;
 
 import com.learne.backend.domain.auth.User;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.QuestionType;
+import com.learne.backend.teacher.content.enums.SkillType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -53,6 +55,16 @@ public class QuestionRevision {
     @Column(name = "knowledge_point")
     private String knowledgePoint;
 
+    /** Authoritative skill for placement selection; must agree with the owning lesson revision skill. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "skill_type")
+    private SkillType skillType;
+
+    /** Authoritative CEFR level for placement selection. Never inferred from course level or difficulty. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cefr_level")
+    private CefrLevel cefrLevel;
+
     @Column(name = "order_index", nullable = false)
     private int orderIndex;
 
@@ -81,6 +93,10 @@ public class QuestionRevision {
     public void setCorrectAnswer(String correctAnswer) { this.correctAnswer = correctAnswer; }
     public String getKnowledgePoint() { return knowledgePoint; }
     public void setKnowledgePoint(String knowledgePoint) { this.knowledgePoint = knowledgePoint; }
+    public SkillType getSkillType() { return skillType; }
+    public void setSkillType(SkillType skillType) { this.skillType = skillType; }
+    public CefrLevel getCefrLevel() { return cefrLevel; }
+    public void setCefrLevel(CefrLevel cefrLevel) { this.cefrLevel = cefrLevel; }
     public int getOrderIndex() { return orderIndex; }
     public void setOrderIndex(int orderIndex) { this.orderIndex = orderIndex; }
     public String getDifficulty() { return difficulty; }

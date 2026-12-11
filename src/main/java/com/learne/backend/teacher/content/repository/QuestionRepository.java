@@ -3,9 +3,12 @@ package com.learne.backend.teacher.content.repository;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.teacher.content.entity.Lesson;
 import com.learne.backend.teacher.content.entity.Question;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CourseType;
+import com.learne.backend.teacher.content.enums.QuestionType;
 import com.learne.backend.teacher.content.enums.SkillType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -59,6 +62,33 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             """)
     List<Question> findApprovedPlacementQuestionsByCourseType(@Param("courseType") CourseType courseType,
             @Param("skillType") SkillType skillType,
+            @Param("status") ContentStatus status);
+
+    /**
+     * Approved placement-bank candidates for one skill/level cell. The question skill is authoritative
+     * and must agree with the owning lesson skill; course type is intentionally not used.
+     */
+    @Query("""
+            select distinct question from Question question
+            left join fetch question.options options
+            join question.lesson lesson
+            join lesson.topic topic
+            join topic.course course
+            where question.status = :status
+              and lesson.status = :status
+              and course.status = :status
+              and lesson.placementTest = true
+              and lesson.skillType = :skillType
+              and question.skillType = :skillType
+              and question.cefrLevel = :cefrLevel
+              and question.knowledgePoint is not null
+              and trim(question.knowledgePoint) <> ''
+              and question.type in :questionTypes
+            order by question.orderIndex asc, question.id asc
+            """)
+    List<Question> findApprovedPlacementQuestionsForCell(@Param("skillType") SkillType skillType,
+            @Param("cefrLevel") CefrLevel cefrLevel,
+            @Param("questionTypes") Collection<QuestionType> questionTypes,
             @Param("status") ContentStatus status);
 
     @Query("""

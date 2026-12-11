@@ -44,6 +44,14 @@ public class CourseRecommendationPath {
     @Column(name = "weaknesses_json", columnDefinition = "TEXT")
     private String weaknessesJson;
 
+    /** Snapshot of the evidence source used when this path was generated; null for historical rows. */
+    @Column(name = "evidence_source", length = 50)
+    private String evidenceSource;
+
+    /** Snapshot of the backend-owned guidance shown with this path; null for historical rows. */
+    @Column(name = "guidance_json", columnDefinition = "TEXT")
+    private String guidanceJson;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private LearningPathSource source = LearningPathSource.AI_SERVICE;
@@ -89,6 +97,10 @@ public class CourseRecommendationPath {
     public void setStatus(LearningPathStatus status) { this.status = status; }
     public String getWeaknessesJson() { return weaknessesJson; }
     public void setWeaknessesJson(String weaknessesJson) { this.weaknessesJson = weaknessesJson; }
+    public String getEvidenceSource() { return evidenceSource; }
+    public void setEvidenceSource(String evidenceSource) { this.evidenceSource = evidenceSource; }
+    public String getGuidanceJson() { return guidanceJson; }
+    public void setGuidanceJson(String guidanceJson) { this.guidanceJson = guidanceJson; }
     public LearningPathSource getSource() { return source; }
     public void setSource(LearningPathSource source) { this.source = source; }
     public Instant getGeneratedAt() { return generatedAt; }

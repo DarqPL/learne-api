@@ -106,6 +106,21 @@ class CourseExcelTemplateParserTests {
     }
 
     @Test
+    void parsesOptionalCefrLevelColumn() throws Exception {
+        CourseImportModel model = parser.parse(workbookWithCefrLevel("B1"));
+
+        assertThat(model.topics().getFirst().lessons().getFirst().questions().getFirst().cefrLevel())
+                .isEqualTo("B1");
+    }
+
+    @Test
+    void rejectsInvalidCefrLevelColumn() throws Exception {
+        assertThatThrownBy(() -> parser.parse(workbookWithCefrLevel("Z9")))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("cefr_level");
+    }
+
+    @Test
     void rejectsTopicIdAddedAfterAnUnidentifiedRowForTheSameTopic() throws Exception {
         assertThatThrownBy(() -> parser.parse(workbookWithInconsistentIds("101", null, "201", null, null)))
                 .isInstanceOf(ApiException.class)
@@ -368,6 +383,18 @@ class CourseExcelTemplateParserTests {
             row.createCell(22).setCellValue(7);
             row.createCell(23).setCellValue("easy");
             row.createCell(24).setCellValue("greetings");
+            input.write(output);
+            return output.toByteArray();
+        }
+    }
+
+    private byte[] workbookWithCefrLevel(String cefrLevel) throws Exception {
+        byte[] workbook = workbookWithExportMetadata();
+        try (XSSFWorkbook input = new XSSFWorkbook(new java.io.ByteArrayInputStream(workbook));
+                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            Sheet content = input.getSheet("Content");
+            content.getRow(0).createCell(25).setCellValue("cefr_level");
+            content.getRow(2).createCell(25).setCellValue(cefrLevel);
             input.write(output);
             return output.toByteArray();
         }

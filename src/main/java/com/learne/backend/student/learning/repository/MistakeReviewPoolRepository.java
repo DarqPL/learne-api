@@ -48,6 +48,7 @@ public class MistakeReviewPoolRepository {
                   and question.type <> 'PRONUNCIATION'
                   and question.status = 'APPROVED'
                   and lesson.status = 'APPROVED'
+                  and lesson.is_placement_test = false
                   and course.status = 'APPROVED'
                   and (
                       course.level = 'A1'

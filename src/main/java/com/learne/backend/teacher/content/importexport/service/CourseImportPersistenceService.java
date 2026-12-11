@@ -14,6 +14,7 @@ import com.learne.backend.teacher.content.entity.QuestionOptionRevision;
 import com.learne.backend.teacher.content.entity.QuestionRevision;
 import com.learne.backend.teacher.content.entity.Topic;
 import com.learne.backend.teacher.content.entity.TopicRevision;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CoursePricingType;
 import com.learne.backend.teacher.content.enums.CourseRevisionStatus;
@@ -191,6 +192,8 @@ public class CourseImportPersistenceService {
                     question.setExplanation(questionModel.explanation());
                     question.setCorrectAnswer(questionModel.correctAnswer());
                     question.setKnowledgePoint(questionModel.knowledgePoint());
+                    question.setSkillType(lesson.getSkillType());
+                    question.setCefrLevel(cefrLevel(questionModel, existingQuestion));
                     question.setOrderIndex(questionModel.orderIndex());
                     question.setDifficulty(questionModel.difficulty());
                     question.setXpReward(valueOrZero(questionModel.xpReward()));
@@ -248,6 +251,8 @@ public class CourseImportPersistenceService {
                     question.setExplanation(questionModel.explanation());
                     question.setCorrectAnswer(questionModel.correctAnswer());
                     question.setKnowledgePoint(questionModel.knowledgePoint());
+                    question.setSkillType(lesson.getSkillType());
+                    question.setCefrLevel(optionalCefrLevel(questionModel.cefrLevel()));
                     question.setOrderIndex(questionModel.orderIndex());
                     question.setDifficulty(questionModel.difficulty());
                     question.setXpReward(valueOrZero(questionModel.xpReward()));
@@ -303,6 +308,8 @@ public class CourseImportPersistenceService {
                     questionRevision.setExplanation(question.getExplanation());
                     questionRevision.setCorrectAnswer(question.getCorrectAnswer());
                     questionRevision.setKnowledgePoint(question.getKnowledgePoint());
+                    questionRevision.setSkillType(question.getSkillType());
+                    questionRevision.setCefrLevel(question.getCefrLevel());
                     questionRevision.setOrderIndex(question.getOrderIndex());
                     questionRevision.setDifficulty(question.getDifficulty());
                     questionRevision.setXpReward(question.getXpReward());
@@ -576,6 +583,20 @@ public class CourseImportPersistenceService {
             return;
         }
         requireText(question.correctAnswer(), "correct_answer");
+    }
+
+    private CefrLevel optionalCefrLevel(String value) {
+        return hasText(value) ? enumValue(CefrLevel.class, value, "cefr_level") : null;
+    }
+
+    /**
+     * Exported workbooks do not currently carry the optional cefr_level column. Re-importing an
+     * existing question must not silently clear its authoritative level, so fall back to the level
+     * already stored on that question revision.
+     */
+    private CefrLevel cefrLevel(QuestionImportModel questionModel, QuestionRevision existingQuestion) {
+        CefrLevel parsed = optionalCefrLevel(questionModel.cefrLevel());
+        return parsed != null ? parsed : existingQuestion == null ? null : existingQuestion.getCefrLevel();
     }
 
     private <T extends Enum<T>> T enumValue(Class<T> enumType, String value, String field) {

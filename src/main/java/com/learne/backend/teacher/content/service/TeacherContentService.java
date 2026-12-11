@@ -35,6 +35,7 @@ import com.learne.backend.teacher.content.enums.CourseRevisionStatus;
 import com.learne.backend.teacher.content.enums.CourseCoverReviewStatus;
 import com.learne.backend.teacher.content.enums.CoursePendingReviewSnapshotKind;
 import com.learne.backend.teacher.content.enums.QuestionType;
+import com.learne.backend.teacher.content.enums.SkillType;
 import com.learne.backend.teacher.content.repository.CourseRepository;
 import com.learne.backend.teacher.content.repository.CourseCoverReviewRepository;
 import com.learne.backend.teacher.content.repository.CoursePendingReviewSnapshotRepository;
@@ -494,12 +495,12 @@ public class TeacherContentService {
 
     @Transactional
     public QuestionResponse createQuestion(User teacher, Long lessonId, QuestionRequest request) {
-        validateQuestion(request);
         Optional<Lesson> liveLesson = lockLessonTarget(teacher, lessonId)
                 ? Optional.of(findLesson(teacher, lessonId)) : Optional.empty();
         if (liveLesson.isEmpty()) {
             LessonRevision lesson = findEditableLessonRevision(teacher, lessonId)
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Lesson not found."));
+            validateQuestion(request, lesson.getSkillType());
             ensureLockedLatestEditableRevision(teacher, lesson.getTopicRevision().getCourseRevision());
             QuestionRevision question = new QuestionRevision();
             question.setLessonRevision(lesson);
@@ -512,6 +513,7 @@ public class TeacherContentService {
             return response;
         }
         Lesson lesson = liveLesson.get();
+        validateQuestion(request, lesson.getSkillType());
         ensureEditable(lesson.getTopic().getCourse());
         CourseRevision rebuildRevision = assertSafeRevisionRebuild(lesson.getTopic().getCourse(), Set.of());
         Question question = new Question();
@@ -534,7 +536,7 @@ public class TeacherContentService {
         if (liveQuestion.isPresent()) {
             Question question = liveQuestion.get();
             ensureEditable(question.getLesson().getTopic().getCourse());
-            validateQuestion(request);
+            validateQuestion(request, question.getLesson().getSkillType());
             CourseRevision rebuildRevision = assertSafeRevisionRebuild(question.getLesson().getTopic().getCourse(), Set.of());
             question.getOptions().clear();
             applyQuestionRequest(question, request);
@@ -548,7 +550,7 @@ public class TeacherContentService {
         if (editableQuestionRevision.isPresent()) {
             QuestionRevision question = editableQuestionRevision.get();
             ensureLockedLatestEditableRevision(teacher, question.getLessonRevision().getTopicRevision().getCourseRevision());
-            validateQuestion(request);
+            validateQuestion(request, question.getLessonRevision().getSkillType());
             question.getOptions().clear();
             applyQuestionRequest(question, request);
             QuestionResponse response = QuestionResponse.from(questionRevisionRepository.save(question));
@@ -894,6 +896,8 @@ public class TeacherContentService {
         clone.setExplanation(source.getExplanation());
         clone.setCorrectAnswer(source.getCorrectAnswer());
         clone.setKnowledgePoint(source.getKnowledgePoint());
+        clone.setSkillType(source.getSkillType());
+        clone.setCefrLevel(source.getCefrLevel());
         clone.setOrderIndex(source.getOrderIndex());
         clone.setDifficulty(source.getDifficulty());
         clone.setXpReward(source.getXpReward());
@@ -959,6 +963,8 @@ public class TeacherContentService {
         questionRevision.setExplanation(question.getExplanation());
         questionRevision.setCorrectAnswer(question.getCorrectAnswer());
         questionRevision.setKnowledgePoint(question.getKnowledgePoint());
+        questionRevision.setSkillType(question.getSkillType());
+        questionRevision.setCefrLevel(question.getCefrLevel());
         questionRevision.setOrderIndex(question.getOrderIndex());
         questionRevision.setDifficulty(question.getDifficulty());
         questionRevision.setXpReward(question.getXpReward());
@@ -1017,6 +1023,10 @@ public class TeacherContentService {
         question.setExplanation(request.explanation());
         question.setCorrectAnswer(request.correctAnswer());
         question.setKnowledgePoint(request.knowledgePoint());
+        question.setSkillType(questionSkill(request.skillType(), question.getLesson().getSkillType()));
+        if (request.cefrLevel() != null) {
+            question.setCefrLevel(request.cefrLevel());
+        }
         question.setOrderIndex(valueOrZero(request.orderIndex()));
         question.setDifficulty(request.difficulty());
         question.setXpReward(valueOrZero(request.xpReward()));
@@ -1038,6 +1048,10 @@ public class TeacherContentService {
         question.setExplanation(request.explanation());
         question.setCorrectAnswer(request.correctAnswer());
         question.setKnowledgePoint(request.knowledgePoint());
+        question.setSkillType(questionSkill(request.skillType(), question.getLessonRevision().getSkillType()));
+        if (request.cefrLevel() != null) {
+            question.setCefrLevel(request.cefrLevel());
+        }
         question.setOrderIndex(valueOrZero(request.orderIndex()));
         question.setDifficulty(request.difficulty());
         question.setXpReward(valueOrZero(request.xpReward()));
@@ -1053,7 +1067,14 @@ public class TeacherContentService {
         }
     }
 
-    private void validateQuestion(QuestionRequest request) {
+    private SkillType questionSkill(SkillType requested, SkillType lessonSkill) {
+        return requested == null ? lessonSkill : requested;
+    }
+
+    private void validateQuestion(QuestionRequest request, SkillType lessonSkill) {
+        if (request.skillType() != null && lessonSkill != null && request.skillType() != lessonSkill) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Question skill must match its lesson skill.");
+        }
         if (request.type() == QuestionType.MULTIPLE_CHOICE || request.type() == QuestionType.TRUE_FALSE) {
             long correctCount = request.options() == null ? 0 : request.options().stream().filter(QuestionOptionRequest::correct).count();
             if (correctCount != 1 || request.options() == null || request.options().size() < 2) {

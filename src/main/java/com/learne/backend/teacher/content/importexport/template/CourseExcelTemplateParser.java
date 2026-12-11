@@ -37,6 +37,7 @@ public class CourseExcelTemplateParser {
             "VOCABULARY", "PRONUNCIATION");
     private static final Set<String> QUESTION_TYPES = Set.of("MULTIPLE_CHOICE", "FILL_BLANK", "WORD_ORDER",
             "TRANSLATION", "TRUE_FALSE", "SHORT_ANSWER", "PRONUNCIATION");
+    private static final Set<String> CEFR_LEVELS = Set.of("A1", "A2", "B1", "B2", "C1", "C2");
     private static final String[] EXPORT_ID_HEADERS = {"_course_id", "_topic_id", "_lesson_id", "_question_id",
             "_option_a_id", "_option_b_id", "_option_c_id", "_option_d_id", "_row_fingerprint"};
     private static final Set<String> REQUIRED_CONTENT_HEADERS = Set.of("topic_title", "topic_description",
@@ -123,11 +124,14 @@ public class CourseExcelTemplateParser {
                     optionalInt(row, headers, "question_order", i + 1),
                     optionalInt(row, headers, "question_xp_reward", i + 1),
                     optionalValue(row, headers, "difficulty"), optionalValue(row, headers, "knowledge_point"),
-                    options(row, headers));
+                    options(row, headers), optionalValue(row, headers, "cefr_level"));
             requireText(content.topicTitle(), "Content row " + content.rowNumber() + ": topic_title");
             requireText(content.lessonTitle(), "Content row " + content.rowNumber() + ": lesson_title");
             requireText(content.questionText(), "Content row " + content.rowNumber() + ": question_text");
             requireEnum(content.skillType(), SKILL_TYPES, rowLabel(content, "skill_type"));
+            if (content.cefrLevel() != null && !content.cefrLevel().isBlank()) {
+                requireEnum(content.cefrLevel(), CEFR_LEVELS, rowLabel(content, "cefr_level"));
+            }
             validateQuestion(content);
             rows.add(content);
         }
@@ -189,7 +193,7 @@ public class CourseExcelTemplateParser {
             lesson.questions.add(new QuestionImportModel(row.questionId(),
                     row.questionOrder() == null ? lesson.questions.size() + 1 : row.questionOrder(), row.questionType(),
                     row.questionText(), row.explanation(), row.correctAnswer(), row.knowledgePoint(), row.difficulty(),
-                    row.questionXpReward() == null ? 0 : row.questionXpReward(), row.options()));
+                    row.questionXpReward() == null ? 0 : row.questionXpReward(), row.options(), row.cefrLevel()));
         }
         List<TopicImportModel> topicModels = new ArrayList<>();
         int topicOrder = 1;
@@ -491,7 +495,7 @@ public class CourseExcelTemplateParser {
             String questionText, String explanation, String correctAnswer, String correctOption,
             Long courseId, Long topicId, Long lessonId, Long questionId, Integer lessonOrder, Integer lessonXpReward,
             Boolean lessonPlacementTest, Integer questionOrder, Integer questionXpReward, String difficulty,
-            String knowledgePoint, List<OptionImportModel> options) {}
+            String knowledgePoint, List<OptionImportModel> options, String cefrLevel) {}
 
     private static final class TopicBuilder {
         private final Long id;

@@ -196,8 +196,9 @@ public class StudentLearningService {
 
     @Transactional
     public StudentEnrollmentResponse enroll(User student, Long courseId) {
-        Course course = courseRepository.findById(courseId)
-                .filter(found -> found.getStatus() == ContentStatus.APPROVED)
+        // Student-visible courses only: approved, published, and containing at least one approved
+        // non-placement lesson. This closes direct-ID enrollment into the placement bank.
+        Course course = courseRepository.findStudentDetailByIdAndStatus(courseId, ContentStatus.APPROVED)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Course not found."));
         if (!courseAccessService.canEnroll(student, course)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Course access is required.");
@@ -381,6 +382,11 @@ public class StudentLearningService {
     public StudentQuizAttemptResponse getQuizAttempt(User student, Long attemptId) {
         QuizAttempt attempt = quizAttemptRepository.findByIdAndUser(attemptId, student)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Quiz attempt not found."));
+        if (attempt.getLesson() == null || attempt.getLesson().isPlacementTest()) {
+            // A historical attempt on a placement lesson would expose quiz feedback (correct option,
+            // explanation) that the placement flow deliberately withholds. Treat it as absent.
+            throw new ApiException(HttpStatus.NOT_FOUND, "Quiz attempt not found.");
+        }
         CourseEnrollment enrollment = attempt.getCourseEnrollment();
         ensureCourseAccess(student, enrollment);
         LessonProgress progress = findLessonProgress(enrollment, attempt.getLesson().getId());
@@ -571,8 +577,12 @@ public class StudentLearningService {
     }
 
     private void ensureLessonStillApproved(LessonProgress progress) {
-        if (progress.getLesson().getStatus() != ContentStatus.APPROVED
-                || progress.getLesson().getTopic().getCourse().getStatus() != ContentStatus.APPROVED) {
+        Lesson lesson = progress.getLesson();
+        if (lesson.getStatus() != ContentStatus.APPROVED
+                || lesson.getTopic().getCourse().getStatus() != ContentStatus.APPROVED
+                || lesson.isPlacementTest()) {
+            // Placement lessons belong to the assessment bank, never to ordinary lesson progress.
+            // A stale enrollment must not expose their questions or feedback.
             throw new ApiException(HttpStatus.NOT_FOUND, "Lesson not found.");
         }
     }

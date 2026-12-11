@@ -2,6 +2,7 @@ package com.learne.backend.teacher.content.repository;
 
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.student.learning.repository.CourseCatalogRow;
+import com.learne.backend.student.learning.repository.CourseRecommendationCoverageRow;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.dashboard.repository.TeacherDashboardOverviewRow;
@@ -118,6 +119,13 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
               and c.publishedAt is not null
               and (:level is null or c.level = :level)
               and (:teacherId is null or c.teacher.id = :teacherId)
+              and exists (
+                  select 1 from Lesson visibleLesson
+                  join visibleLesson.topic visibleTopic
+                  where visibleTopic.course = c
+                    and visibleLesson.status = :status
+                    and visibleLesson.placementTest = false
+              )
             order by c.publishedAt desc, c.id desc
             """)
     List<Course> findStudentCatalog(@Param("status") ContentStatus status,
@@ -156,6 +164,13 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
                    or lower(coalesce(course.description, '')) like lower(concat('%', :query, '%'))
                    or lower(teacher.fullName) like lower(concat('%', :query, '%'))
                    or lower(teacher.email) like lower(concat('%', :query, '%')))
+              and exists (
+                  select 1 from Lesson visibleLesson
+                  join visibleLesson.topic visibleTopic
+                  where visibleTopic.course = course
+                    and visibleLesson.status = :status
+                    and visibleLesson.placementTest = false
+              )
               and (course.publishedAt < :cursorPublishedAt
                    or (course.publishedAt = :cursorPublishedAt and course.id < :cursorId))
             group by course.id, course.name, course.description, course.type, course.level,
@@ -175,6 +190,14 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             select distinct c from Course c
             left join fetch c.teacher
             where c.id = :id and c.status = :status
+              and c.publishedAt is not null
+              and exists (
+                  select 1 from Lesson visibleLesson
+                  join visibleLesson.topic visibleTopic
+                  where visibleTopic.course = c
+                    and visibleLesson.status = :status
+                    and visibleLesson.placementTest = false
+              )
             """)
     Optional<Course> findStudentDetailByIdAndStatus(@Param("id") Long id, @Param("status") ContentStatus status);
 
@@ -187,4 +210,32 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             order by c.publishedAt desc, c.id desc
             """)
     List<Course> findApprovedCourseRecommendationCandidates(@Param("status") ContentStatus status);
+
+    @Query("""
+            select course.id as courseId,
+                   course.name as courseName,
+                   course.description as courseDescription,
+                   course.type as courseType,
+                   course.level as courseLevel,
+                   teacher.fullName as teacherName,
+                   topic.name as topicName,
+                   lesson.skillType as lessonSkill,
+                   question.skillType as questionSkill,
+                   question.cefrLevel as questionCefrLevel,
+                   question.knowledgePoint as knowledgePoint,
+                   question.status as questionStatus
+            from Course course
+            join course.teacher teacher
+            join course.topics topic
+            join topic.lessons lesson
+            left join lesson.questions question
+            where course.status = :status
+              and lesson.status = :status
+              and lesson.placementTest = false
+            order by course.id asc, topic.orderIndex asc, topic.id asc,
+                     lesson.orderIndex asc, lesson.id asc,
+                     question.orderIndex asc, question.id asc
+            """)
+    List<CourseRecommendationCoverageRow> findApprovedRecommendationCoverage(
+            @Param("status") ContentStatus status);
 }

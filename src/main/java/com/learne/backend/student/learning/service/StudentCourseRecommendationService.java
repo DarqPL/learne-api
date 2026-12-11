@@ -11,33 +11,30 @@ import com.learne.backend.student.learning.ai.AiLearningPathClient;
 import com.learne.backend.student.learning.dto.CourseRecommendationItemResponse;
 import com.learne.backend.student.learning.dto.CourseRecommendationPathResponse;
 import com.learne.backend.student.learning.dto.GenerateCourseRecommendationsRequest;
+import com.learne.backend.student.learning.dto.RecommendationGuidanceResponse;
 import com.learne.backend.student.learning.entity.CourseEnrollment;
 import com.learne.backend.student.learning.entity.CourseRecommendationItem;
 import com.learne.backend.student.learning.entity.CourseRecommendationPath;
-import com.learne.backend.student.learning.entity.PlacementAttempt;
-import com.learne.backend.student.learning.entity.PlacementAttemptAnswer;
-import com.learne.backend.student.learning.entity.PlacementAttemptQuestion;
 import com.learne.backend.student.learning.enums.LearningPathSource;
 import com.learne.backend.student.learning.enums.LearningPathStatus;
-import com.learne.backend.student.learning.enums.PlacementAttemptStatus;
 import com.learne.backend.student.learning.repository.CourseEnrollmentRepository;
+import com.learne.backend.student.learning.repository.CourseRecommendationCoverageRow;
 import com.learne.backend.student.learning.repository.CourseRecommendationItemRepository;
 import com.learne.backend.student.learning.repository.CourseRecommendationPathRepository;
-import com.learne.backend.student.learning.repository.PlacementAttemptRepository;
+import com.learne.backend.student.learning.service.CourseRecommendationCandidateSelector.CourseCoverage;
+import com.learne.backend.student.learning.service.CourseRecommendationCandidateSelector.SelectedCandidate;
 import com.learne.backend.teacher.content.entity.Course;
-import com.learne.backend.teacher.content.entity.Lesson;
-import com.learne.backend.teacher.content.entity.Question;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.repository.CourseRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -53,39 +50,44 @@ import tools.jackson.databind.ObjectMapper;
 public class StudentCourseRecommendationService {
     public static final int DEFAULT_MAX_ITEMS = 8;
     public static final int MAX_ITEMS = 12;
+    /** Response-only status: no path row is created and the prior active path is unchanged. */
+    public static final String STATUS_NO_MATCH = "NO_MATCH";
 
     private static final TypeReference<List<String>> STRING_LIST_TYPE = new TypeReference<>() {
     };
 
     private final CourseRepository courseRepository;
     private final CourseEnrollmentRepository courseEnrollmentRepository;
-    private final PlacementAttemptRepository placementAttemptRepository;
     private final CourseRecommendationPathRepository courseRecommendationPathRepository;
     private final CourseRecommendationItemRepository courseRecommendationItemRepository;
     private final AiLearningPathClient aiLearningPathClient;
     private final AiUsageGuard aiUsageGuard;
     private final ObjectMapper objectMapper;
     private final PlatformTransactionManager transactionManager;
+    private final RecommendationEvidenceBuilder evidenceBuilder;
+    private final RecommendationGuidanceBuilder guidanceBuilder;
 
     public StudentCourseRecommendationService(
             CourseRepository courseRepository,
             CourseEnrollmentRepository courseEnrollmentRepository,
-            PlacementAttemptRepository placementAttemptRepository,
             CourseRecommendationPathRepository courseRecommendationPathRepository,
             CourseRecommendationItemRepository courseRecommendationItemRepository,
             AiLearningPathClient aiLearningPathClient,
             AiUsageGuard aiUsageGuard,
             ObjectMapper objectMapper,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            RecommendationEvidenceBuilder evidenceBuilder,
+            RecommendationGuidanceBuilder guidanceBuilder) {
         this.courseRepository = courseRepository;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
-        this.placementAttemptRepository = placementAttemptRepository;
         this.courseRecommendationPathRepository = courseRecommendationPathRepository;
         this.courseRecommendationItemRepository = courseRecommendationItemRepository;
         this.aiLearningPathClient = aiLearningPathClient;
         this.aiUsageGuard = aiUsageGuard;
         this.objectMapper = objectMapper;
         this.transactionManager = transactionManager;
+        this.evidenceBuilder = evidenceBuilder;
+        this.guidanceBuilder = guidanceBuilder;
     }
 
     public CourseRecommendationPathResponse generate(User student, GenerateCourseRecommendationsRequest request) {
@@ -93,10 +95,19 @@ public class StudentCourseRecommendationService {
         int maxItems = boundedMaxItems(request);
         GenerateContext context = readOnlyTransaction(() -> generateContext(student, maxItems));
 
+        if (context.candidates().isEmpty()) {
+            // Zero eligible candidates short-circuit before the AI call and before accepted usage is
+            // recorded. A no-match response is successful and never replaces the active path.
+            return noMatchResponse(context.evidence(), false);
+        }
+
+        // Accepted usage is recorded only when a real AI call is about to be made. No-match after the
+        // call still consumed a real AI invocation, so it is counted; the zero-candidate path above is
+        // not.
         aiUsageGuard.recordAcceptedUsage(student, AiUsageFeature.COURSE_RECOMMENDATION);
         AiCourseRecommendationResponse aiResponse = aiLearningPathClient.generateCourseRecommendations(context.aiRequest());
 
-        return writeTransaction(() -> saveGeneratedPath(student, context.candidates(), context.enrollmentsByCourseId(), maxItems, aiResponse));
+        return writeTransaction(() -> saveOrNoMatch(student, context, maxItems, aiResponse));
     }
 
     @Transactional(readOnly = true)
@@ -110,42 +121,139 @@ public class StudentCourseRecommendationService {
     }
 
     private GenerateContext generateContext(User student, int maxItems) {
-        PlacementAttempt placementAttempt = latestSubmittedPlacement(student);
         Map<Long, CourseEnrollment> enrollments = enrollmentsByCourseId(student);
-        Map<Long, Course> candidates = courseRepository.findApprovedCourseRecommendationCandidates(ContentStatus.APPROVED).stream()
+        RecommendationEvidence evidence = evidenceBuilder.build(student, List.copyOf(enrollments.values()));
+        Map<Long, Course> eligibleCourses = courseRepository
+                .findApprovedCourseRecommendationCandidates(ContentStatus.APPROVED).stream()
                 .filter(this::hasApprovedNonPlacementLesson)
                 .collect(Collectors.toMap(Course::getId, Function.identity(), (first, ignored) -> first, LinkedHashMap::new));
-        if (candidates.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "No approved courses are available for recommendation.");
+        // An empty eligible set is a valid no-match input for the caller. Candidate assembly must not
+        // turn "the catalog has no suitable approved course" into an error here.
+        List<CourseRecommendationCoverageRow> coverageRows = eligibleCourses.isEmpty()
+                ? List.of()
+                : courseRepository.findApprovedRecommendationCoverage(ContentStatus.APPROVED);
+
+        Map<Long, Course> candidates = new LinkedHashMap<>();
+        Map<Long, CourseCoverage> coverageByCourseId = new LinkedHashMap<>();
+        for (SelectedCandidate selected : CourseRecommendationCandidateSelector.select(
+                evidence, eligibleCourses.keySet(), coverageRows)) {
+            Course course = eligibleCourses.get(selected.courseId());
+            if (course == null) {
+                continue;
+            }
+            candidates.put(course.getId(), course);
+            coverageByCourseId.put(course.getId(), selected.coverage());
         }
 
-        List<String> weaknesses = placementWeaknesses(placementAttempt);
-        AiCourseRecommendationRequest aiRequest = new AiCourseRecommendationRequest(
-                new AiCourseRecommendationRequest.StudentPayload(student.getId(), levelForScore(placementAttempt.getScorePercent())),
-                new AiCourseRecommendationRequest.AssessmentSummaryPayload(placementAttempt.getId(), levelForScore(placementAttempt.getScorePercent()),
-                        placementAttempt.getScorePercent(), placementAttempt.getSubmittedAt() == null ? null : placementAttempt.getSubmittedAt().toString()),
-                skillStats(placementAttempt),
+        AiCourseRecommendationRequest aiRequest = toAiRequest(
+                evidence, enrollments, candidates, coverageByCourseId, maxItems);
+        return new GenerateContext(evidence, candidates, enrollments, aiRequest);
+    }
+
+    private AiCourseRecommendationRequest toAiRequest(RecommendationEvidence evidence,
+            Map<Long, CourseEnrollment> enrollments, Map<Long, Course> candidates,
+            Map<Long, CourseCoverage> coverageByCourseId, int maxItems) {
+        RecommendationEvidence.PlacementAttemptEvidence placement = evidence.placement();
+        boolean placementEvidence = RecommendationEvidence.SOURCE_PLACEMENT.equals(evidence.evidenceSource());
+        String legacyLevel = placementEvidence && placement != null && placement.profile() == null
+                ? levelForScore(placement.scorePercent() == null ? 0 : placement.scorePercent())
+                : null;
+
+        AiCourseRecommendationRequest.AssessmentSummaryPayload assessmentSummary = placementEvidence && placement != null
+                ? new AiCourseRecommendationRequest.AssessmentSummaryPayload(
+                        placement.attemptId(),
+                        legacyLevel,
+                        placement.profile() == null ? placement.scorePercent() : null,
+                        placement.completedAt(),
+                        placement.profile() == null ? null : placement.profile().totalCorrect(),
+                        placement.profile() == null ? null : placement.profile().totalItems())
+                : null;
+
+        List<AiCourseRecommendationRequest.SkillStatPayload> skillStats = evidence.skillAggregates().stream()
+                .map(aggregate -> {
+                    // Send answered-based counts. A skill with zero answered items must not be presented
+                    // to the AI as "0 of 18": that reads as a measured failure instead of skipped
+                    // evidence. Per-level totals remain available in skillProfiles.
+                    int answered = Math.max(0, Math.min(aggregate.answeredCount(), aggregate.totalCount()));
+                    Integer scorePercent = answered == 0
+                            ? null
+                            : percent(Math.min(aggregate.correctCount(), answered), answered);
+                    return new AiCourseRecommendationRequest.SkillStatPayload(
+                            aggregate.skill(),
+                            scorePercent,
+                            answered,
+                            aggregate.weakKnowledgePoints(),
+                            Math.min(aggregate.correctCount(), answered),
+                            answered);
+                })
+                .toList();
+
+        List<AiCourseRecommendationRequest.SkillProfilePayload> skillProfiles =
+                placementEvidence && placement != null && placement.profile() != null
+                        ? placement.profile().skills().stream().map(this::toSkillProfilePayload).toList()
+                        : List.of();
+
+        AiCourseRecommendationRequest.LearningHistoryPayload learningHistory =
                 new AiCourseRecommendationRequest.LearningHistoryPayload(
-                        enrollments.values().stream().map(enrollment -> enrollment.getCourse().getId()).toList(),
-                        List.of(),
-                        weaknesses),
-                candidates.values().stream().map(course -> toCandidatePayload(course, enrollments.containsKey(course.getId()))).toList(),
-                new AiCourseRecommendationRequest.ConstraintPayload(maxItems, new ArrayList<>(candidates.keySet())));
-        return new GenerateContext(candidates, enrollments, aiRequest);
+                        evidence.recentCourses().stream().map(RecommendationEvidence.RecentCourseEvidence::courseId).toList(),
+                        evidence.recentLessonTitles(),
+                        evidence.weakKnowledgePoints(),
+                        evidence.recentCourses().stream()
+                                .map(course -> new AiCourseRecommendationRequest.RecentCoursePayload(
+                                        course.courseId(), course.title(), course.level()))
+                                .toList());
+
+        return new AiCourseRecommendationRequest(
+                new AiCourseRecommendationRequest.StudentPayload(UUID.randomUUID().toString(), legacyLevel),
+                assessmentSummary,
+                skillStats,
+                learningHistory,
+                candidates.values().stream()
+                        .map(course -> toCandidatePayload(
+                                course,
+                                enrollments.containsKey(course.getId()),
+                                coverageByCourseId.getOrDefault(course.getId(),
+                                        new CourseCoverage(List.of(), List.of(), List.of(), List.of()))))
+                        .toList(),
+                new AiCourseRecommendationRequest.ConstraintPayload(maxItems, new ArrayList<>(candidates.keySet())),
+                evidence.evidenceSource(),
+                PlacementScoreProfileCalculator.WRITING_NOT_ASSESSED,
+                skillProfiles);
     }
 
-    private PlacementAttempt latestSubmittedPlacement(User student) {
-        return placementAttemptRepository.findByUserAndStatus(student, PlacementAttemptStatus.SUBMITTED).stream()
-                .max(Comparator.comparing(PlacementAttempt::getSubmittedAt, Comparator.nullsLast(Comparator.naturalOrder()))
-                        .thenComparing(PlacementAttempt::getStartedAt, Comparator.nullsLast(Comparator.naturalOrder())))
-                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Placement test is required before generating course recommendations."));
+    private AiCourseRecommendationRequest.SkillProfilePayload toSkillProfilePayload(
+            com.learne.backend.student.learning.dto.PlacementSkillProfileResponse skill) {
+        return new AiCourseRecommendationRequest.SkillProfilePayload(
+                skill.skill(),
+                skill.indicativeBand(),
+                skill.confidence(),
+                skill.correctCount(),
+                skill.totalCount(),
+                skill.weakKnowledgePoints(),
+                skill.cells().stream()
+                        .map(cell -> new AiCourseRecommendationRequest.SkillCellPayload(
+                                cell.skill(),
+                                cell.cefrLevel(),
+                                cell.correctCount(),
+                                cell.totalCount(),
+                                cell.passed(),
+                                cell.answeredCount()))
+                        .toList());
     }
 
-    private CourseRecommendationPathResponse saveGeneratedPath(User student, Map<Long, Course> candidates,
-            Map<Long, CourseEnrollment> enrollmentsByCourseId, int maxItems, AiCourseRecommendationResponse aiResponse) {
-        List<CourseRecommendationItem> items = validRecommendations(aiResponse, candidates, maxItems);
+    private Integer percent(int correct, int total) {
+        return total == 0 ? 0 : Math.round((float) correct * 100 / total);
+    }
+
+    private CourseRecommendationPathResponse saveOrNoMatch(User student, GenerateContext context, int maxItems,
+            AiCourseRecommendationResponse aiResponse) {
+        Map<Long, Course> revalidated = revalidatedEligibleCourses();
+        List<CourseRecommendationItem> items = validRecommendations(
+                aiResponse, context.candidates().keySet(), revalidated, maxItems);
         if (items.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "AI service returned no valid course recommendations.");
+            // Zero valid AI recommendations or every submitted candidate lost eligibility. This is a
+            // response-only no-match: nothing is written and the previous active path stays active.
+            return noMatchResponse(context.evidence(), true);
         }
 
         courseRecommendationPathRepository.findByUserAndStatusForUpdate(student, LearningPathStatus.ACTIVE)
@@ -157,7 +265,10 @@ public class StudentCourseRecommendationService {
         path.setStatus(LearningPathStatus.ACTIVE);
         path.setSource(LearningPathSource.AI_SERVICE);
         path.setGeneratedAt(Instant.now());
-        path.setWeaknessesJson(serializeWeaknesses(aiResponse == null ? null : aiResponse.weaknesses()));
+        path.setWeaknessesJson(serializeWeaknesses(aiResponse.weaknesses()));
+        RecommendationGuidanceResponse guidance = guidanceBuilder.build(context.evidence(), false, true);
+        path.setEvidenceSource(context.evidence().evidenceSource());
+        path.setGuidanceJson(serializeGuidance(guidance));
         CourseRecommendationPath savedPath = courseRecommendationPathRepository.save(path);
 
         for (CourseRecommendationItem item : items) {
@@ -166,12 +277,36 @@ public class StudentCourseRecommendationService {
         }
         courseRecommendationItemRepository.saveAll(items);
 
-        return toResponse(savedPath, items, enrollmentsByCourseId);
+        return toResponse(savedPath, items, context.enrollmentsByCourseId());
     }
 
-    private List<CourseRecommendationItem> validRecommendations(AiCourseRecommendationResponse aiResponse, Map<Long, Course> candidates, int maxItems) {
+    /**
+     * Re-reads catalog eligibility inside the write transaction, immediately before persistence. A
+     * course that was approved and had an approved non-placement lesson during ranking can lose that
+     * status while the AI call is in flight.
+     */
+    private Map<Long, Course> revalidatedEligibleCourses() {
+        return courseRepository.findApprovedCourseRecommendationCandidates(ContentStatus.APPROVED).stream()
+                .filter(this::hasApprovedNonPlacementLesson)
+                .collect(Collectors.toMap(Course::getId, Function.identity(),
+                        (first, ignored) -> first, LinkedHashMap::new));
+    }
+
+    /**
+     * Validates the AI output against the submitted candidate set and revalidated eligibility.
+     *
+     * <p>An unknown, duplicate, non-positive, or out-of-range score entry is discarded rather than
+     * failing the whole request: the contract says the backend keeps valid IDs. A malformed response
+     * as a whole (null body or a missing recommendation array) is a provider contract failure and
+     * maps to service-unavailable, never to no-match.</p>
+     */
+    private List<CourseRecommendationItem> validRecommendations(AiCourseRecommendationResponse aiResponse,
+            Set<Long> submittedCandidateIds, Map<Long, Course> revalidatedCandidates, int maxItems) {
         if (aiResponse == null || aiResponse.recommendations() == null) {
-            return List.of();
+            // A transport-level empty body or missing recommendation array is a malformed contract, not
+            // evidence that the catalog lacks a match.
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "AI service returned an invalid course recommendation response.");
         }
         List<CourseRecommendationItem> items = new ArrayList<>();
         Set<Long> seenCourseIds = new HashSet<>();
@@ -179,9 +314,15 @@ public class StudentCourseRecommendationService {
             if (items.size() >= maxItems || recommendation == null || recommendation.courseId() == null) {
                 continue;
             }
-            Course course = candidates.get(recommendation.courseId());
+            if (!submittedCandidateIds.contains(recommendation.courseId())) {
+                // The AI may only choose from the exact candidate set it was given. An out-of-set ID is
+                // untrusted output and is discarded; it does not invalidate valid siblings.
+                continue;
+            }
+            Course course = revalidatedCandidates.get(recommendation.courseId());
             if (course == null) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "AI service returned an invalid course id.");
+                // A still-submitted candidate that is no longer eligible is stale and is discarded.
+                continue;
             }
             BigDecimal score = recommendation.score();
             if (score == null || score.compareTo(BigDecimal.ZERO) < 0 || score.compareTo(BigDecimal.ONE) > 0) {
@@ -200,6 +341,20 @@ public class StudentCourseRecommendationService {
         return items;
     }
 
+    private CourseRecommendationPathResponse noMatchResponse(RecommendationEvidence evidence,
+            boolean catalogHadCandidates) {
+        RecommendationGuidanceResponse guidance = guidanceBuilder.build(evidence, true, catalogHadCandidates);
+        return new CourseRecommendationPathResponse(
+                null,
+                STATUS_NO_MATCH,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                evidence.evidenceSource(),
+                guidance);
+    }
+
     private CourseRecommendationPathResponse toResponse(CourseRecommendationPath path, List<CourseRecommendationItem> items,
             Map<Long, CourseEnrollment> enrollmentsByCourseId) {
         return new CourseRecommendationPathResponse(
@@ -208,7 +363,9 @@ public class StudentCourseRecommendationService {
                 path.getGeneratedAt(),
                 path.getSource().name(),
                 parseWeaknesses(path.getWeaknessesJson()),
-                items.stream().map(item -> toItemResponse(item, enrollmentsByCourseId.get(item.getCourse().getId()))).toList());
+                items.stream().map(item -> toItemResponse(item, enrollmentsByCourseId.get(item.getCourse().getId()))).toList(),
+                path.getEvidenceSource(),
+                parseGuidance(path.getGuidanceJson()));
     }
 
     private CourseRecommendationItemResponse toItemResponse(CourseRecommendationItem item, CourseEnrollment enrollment) {
@@ -245,7 +402,8 @@ public class StudentCourseRecommendationService {
                 .anyMatch(lesson -> lesson.getStatus() == ContentStatus.APPROVED && !lesson.isPlacementTest());
     }
 
-    private AiCourseRecommendationRequest.CandidateCoursePayload toCandidatePayload(Course course, boolean enrolled) {
+    private AiCourseRecommendationRequest.CandidateCoursePayload toCandidatePayload(
+            Course course, boolean enrolled, CourseCoverage coverage) {
         return new AiCourseRecommendationRequest.CandidateCoursePayload(
                 course.getId(),
                 course.getName(),
@@ -254,51 +412,14 @@ public class StudentCourseRecommendationService {
                 course.getLevel(),
                 course.getDescription(),
                 course.getTeacher() == null ? null : course.getTeacher().getFullName(),
-                enrolled);
-    }
-
-    private List<AiCourseRecommendationRequest.SkillStatPayload> skillStats(PlacementAttempt attempt) {
-        Map<Long, PlacementAttemptAnswer> answersByQuestionId = attempt.getAnswers().stream()
-                .collect(Collectors.toMap(answer -> answer.getQuestion().getId(), Function.identity(), (first, ignored) -> first));
-        Map<String, SkillStat> stats = new LinkedHashMap<>();
-        for (PlacementAttemptQuestion attemptQuestion : attempt.getQuestions()) {
-            PlacementAttemptAnswer answer = answersByQuestionId.get(attemptQuestion.getQuestion().getId());
-            SkillStat stat = stats.computeIfAbsent(attemptQuestion.getSkill(), ignored -> new SkillStat());
-            stat.attempts++;
-            stat.totalScore += answer == null ? 0 : answer.getScorePercent();
-            Question question = attemptQuestion.getQuestion();
-            if (answer != null && !answer.isCorrect()
-                    && question.getKnowledgePoint() != null && !question.getKnowledgePoint().isBlank()) {
-                stat.weakKnowledgePoints.add(question.getKnowledgePoint().trim());
-            }
-        }
-        return stats.entrySet().stream()
-                .map(entry -> new AiCourseRecommendationRequest.SkillStatPayload(
-                        entry.getKey(),
-                        entry.getValue().attempts == 0 ? 0 : Math.round((float) entry.getValue().totalScore / entry.getValue().attempts),
-                        entry.getValue().attempts,
-                        List.copyOf(entry.getValue().weakKnowledgePoints)))
-                .toList();
-    }
-
-    private List<String> placementWeaknesses(PlacementAttempt attempt) {
-        Map<Long, PlacementAttemptQuestion> attemptQuestionsByQuestionId = attempt.getQuestions().stream()
-                .collect(Collectors.toMap(item -> item.getQuestion().getId(), Function.identity(), (first, ignored) -> first));
-        List<String> weaknesses = new ArrayList<>();
-        for (PlacementAttemptAnswer answer : attempt.getAnswers()) {
-            Question question = answer.getQuestion();
-            if (answer.isCorrect()) {
-                continue;
-            }
-            PlacementAttemptQuestion attemptQuestion = attemptQuestionsByQuestionId.get(question.getId());
-            if (attemptQuestion != null && attemptQuestion.getSkill() != null && !attemptQuestion.getSkill().isBlank()) {
-                weaknesses.add(attemptQuestion.getSkill());
-            }
-            if (question.getKnowledgePoint() != null && !question.getKnowledgePoint().isBlank()) {
-                weaknesses.add(question.getKnowledgePoint().trim());
-            }
-        }
-        return weaknesses.stream().distinct().toList();
+                enrolled,
+                coverage.skills(),
+                coverage.skillLevels().stream()
+                        .map(level -> new AiCourseRecommendationRequest.SkillLevelPayload(
+                                level.skill(), level.cefrLevel()))
+                        .toList(),
+                coverage.topics(),
+                coverage.knowledgePoints());
     }
 
     private String levelForScore(int scorePercent) {
@@ -339,6 +460,28 @@ public class StudentCourseRecommendationService {
         }
     }
 
+    private String serializeGuidance(RecommendationGuidanceResponse guidance) {
+        if (guidance == null) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(guidance);
+        } catch (JacksonException ex) {
+            return null;
+        }
+    }
+
+    private RecommendationGuidanceResponse parseGuidance(String guidanceJson) {
+        if (guidanceJson == null || guidanceJson.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(guidanceJson, RecommendationGuidanceResponse.class);
+        } catch (JacksonException ex) {
+            return null;
+        }
+    }
+
     private List<String> parseWeaknesses(String weaknessesJson) {
         if (weaknessesJson == null || weaknessesJson.isBlank()) {
             return List.of();
@@ -372,12 +515,9 @@ public class StudentCourseRecommendationService {
         T get();
     }
 
-    private record GenerateContext(Map<Long, Course> candidates, Map<Long, CourseEnrollment> enrollmentsByCourseId,
+    private record GenerateContext(
+            RecommendationEvidence evidence,
+            Map<Long, Course> candidates,
+            Map<Long, CourseEnrollment> enrollmentsByCourseId,
             AiCourseRecommendationRequest aiRequest) {}
-
-    private static class SkillStat {
-        private int attempts;
-        private int totalScore;
-        private Set<String> weakKnowledgePoints = new java.util.LinkedHashSet<>();
-    }
 }

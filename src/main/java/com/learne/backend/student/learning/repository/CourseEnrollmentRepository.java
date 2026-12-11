@@ -31,6 +31,7 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
             @Param("cursorId") Long cursorId,
             Pageable pageable);
     boolean existsByUserAndCourse(User user, Course course);
+    boolean existsByUserAndStatus(User user, EnrollmentStatus status);
     long countByUser(User user);
     long countByUserAndStatusIn(User user, Collection<EnrollmentStatus> statuses);
 
