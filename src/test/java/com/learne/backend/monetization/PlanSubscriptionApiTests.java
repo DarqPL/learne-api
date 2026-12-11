@@ -308,6 +308,34 @@ class PlanSubscriptionApiTests {
     }
 
     @Test
+    void subscriptionSummaryReportsProPlusEligibility() throws Exception {
+        User selfRegistered = saveUser("self-registered@example.com", UserRole.STUDENT);
+        String selfRegisteredToken = loginAndGetAccessToken(selfRegistered.getEmail());
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + selfRegisteredToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(false));
+
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User teacherCreated = new User();
+        teacherCreated.setEmail("teacher-created@example.com");
+        teacherCreated.setFullName("Teacher Created Student");
+        teacherCreated.setPasswordHash(passwordEncoder.encode("Password123!"));
+        teacherCreated.setRole(UserRole.STUDENT);
+        teacherCreated.setActive(true);
+        teacherCreated.setAccountOrigin(AccountOrigin.TEACHER_CREATED);
+        teacherCreated.setOwnerTeacher(teacher);
+        teacherCreated = userRepository.save(teacherCreated);
+        String teacherCreatedToken = loginAndGetAccessToken(teacherCreated.getEmail());
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherCreatedToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(true));
+    }
+
+    @Test
     void selfRegisteredStudentCannotCheckoutProPlus() throws Exception {
         User student = saveUser("student@example.com", UserRole.STUDENT);
         String studentToken = loginAndGetAccessToken(student.getEmail());
