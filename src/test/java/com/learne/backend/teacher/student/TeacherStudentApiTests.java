@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,6 +30,7 @@ import com.learne.backend.teacher.student.service.StudentInvitationDeliveryServi
 import com.learne.backend.teacher.student.service.StudentInvitationMailService;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import jakarta.servlet.http.Cookie;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -440,6 +442,291 @@ class TeacherStudentApiTests {
         assertThat(unchanged.isLocked()).isFalse();
         assertThat(unchanged.getLockSource()).isNull();
         verify(invitationCancellations, never()).cancelPending(any());
+    }
+
+    @Test
+    void resendRotatesGenerationPasswordAndRevokesSessions() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        UUID originalGeneration = student.getInvitationGeneration();
+        String originalHash = student.getPasswordHash();
+        loginAndGetRefreshCookie("student@example.com", "Password123");
+        loginAndGetRefreshCookie("student@example.com", "Password123");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("QUEUED"))
+                .andExpect(jsonPath("$.requestedAt").isNotEmpty())
+                .andExpect(jsonPath("$.completedAt").value((Object) null))
+                .andExpect(jsonPath("$.failureCode").value((Object) null))
+                .andExpect(jsonPath("$.canResend").value(false))
+                .andExpect(jsonPath("$.temporaryPassword").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.invitationGeneration").doesNotExist());
+
+        User rotated = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(rotated.getInvitationGeneration()).isNotNull().isNotEqualTo(originalGeneration);
+        assertThat(rotated.getPasswordHash()).isNotEqualTo(originalHash);
+        assertThat(refreshTokenRepository.findAllByUserAndRevokedFalse(rotated)).isEmpty();
+
+        ArgumentCaptor<User> studentCaptor = ArgumentCaptor.forClass(User.class);
+        ArgumentCaptor<String> passwordCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mailService).sendStudentInvitation(studentCaptor.capture(), passwordCaptor.capture(),
+                eq(rotated.getInvitationGeneration()), any(Instant.class));
+        assertThat(studentCaptor.getValue().getId()).isEqualTo(student.getId());
+        assertThat(passwordCaptor.getValue()).isNotBlank();
+        assertThat(passwordEncoder.matches(passwordCaptor.getValue(), rotated.getPasswordHash())).isTrue();
+        verify(invitationCancellations, never()).cancelPending(any());
+    }
+
+    @Test
+    void resendPendingReturns409() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        invitationJob(student, "READY", Instant.now().plusSeconds(3600), null);
+        UUID originalGeneration = student.getInvitationGeneration();
+        String originalHash = student.getPasswordHash();
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Student invitation is already pending."));
+
+        User unchanged = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(unchanged.getInvitationGeneration()).isEqualTo(originalGeneration);
+        assertThat(unchanged.getPasswordHash()).isEqualTo(originalHash);
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    @Test
+    void resendSentWithin60SecondsReturns409() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        invitationJob(student, "SUCCEEDED", Instant.now().plusSeconds(3600), Instant.now().minusSeconds(10));
+        UUID originalGeneration = student.getInvitationGeneration();
+        String originalHash = student.getPasswordHash();
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Student invitation was sent recently."));
+
+        User unchanged = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(unchanged.getInvitationGeneration()).isEqualTo(originalGeneration);
+        assertThat(unchanged.getPasswordHash()).isEqualTo(originalHash);
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    @Test
+    void resendSentAfterCooldownSucceeds() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        invitationJob(student, "SUCCEEDED", Instant.now().plusSeconds(3600), Instant.now().minusSeconds(120));
+        UUID originalGeneration = student.getInvitationGeneration();
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("QUEUED"));
+
+        User rotated = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(rotated.getInvitationGeneration()).isNotNull().isNotEqualTo(originalGeneration);
+        verify(mailService).sendStudentInvitation(any(), any(), eq(rotated.getInvitationGeneration()), any(Instant.class));
+    }
+
+    @Test
+    void resendRejectsLockedInactiveOrOnboardedStudent() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User locked = saveStudent(teacher, "Locked Student", "locked@example.com");
+        locked.setLocked(true);
+        locked.setLockedAt(OffsetDateTime.now());
+        locked.setLockSource(LockSource.TEACHER);
+        userRepository.save(locked);
+        User inactive = saveStudent(teacher, "Inactive Student", "inactive@example.com");
+        inactive.setActive(false);
+        userRepository.save(inactive);
+        User onboarded = saveStudent(teacher, "Onboarded Student", "onboarded@example.com");
+        onboarded.setMustChangePassword(false);
+        userRepository.save(onboarded);
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        for (User student : new User[] {locked, inactive, onboarded}) {
+            mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.message").value("Student invitation is not eligible for resend."));
+        }
+
+        for (User student : new User[] {locked, inactive, onboarded}) {
+            User unchanged = userRepository.findById(student.getId()).orElseThrow();
+            assertThat(unchanged.getInvitationGeneration()).isEqualTo(student.getInvitationGeneration());
+        }
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+        verify(invitationCancellations, never()).cancelPending(any());
+    }
+
+    @Test
+    void otherTeacherCannotResend() throws Exception {
+        saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User otherTeacher = saveUser("other.teacher@example.com", "Other Teacher", UserRole.TEACHER);
+        User student = saveStudent(otherTeacher, "Other Student", "student@example.com");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(post("/api/teacher/students/%d/invitation/resend".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Student not found."));
+
+        mockMvc.perform(post("/api/teacher/students/999999/invitation/resend")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Student not found."));
+
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    @Test
+    void correctEmailRotatesCredentialCancelsOldInvitationAndResends() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        UUID originalGeneration = student.getInvitationGeneration();
+        String originalHash = student.getPasswordHash();
+        loginAndGetRefreshCookie("student@example.com", "Password123");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(patch("/api/teacher/students/%d/email".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", " New.Student@Example.com "))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(student.getId()))
+                .andExpect(jsonPath("$.email").value("new.student@example.com"))
+                .andExpect(jsonPath("$.mustChangePassword").value(true))
+                .andExpect(jsonPath("$.invitationDelivery.status").value("QUEUED"))
+                .andExpect(jsonPath("$.invitationDelivery.canResend").value(false))
+                .andExpect(jsonPath("$.temporaryPassword").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.invitationGeneration").doesNotExist());
+
+        User corrected = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(corrected.getEmail()).isEqualTo("new.student@example.com");
+        assertThat(corrected.getInvitationGeneration()).isNotNull().isNotEqualTo(originalGeneration);
+        assertThat(corrected.getPasswordHash()).isNotEqualTo(originalHash);
+        assertThat(refreshTokenRepository.findAllByUserAndRevokedFalse(corrected)).isEmpty();
+        assertThat(userRepository.findByEmailIgnoreCase("student@example.com")).isEmpty();
+
+        verify(invitationCancellations, times(1)).cancelPending(any());
+        ArgumentCaptor<User> studentCaptor = ArgumentCaptor.forClass(User.class);
+        ArgumentCaptor<String> passwordCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mailService).sendStudentInvitation(studentCaptor.capture(), passwordCaptor.capture(),
+                eq(corrected.getInvitationGeneration()), any(Instant.class));
+        assertThat(studentCaptor.getValue().getId()).isEqualTo(student.getId());
+        assertThat(passwordEncoder.matches(passwordCaptor.getValue(), corrected.getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void correctEmailSameAddressIsNoOp() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveStudent(teacher, "Student User", "student@example.com");
+        UUID originalGeneration = student.getInvitationGeneration();
+        String originalHash = student.getPasswordHash();
+        when(deliveryService.deliveryByStudentIds(anyList())).thenReturn(Map.of(
+                student.getId(), new TeacherStudentInvitationResponse(
+                        "SENT", Instant.parse("2026-12-11T10:00:00Z"), Instant.parse("2026-12-11T10:01:00Z"),
+                        null, false)));
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(patch("/api/teacher/students/%d/email".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", " Student@Example.com "))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("student@example.com"))
+                .andExpect(jsonPath("$.invitationDelivery.status").value("SENT"))
+                .andExpect(jsonPath("$.invitationDelivery.completedAt").value("2026-12-11T10:01:00Z"));
+
+        User unchanged = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(unchanged.getInvitationGeneration()).isEqualTo(originalGeneration);
+        assertThat(unchanged.getPasswordHash()).isEqualTo(originalHash);
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+        verify(invitationCancellations, never()).cancelPending(any());
+    }
+
+    @Test
+    void correctEmailRejectsDuplicateLockedInactiveOrOnboarded() throws Exception {
+        User teacher = saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        saveStudent(teacher, "Existing Student", "taken@example.com");
+        User duplicate = saveStudent(teacher, "Duplicate Student", "duplicate@example.com");
+        User locked = saveStudent(teacher, "Locked Student", "locked@example.com");
+        locked.setLocked(true);
+        locked.setLockedAt(OffsetDateTime.now());
+        locked.setLockSource(LockSource.TEACHER);
+        userRepository.save(locked);
+        User inactive = saveStudent(teacher, "Inactive Student", "inactive@example.com");
+        inactive.setActive(false);
+        userRepository.save(inactive);
+        User onboarded = saveStudent(teacher, "Onboarded Student", "onboarded@example.com");
+        onboarded.setMustChangePassword(false);
+        userRepository.save(onboarded);
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(patch("/api/teacher/students/%d/email".formatted(duplicate.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "Taken@Example.com"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email is already registered."));
+
+        for (User student : new User[] {locked, inactive, onboarded}) {
+            mockMvc.perform(patch("/api/teacher/students/%d/email".formatted(student.getId()))
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("email", "new-" + student.getEmail()))))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.message").value("Student invitation is not eligible for correction."));
+        }
+
+        for (User student : new User[] {duplicate, locked, inactive, onboarded}) {
+            User unchanged = userRepository.findById(student.getId()).orElseThrow();
+            assertThat(unchanged.getEmail()).isEqualTo(student.getEmail());
+            assertThat(unchanged.getInvitationGeneration()).isEqualTo(student.getInvitationGeneration());
+        }
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+        verify(invitationCancellations, never()).cancelPending(any());
+    }
+
+    @Test
+    void otherTeacherCannotCorrectEmail() throws Exception {
+        saveUser("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User otherTeacher = saveUser("other.teacher@example.com", "Other Teacher", UserRole.TEACHER);
+        User student = saveStudent(otherTeacher, "Other Student", "student@example.com");
+        String token = loginAndGetAccessToken("teacher@example.com", "Password123");
+
+        mockMvc.perform(patch("/api/teacher/students/%d/email".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "new@example.com"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Student not found."));
+
+        verify(mailService, never()).sendStudentInvitation(any(), any(), any(), any());
+    }
+
+    private void invitationJob(User student, String state, Instant expiresAt, Instant completedAt) {
+        jdbcTemplate.update("""
+                insert into background_jobs(id,queue,type,payload_version,dedupe_key,payload,max_attempts,
+                    state,expires_at,completed_at)
+                values (?, 'MAIL_AUTH', 'STUDENT_INVITATION_MAIL', 1, ?, CAST('{}' AS JSON), 3, ?, ?, ?)
+                """, UUID.randomUUID(),
+                StudentInvitationCancellationService.dedupeKey(student.getId(), student.getInvitationGeneration()),
+                state,
+                expiresAt == null ? null : Timestamp.from(expiresAt),
+                completedAt == null ? null : Timestamp.from(completedAt));
     }
 
     private User saveUser(String email, String fullName, UserRole role) {

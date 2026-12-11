@@ -4,12 +4,15 @@ import com.learne.backend.domain.auth.User;
 import com.learne.backend.shared.api.ApiMessageResponse;
 import com.learne.backend.shared.pagination.NumberedPageResponse;
 import com.learne.backend.teacher.student.dto.CreateTeacherStudentRequest;
+import com.learne.backend.teacher.student.dto.TeacherStudentInvitationResponse;
 import com.learne.backend.teacher.student.dto.TeacherStudentResponse;
+import com.learne.backend.teacher.student.dto.UpdateTeacherStudentEmailRequest;
 import com.learne.backend.teacher.student.service.TeacherStudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,5 +58,18 @@ class TeacherStudentController {
     ApiMessageResponse unlock(@PathVariable long studentId, Authentication authentication) {
         teacherStudentService.unlock((User) authentication.getPrincipal(), studentId);
         return new ApiMessageResponse("Student unlocked successfully.");
+    }
+
+    @PostMapping("/{studentId}/invitation/resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    TeacherStudentInvitationResponse resend(@PathVariable long studentId, Authentication authentication) {
+        return teacherStudentService.resend((User) authentication.getPrincipal(), studentId);
+    }
+
+    @PatchMapping("/{studentId}/email")
+    TeacherStudentResponse correctEmail(@PathVariable long studentId,
+            @Valid @RequestBody UpdateTeacherStudentEmailRequest request,
+            Authentication authentication) {
+        return teacherStudentService.correctEmail((User) authentication.getPrincipal(), studentId, request);
     }
 }

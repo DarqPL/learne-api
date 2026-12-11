@@ -14,6 +14,7 @@ import com.learne.backend.shared.pagination.NumberedPageResponse;
 import com.learne.backend.teacher.student.dto.CreateTeacherStudentRequest;
 import com.learne.backend.teacher.student.dto.TeacherStudentInvitationResponse;
 import com.learne.backend.teacher.student.dto.TeacherStudentResponse;
+import com.learne.backend.teacher.student.dto.UpdateTeacherStudentEmailRequest;
 import com.learne.backend.teacher.student.repository.TeacherStudentRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,7 +37,7 @@ public class TeacherStudentService {
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MAX_QUERY_LENGTH = 100;
     private static final Duration INVITATION_TTL = Duration.ofHours(24);
-    private static final TeacherStudentInvitationResponse NOT_REQUESTED =
+    static final TeacherStudentInvitationResponse NOT_REQUESTED =
             new TeacherStudentInvitationResponse("NOT_REQUESTED", null, null, null, false);
 
     private final TeacherStudentRepository students;
@@ -48,6 +49,7 @@ public class TeacherStudentService {
     private final StudentInvitationCancellationService invitationCancellations;
     private final RefreshTokenService refreshTokens;
     private final CacheInvalidationService cacheInvalidation;
+    private final StudentInvitationService invitations;
 
     public TeacherStudentService(
             TeacherStudentRepository students,
@@ -58,7 +60,8 @@ public class TeacherStudentService {
             StudentInvitationDeliveryService deliveries,
             StudentInvitationCancellationService invitationCancellations,
             RefreshTokenService refreshTokens,
-            CacheInvalidationService cacheInvalidation) {
+            CacheInvalidationService cacheInvalidation,
+            StudentInvitationService invitations) {
         this.students = students;
         this.users = users;
         this.temporaryPasswords = temporaryPasswords;
@@ -68,6 +71,7 @@ public class TeacherStudentService {
         this.invitationCancellations = invitationCancellations;
         this.refreshTokens = refreshTokens;
         this.cacheInvalidation = cacheInvalidation;
+        this.invitations = invitations;
     }
 
     @Transactional
@@ -160,6 +164,15 @@ public class TeacherStudentService {
         evictStudentCaches(student);
     }
 
+    public TeacherStudentInvitationResponse resend(User currentTeacher, long studentId) {
+        return invitations.resend(currentTeacher, studentId);
+    }
+
+    public TeacherStudentResponse correctEmail(
+            User currentTeacher, long studentId, UpdateTeacherStudentEmailRequest request) {
+        return invitations.correctEmail(currentTeacher, studentId, request);
+    }
+
     private User requireOwnedStudentForUpdate(User currentTeacher, long studentId) {
         return students.findOwnedStudentForUpdate(studentId, currentTeacher.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Student not found."));
@@ -191,7 +204,7 @@ public class TeacherStudentService {
         return escaped.toString();
     }
 
-    private static TeacherStudentResponse toResponse(User student, TeacherStudentInvitationResponse invitation) {
+    static TeacherStudentResponse toResponse(User student, TeacherStudentInvitationResponse invitation) {
         return new TeacherStudentResponse(student.getId(), student.getFullName(), student.getEmail(),
                 student.isActive(), student.isLocked(), student.getLockSource(), student.isMustChangePassword(),
                 student.getCreatedAt(), invitation);
