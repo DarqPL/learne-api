@@ -17,6 +17,7 @@ import com.learne.backend.student.learning.enums.PlacementAttemptStatus;
 import com.learne.backend.student.learning.repository.CourseRecommendationItemRepository;
 import com.learne.backend.student.learning.repository.CourseRecommendationPathRepository;
 import com.learne.backend.student.learning.entity.PlacementAttempt;
+import com.learne.backend.student.learning.entity.PlacementAttemptQuestion;
 import com.learne.backend.student.learning.repository.PlacementAttemptAnswerRepository;
 import com.learne.backend.student.learning.repository.PlacementAttemptQuestionRepository;
 import com.learne.backend.student.learning.repository.PlacementAttemptRepository;
@@ -26,6 +27,7 @@ import com.learne.backend.teacher.content.entity.Lesson;
 import com.learne.backend.teacher.content.entity.Question;
 import com.learne.backend.teacher.content.entity.QuestionOption;
 import com.learne.backend.teacher.content.entity.Topic;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CourseType;
 import com.learne.backend.teacher.content.enums.QuestionType;
@@ -38,11 +40,9 @@ import com.learne.backend.teacher.content.repository.TopicRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -136,7 +136,7 @@ class StudentPlacementApiTests {
     }
 
     @Test
-    void startPlacementCreatesBalancedTwentyQuestionAttempt() throws Exception {
+    void startPlacementCreatesFixedSeventyTwoItemSkillLevelAttempt() throws Exception {
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
         User student = saveUser("student@example.com", UserRole.STUDENT);
         String studentToken = loginAndGetAccessToken(student.getEmail());
@@ -146,53 +146,60 @@ class StudentPlacementApiTests {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.formatVersion").value(2))
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.startedAt").exists())
                 .andExpect(jsonPath("$.expiresAt").exists())
                 .andExpect(jsonPath("$.remainingSeconds").isNumber())
-                .andExpect(jsonPath("$.durationSeconds").value(900))
-                .andExpect(jsonPath("$.questions", hasSize(20)))
+                .andExpect(jsonPath("$.durationSeconds").value(2700))
+                .andExpect(jsonPath("$.questions", hasSize(72)))
                 .andExpect(jsonPath("$.questions[0].sequenceOrder").value(1))
-                .andExpect(jsonPath("$.questions[19].sequenceOrder").value(20))
+                .andExpect(jsonPath("$.questions[71].sequenceOrder").value(72))
                 .andExpect(jsonPath("$.questions[0].options", hasSize(2)))
                 .andReturn();
 
         JsonNode questions = objectMapper.readTree(result.getResponse().getContentAsString()).get("questions");
+        Map<String, Integer> countsByCell = new HashMap<>();
         Map<String, Integer> countsBySkill = new HashMap<>();
-        questions.forEach(question -> countsBySkill.merge(question.get("skill").asText(), 1, Integer::sum));
-        assertThat(countsBySkill).containsEntry("VOCABULARY", 5)
-                .containsEntry("GRAMMAR", 5)
-                .containsEntry("READING", 5)
-                .containsEntry("WRITING", 5);
+        questions.forEach(question -> {
+            countsByCell.merge(question.get("skill").asText() + "|" + question.get("cefrLevel").asText(),
+                    1, Integer::sum);
+            countsBySkill.merge(question.get("skill").asText(), 1, Integer::sum);
+        });
+        assertThat(countsByCell).hasSize(24).containsValues(3);
+        assertThat(countsBySkill).containsEntry("VOCABULARY", 18)
+                .containsEntry("GRAMMAR", 18)
+                .containsEntry("READING", 18)
+                .containsEntry("LISTENING", 18)
+                .doesNotContainKey("WRITING");
     }
 
     @Test
-    void startPlacementRandomizesSelectionBeforeOrderingAttemptQuestions() throws Exception {
+    void resumingPlacementReturnsTheSameFixedItems() throws Exception {
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
-        User student = saveStudentWhoseVocabularySeedDoesNotSelectFirstFive();
+        User student = saveUser("student@example.com", UserRole.STUDENT);
         String studentToken = loginAndGetAccessToken(student.getEmail());
-        createPlacementBank(teacher, 10);
+        createPlacementBank(teacher, 6);
 
-        MvcResult result = mockMvc.perform(post("/api/student/placement/start")
+        MvcResult startResult = mockMvc.perform(post("/api/student/placement/start")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.questions", hasSize(20)))
+                .andExpect(jsonPath("$.questions", hasSize(72)))
+                .andReturn();
+        JsonNode started = objectMapper.readTree(startResult.getResponse().getContentAsString());
+        long attemptId = started.get("id").asLong();
+
+        MvcResult resumedResult = mockMvc.perform(get("/api/student/placement/attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.formatVersion").value(2))
+                .andExpect(jsonPath("$.durationSeconds").value(2700))
+                .andExpect(jsonPath("$.questions", hasSize(72)))
                 .andReturn();
 
-        JsonNode questions = objectMapper.readTree(result.getResponse().getContentAsString()).get("questions");
-        Map<String, Integer> countsBySkill = new HashMap<>();
-        for (int index = 0; index < questions.size(); index++) {
-            JsonNode question = questions.get(index);
-            assertThat(question.get("sequenceOrder").asInt()).isEqualTo(index + 1);
-            countsBySkill.merge(question.get("skill").asText(), 1, Integer::sum);
-        }
-        assertThat(countsBySkill).containsEntry("VOCABULARY", 5)
-                .containsEntry("GRAMMAR", 5)
-                .containsEntry("READING", 5)
-                .containsEntry("WRITING", 5);
-        assertThat(textsForSkill(questions, "VOCABULARY"))
-                .isNotEqualTo(List.of("VOCABULARY question 1", "VOCABULARY question 2",
-                        "VOCABULARY question 3", "VOCABULARY question 4", "VOCABULARY question 5"));
+        JsonNode resumed = objectMapper.readTree(resumedResult.getResponse().getContentAsString());
+        assertThat(questionIds(resumed.get("questions"))).isEqualTo(questionIds(started.get("questions")));
+        assertThat(questionIds(resumed.get("questions"))).hasSize(72).doesNotHaveDuplicates();
     }
 
     @Test
@@ -234,20 +241,26 @@ class StudentPlacementApiTests {
     }
 
     @Test
-    void submitPlacementStoresAnswersAndSkillScores() throws Exception {
+    void submitPlacementStoresAnswersAndSkillLevelProfiles() throws Exception {
         PlacementScenario scenario = createPlacementQuestionBankScenario();
         long attemptId = startPlacementAndGetAttemptId(scenario.studentToken());
 
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(attemptId))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validTwentyAnswerPayload(attemptId)))
+                        .content(validSkillLevelAnswerPayload(attemptId)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.formatVersion").value(2))
                 .andExpect(jsonPath("$.status").value("SUBMITTED"))
-                .andExpect(jsonPath("$.skillStats", hasSize(4)));
+                .andExpect(jsonPath("$.skillProfiles", hasSize(4)))
+                .andExpect(jsonPath("$.skillProfiles[0].cells", hasSize(6)))
+                .andExpect(jsonPath("$.totalCorrect").value(72))
+                .andExpect(jsonPath("$.totalItems").value(72))
+                .andExpect(jsonPath("$.writingStatus").value("NOT_ASSESSED"))
+                .andExpect(jsonPath("$.skillStats", hasSize(0)));
 
         PlacementAttempt attempt = placementAttemptRepository.findById(attemptId).orElseThrow();
-        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(20);
+        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(72);
 
         mockMvc.perform(get("/api/student/placement/status")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken()))
@@ -268,10 +281,14 @@ class StudentPlacementApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUBMITTED"))
                 .andExpect(jsonPath("$.scorePercent").value(0))
-                .andExpect(jsonPath("$.skillStats", hasSize(4)));
+                .andExpect(jsonPath("$.totalCorrect").value(0))
+                .andExpect(jsonPath("$.totalItems").value(72))
+                .andExpect(jsonPath("$.skillProfiles", hasSize(4)))
+                .andExpect(jsonPath("$.skillProfiles[0].indicativeBand")
+                        .value("BELOW_A1_OR_INSUFFICIENT_EVIDENCE"));
 
         PlacementAttempt attempt = placementAttemptRepository.findById(attemptId).orElseThrow();
-        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(20);
+        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(72);
     }
 
     @Test
@@ -281,7 +298,7 @@ class StudentPlacementApiTests {
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(scenario.attemptId()))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validTwentyAnswerPayload(scenario.attemptId())))
+                        .content(validSkillLevelAnswerPayload(scenario.attemptId())))
                 .andExpect(status().isBadRequest());
     }
 
@@ -292,7 +309,7 @@ class StudentPlacementApiTests {
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(scenario.attemptId()))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validTwentyAnswerPayload(scenario.attemptId())))
+                        .content(validSkillLevelAnswerPayload(scenario.attemptId())))
                 .andExpect(status().isBadRequest());
 
         assertThat(placementAttemptRepository.findById(scenario.attemptId()).orElseThrow().getStatus())
@@ -307,7 +324,7 @@ class StudentPlacementApiTests {
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(attemptId))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(twentyAnswerPayloadWithSelectedOptionIds(attemptId)))
+                        .content(skillLevelAnswerPayloadWithSelectedOptionIds(attemptId)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -319,87 +336,125 @@ class StudentPlacementApiTests {
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(attemptId))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validTwentyAnswerPayload(attemptId)))
+                        .content(validSkillLevelAnswerPayload(attemptId)))
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(attemptId))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validTwentyAnswerPayload(attemptId)))
+                        .content(validSkillLevelAnswerPayload(attemptId)))
                 .andExpect(status().isBadRequest());
 
         PlacementAttempt attempt = placementAttemptRepository.findById(attemptId).orElseThrow();
-        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(20);
+        assertThat(placementAttemptAnswerRepository.findByPlacementAttempt(attempt)).hasSize(72);
+    }
+
+    @Test
+    void startPlacementFailsBeforePersistingWhenACellHasFewerThanThreeItems() throws Exception {
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        createPlacementBank(teacher);
+        Question removed = questionRepository.findApprovedPlacementQuestionsForCell(SkillType.READING,
+                        CefrLevel.B2, com.learne.backend.teacher.content.service.PlacementItemEligibility.OBJECTIVE_QUESTION_TYPES,
+                        ContentStatus.APPROVED)
+                .stream().findFirst().orElseThrow();
+        questionRepository.delete(removed);
+        questionRepository.flush();
+
+        mockMvc.perform(post("/api/student/placement/start")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("READING")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("B2")));
+
+        assertThat(placementAttemptRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    void legacyAttemptStillSubmitsWithLegacyScoring() throws Exception {
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Course course = courseRepository.save(course(teacher));
+        Topic topic = topicRepository.save(topic(course));
+        Lesson lesson = lessonRepository.save(lesson(topic));
+        Question question = questionRepository.save(question(lesson, teacher));
+        QuestionOption correct = questionOptionRepository.save(option(question, "Correct", true, 1));
+        questionOptionRepository.save(option(question, "Wrong", false, 2));
+
+        PlacementAttempt attempt = new PlacementAttempt();
+        attempt.setUser(student);
+        attempt.setStatus(PlacementAttemptStatus.IN_PROGRESS);
+        attempt.setStartedAt(Instant.now());
+        attempt.setExpiresAt(Instant.now().plusSeconds(900));
+        attempt = placementAttemptRepository.save(attempt);
+        PlacementAttemptQuestion legacyItem = new PlacementAttemptQuestion();
+        legacyItem.setPlacementAttempt(attempt);
+        legacyItem.setQuestion(question);
+        legacyItem.setSequenceOrder(1);
+        legacyItem.setSkill("GRAMMAR");
+        placementAttemptQuestionRepository.save(legacyItem);
+
+        mockMvc.perform(post("/api/student/placement/attempts/%d/submit".formatted(attempt.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("answers", List.of(Map.of(
+                                "questionId", question.getId(),
+                                "selectedOptionId", correct.getId()))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.formatVersion").value(1))
+                .andExpect(jsonPath("$.scorePercent").value(100))
+                .andExpect(jsonPath("$.skillStats", hasSize(1)))
+                .andExpect(jsonPath("$.skillProfiles", hasSize(0)))
+                .andExpect(jsonPath("$.totalCorrect").value(1))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.writingStatus").value("NOT_ASSESSED"));
     }
 
     private void createPlacementBank(User teacher) {
-        createPlacementBank(teacher, 5);
+        createPlacementBank(teacher, 3);
     }
 
-    private void createPlacementBank(User teacher, int questionsPerSkill) {
-        createPlacementQuestions(teacher, CourseType.VOCABULARY, SkillType.VOCABULARY, questionsPerSkill);
-        createPlacementQuestions(teacher, CourseType.GRAMMAR, SkillType.GRAMMAR, questionsPerSkill);
-        createPlacementQuestions(teacher, CourseType.READING, SkillType.READING, questionsPerSkill);
-        createPlacementQuestions(teacher, CourseType.WRITING, SkillType.WRITING, questionsPerSkill);
-    }
+    private void createPlacementBank(User teacher, int questionsPerCell) {
+        for (SkillType skill : List.of(SkillType.VOCABULARY, SkillType.GRAMMAR,
+                SkillType.READING, SkillType.LISTENING)) {
+            Course course = courseRepository.save(course(teacher));
+            Topic topic = topicRepository.save(topic(course));
+            for (CefrLevel level : CefrLevel.values()) {
+                Lesson lesson = lesson(topic);
+                lesson.setSkillType(skill);
+                lesson.setTitle(skill.name() + " " + level.name() + " Placement Lesson");
+                lesson.setDescription("Placement lesson");
+                lesson.setContent("Placement content");
+                if (skill == SkillType.LISTENING) {
+                    lesson.setAudioUrl("https://media.example/" + skill.name().toLowerCase()
+                            + "/" + level.name().toLowerCase() + ".mp3");
+                    lesson.setAudioPublicId("learne/listening-audio/" + skill.name().toLowerCase()
+                            + "-" + level.name().toLowerCase());
+                }
+                Lesson savedLesson = lessonRepository.save(lesson);
 
-    private void createPlacementQuestions(User teacher, CourseType courseType, SkillType skillType, int questionCount) {
-        Course course = new Course();
-        course.setTeacher(teacher);
-        course.setName(skillType.name() + " Placement Course");
-        course.setDescription("Placement bank");
-        course.setType(courseType);
-        course.setLevel("A1");
-        course.setOrderIndex(1);
-        course.setStatus(ContentStatus.APPROVED);
-        course = courseRepository.save(course);
-
-        Topic topic = new Topic();
-        topic.setCourse(course);
-        topic.setName(skillType.name() + " Basics");
-        topic.setOrderIndex(1);
-        topic = topicRepository.save(topic);
-
-        Lesson lesson = new Lesson();
-        lesson.setTopic(topic);
-        lesson.setTeacher(teacher);
-        lesson.setTitle(skillType.name() + " Placement Lesson");
-        lesson.setDescription("Placement lesson");
-        lesson.setContent("Placement content");
-        lesson.setSkillType(skillType);
-        lesson.setOrderIndex(1);
-        lesson.setXpReward(10);
-        lesson.setPlacementTest(true);
-        lesson.setStatus(ContentStatus.APPROVED);
-        lesson = lessonRepository.save(lesson);
-
-        for (int index = 1; index <= questionCount; index++) {
-            Question question = new Question();
-            question.setLesson(lesson);
-            question.setTeacher(teacher);
-            question.setType(QuestionType.MULTIPLE_CHOICE);
-            question.setQuestionText(skillType.name() + " question " + index);
-            question.setExplanation("Placement explanation");
-            question.setCorrectAnswer("Correct");
-            question.setKnowledgePoint(skillType.name().toLowerCase() + "-" + index);
-            question.setOrderIndex(index);
-            question.setDifficulty("EASY");
-            question.setXpReward(5);
-            question.setStatus(ContentStatus.APPROVED);
-            question = questionRepository.save(question);
-            questionOptionRepository.save(option(question, "Correct", true, 1));
-            questionOptionRepository.save(option(question, "Wrong", false, 2));
+                for (int index = 1; index <= questionsPerCell; index++) {
+                    Question question = question(savedLesson, teacher);
+                    question.setSkillType(skill);
+                    question.setCefrLevel(level);
+                    question.setQuestionText(skill.name() + " " + level.name() + " question " + index);
+                    question.setKnowledgePoint(skill.name().toLowerCase() + "-"
+                            + level.name().toLowerCase() + "-" + index);
+                    question.setOrderIndex(index);
+                    Question savedQuestion = questionRepository.save(question);
+                    questionOptionRepository.save(option(savedQuestion, "Correct", true, 1));
+                    questionOptionRepository.save(option(savedQuestion, "Wrong", false, 2));
+                }
+            }
         }
     }
 
-    private List<String> textsForSkill(JsonNode questions, String skill) {
-        List<String> texts = new ArrayList<>();
-        questions.forEach(question -> {
-            if (question.get("skill").asText().equals(skill)) {
-                texts.add(question.get("questionText").asText());
-            }
-        });
-        return texts;
+    private List<Long> questionIds(JsonNode questions) {
+        List<Long> ids = new ArrayList<>();
+        questions.forEach(question -> ids.add(question.get("id").asLong()));
+        return ids;
     }
 
     private PlacementScenario createPlacementQuestionBankScenario() throws Exception {
@@ -426,45 +481,94 @@ class StudentPlacementApiTests {
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
     }
 
-    private String validTwentyAnswerPayload(long attemptId) throws Exception {
+    private String validSkillLevelAnswerPayload(long attemptId) throws Exception {
         PlacementAttempt attempt = placementAttemptRepository.findById(attemptId).orElseThrow();
         List<Map<String, Object>> answers = placementAttemptQuestionRepository
                 .findByPlacementAttemptOrderBySequenceOrderAsc(attempt).stream()
                 .map(attemptQuestion -> Map.of(
-                        "questionId", attemptQuestion.getQuestion().getId(),
-                        "selectedOptionId", (Object) correctOptionId(attemptQuestion.getQuestion())))
+                        "questionId", (Object) attemptQuestion.getId(),
+                        "selectedOptionId", (Object) correctSnapshotOptionId(attemptQuestion)))
                 .toList();
         return objectMapper.writeValueAsString(Map.of("answers", answers));
     }
 
-    private String twentyAnswerPayloadWithSelectedOptionIds(long attemptId) throws Exception {
+    private String skillLevelAnswerPayloadWithSelectedOptionIds(long attemptId) throws Exception {
         PlacementAttempt attempt = placementAttemptRepository.findById(attemptId).orElseThrow();
         List<PlacementAnswerPayload> answers = new ArrayList<>();
-        List<com.learne.backend.student.learning.entity.PlacementAttemptQuestion> attemptQuestions = placementAttemptQuestionRepository
+        List<PlacementAttemptQuestion> attemptQuestions = placementAttemptQuestionRepository
                 .findByPlacementAttemptOrderBySequenceOrderAsc(attempt);
         for (int index = 0; index < attemptQuestions.size(); index++) {
-            Question question = attemptQuestions.get(index).getQuestion();
-            Long correctOptionId = correctOptionId(question);
-            List<Long> selectedOptionIds = index == 0 ? List.of(correctOptionId, wrongOptionId(question)) : null;
-            answers.add(new PlacementAnswerPayload(question.getId(), correctOptionId, selectedOptionIds));
+            PlacementAttemptQuestion attemptQuestion = attemptQuestions.get(index);
+            Long correctOptionId = correctSnapshotOptionId(attemptQuestion);
+            List<Long> selectedOptionIds = index == 0
+                    ? List.of(correctOptionId, wrongSnapshotOptionId(attemptQuestion))
+                    : null;
+            answers.add(new PlacementAnswerPayload(attemptQuestion.getId(), correctOptionId, selectedOptionIds));
         }
         return objectMapper.writeValueAsString(Map.of("answers", answers));
     }
 
-    private Long correctOptionId(Question question) {
-        return questionOptionRepository.findAll().stream()
-                .filter(option -> option.getQuestion().getId().equals(question.getId()) && option.isCorrect())
+    private Long correctSnapshotOptionId(PlacementAttemptQuestion attemptQuestion) {
+        return attemptQuestion.getOptions().stream()
+                .filter(option -> option.isCorrect())
                 .findFirst()
                 .orElseThrow()
                 .getId();
     }
 
-    private Long wrongOptionId(Question question) {
-        return questionOptionRepository.findAll().stream()
-                .filter(option -> option.getQuestion().getId().equals(question.getId()) && !option.isCorrect())
+    private Long wrongSnapshotOptionId(PlacementAttemptQuestion attemptQuestion) {
+        return attemptQuestion.getOptions().stream()
+                .filter(option -> !option.isCorrect())
                 .findFirst()
                 .orElseThrow()
                 .getId();
+    }
+
+    private Course course(User teacher) {
+        Course course = new Course();
+        course.setTeacher(teacher);
+        course.setName("Placement course " + java.util.UUID.randomUUID());
+        course.setDescription("Placement bank");
+        course.setType(CourseType.COMPREHENSIVE);
+        course.setLevel("A1");
+        course.setOrderIndex(1);
+        course.setStatus(ContentStatus.APPROVED);
+        return course;
+    }
+
+    private Topic topic(Course course) {
+        Topic topic = new Topic();
+        topic.setCourse(course);
+        topic.setName("Placement basics");
+        topic.setOrderIndex(1);
+        return topic;
+    }
+
+    private Lesson lesson(Topic topic) {
+        Lesson lesson = new Lesson();
+        lesson.setTopic(topic);
+        lesson.setTeacher(topic.getCourse().getTeacher());
+        lesson.setTitle("Placement lesson");
+        lesson.setSkillType(SkillType.GRAMMAR);
+        lesson.setOrderIndex(1);
+        lesson.setXpReward(10);
+        lesson.setPlacementTest(true);
+        lesson.setStatus(ContentStatus.APPROVED);
+        return lesson;
+    }
+
+    private Question question(Lesson lesson, User teacher) {
+        Question question = new Question();
+        question.setLesson(lesson);
+        question.setTeacher(teacher);
+        question.setType(QuestionType.MULTIPLE_CHOICE);
+        question.setQuestionText("Placement question");
+        question.setExplanation("Placement explanation");
+        question.setCorrectAnswer("Correct");
+        question.setDifficulty("EASY");
+        question.setXpReward(5);
+        question.setStatus(ContentStatus.APPROVED);
+        return question;
     }
 
     private QuestionOption option(Question question, String text, boolean correct, int orderIndex) {
@@ -486,27 +590,6 @@ class StudentPlacementApiTests {
         user.setLocked(false);
         user.setMustChangePassword(false);
         return userRepository.save(user);
-    }
-
-    private User saveStudentWhoseVocabularySeedDoesNotSelectFirstFive() {
-        for (int index = 1; index <= 10; index++) {
-            User student = saveUser("student-randomization-" + index + "@example.com", UserRole.STUDENT);
-            if (!seedSelectsFirstFiveVocabularyQuestions(student.getId())) {
-                return student;
-            }
-        }
-        throw new IllegalStateException("Could not create deterministic randomization fixture.");
-    }
-
-    private boolean seedSelectsFirstFiveVocabularyQuestions(Long studentId) {
-        List<Integer> orderIndexes = new ArrayList<>();
-        for (int index = 1; index <= 10; index++) {
-            orderIndexes.add(index);
-        }
-        Collections.shuffle(orderIndexes, new Random((studentId * 31) + "VOCABULARY".hashCode()));
-        List<Integer> selected = new ArrayList<>(orderIndexes.subList(0, 5));
-        Collections.sort(selected);
-        return selected.equals(List.of(1, 2, 3, 4, 5));
     }
 
     private String loginAndGetAccessToken(String email) throws Exception {

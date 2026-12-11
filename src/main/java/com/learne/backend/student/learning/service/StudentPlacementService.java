@@ -13,6 +13,7 @@ import com.learne.backend.student.learning.dto.StudentQuizOptionResponse;
 import com.learne.backend.student.learning.entity.PlacementAttempt;
 import com.learne.backend.student.learning.entity.PlacementAttemptAnswer;
 import com.learne.backend.student.learning.entity.PlacementAttemptQuestion;
+import com.learne.backend.student.learning.entity.PlacementAttemptQuestionOption;
 import com.learne.backend.student.learning.entity.PlacementPreference;
 import com.learne.backend.student.learning.enums.PlacementAttemptStatus;
 import com.learne.backend.student.learning.repository.PlacementAttemptAnswerRepository;
@@ -21,16 +22,18 @@ import com.learne.backend.student.learning.repository.PlacementAttemptRepository
 import com.learne.backend.student.learning.repository.PlacementPreferenceRepository;
 import com.learne.backend.teacher.content.entity.Question;
 import com.learne.backend.teacher.content.entity.QuestionOption;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
-import com.learne.backend.teacher.content.enums.CourseType;
 import com.learne.backend.teacher.content.enums.QuestionType;
 import com.learne.backend.teacher.content.enums.SkillType;
 import com.learne.backend.teacher.content.repository.QuestionRepository;
+import com.learne.backend.teacher.content.service.PlacementItemEligibility;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,21 +50,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class StudentPlacementService {
-    private static final int DURATION_SECONDS = 900;
-    private static final Map<String, Integer> SKILL_QUOTAS = new LinkedHashMap<>();
-
-    static {
-        SKILL_QUOTAS.put("VOCABULARY", 5);
-        SKILL_QUOTAS.put("GRAMMAR", 5);
-        SKILL_QUOTAS.put("READING", 5);
-        SKILL_QUOTAS.put("WRITING", 5);
-    }
+    private static final int LEGACY_DURATION_SECONDS = 900;
+    private static final int SKILL_LEVEL_DURATION_SECONDS = 2700;
 
     private final PlacementAttemptRepository placementAttemptRepository;
     private final PlacementAttemptAnswerRepository placementAttemptAnswerRepository;
     private final PlacementAttemptQuestionRepository placementAttemptQuestionRepository;
     private final PlacementPreferenceRepository placementPreferenceRepository;
     private final QuestionRepository questionRepository;
+    private final RecommendationEvidenceBuilder recommendationEvidenceBuilder;
     private final TransactionTemplate transactionTemplate;
 
     public StudentPlacementService(PlacementAttemptRepository placementAttemptRepository,
@@ -69,12 +66,14 @@ public class StudentPlacementService {
                                    PlacementAttemptQuestionRepository placementAttemptQuestionRepository,
                                    PlacementPreferenceRepository placementPreferenceRepository,
                                    QuestionRepository questionRepository,
+                                   RecommendationEvidenceBuilder recommendationEvidenceBuilder,
                                    PlatformTransactionManager transactionManager) {
         this.placementAttemptRepository = placementAttemptRepository;
         this.placementAttemptAnswerRepository = placementAttemptAnswerRepository;
         this.placementAttemptQuestionRepository = placementAttemptQuestionRepository;
         this.placementPreferenceRepository = placementPreferenceRepository;
         this.questionRepository = questionRepository;
+        this.recommendationEvidenceBuilder = recommendationEvidenceBuilder;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
@@ -93,8 +92,11 @@ public class StudentPlacementService {
         boolean skipped = placementPreferenceRepository.findByUser(student)
                 .map(preference -> preference.getSkippedAt() != null)
                 .orElse(false);
-        boolean canGenerateRecommendations = completed;
-        String reason = completed ? null : skipped ? "PLACEMENT_SKIPPED" : "PLACEMENT_REQUIRED";
+        // Reuse the exact eligibility rule generation applies, so a qualified history-only student is
+        // not told recommendations cannot be generated.
+        boolean canGenerateRecommendations = completed
+                || recommendationEvidenceBuilder.hasEligibleLearningHistory(student);
+        String reason = canGenerateRecommendations ? null : skipped ? "PLACEMENT_SKIPPED" : "PLACEMENT_REQUIRED";
         return new PlacementStatusResponse(completed, activeAttempt == null ? null : activeAttempt.getId(), skipped,
                 canGenerateRecommendations, reason);
     }
@@ -120,6 +122,11 @@ public class StudentPlacementService {
         if (activeAttempt != null && !isExpired(activeAttempt, now)) {
             return toAttemptResponse(activeAttempt, now);
         }
+
+        // Complete the quota preflight and selection before any attempt row exists. A cell with fewer
+        // than three eligible items fails the whole start with no partial attempt persisted.
+        List<CellSelection> selections = selectSkillLevelCells();
+
         if (activeAttempt != null) {
             activeAttempt.setStatus(PlacementAttemptStatus.EXPIRED);
             placementAttemptRepository.save(activeAttempt);
@@ -127,38 +134,61 @@ public class StudentPlacementService {
 
         PlacementAttempt attempt = new PlacementAttempt();
         attempt.setUser(student);
+        attempt.setFormatVersion(PlacementAttempt.FORMAT_VERSION_SKILL_LEVEL);
         attempt.setStatus(PlacementAttemptStatus.IN_PROGRESS);
         attempt.setStartedAt(now);
-        attempt.setExpiresAt(now.plusSeconds(DURATION_SECONDS));
+        attempt.setExpiresAt(now.plusSeconds(SKILL_LEVEL_DURATION_SECONDS));
         attempt.setScorePercent(0);
         attempt = placementAttemptRepository.save(attempt);
 
         List<PlacementAttemptQuestion> attemptQuestions = new ArrayList<>();
         int sequenceOrder = 1;
-        for (Map.Entry<String, Integer> quota : SKILL_QUOTAS.entrySet()) {
-            List<Question> questions = questionRepository.findApprovedPlacementQuestionsByCourseType(
-                    CourseType.valueOf(quota.getKey()), SkillType.valueOf(quota.getKey()), ContentStatus.APPROVED)
-                    .stream()
-                    .filter(question -> question.getType() != QuestionType.PRONUNCIATION)
-                    .toList();
-            if (questions.size() < quota.getValue()) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "Not enough approved placement questions.");
-            }
-            List<Question> selected = new ArrayList<>(questions);
-            Collections.shuffle(selected, new Random((student.getId() * 31) + quota.getKey().hashCode()));
-            selected = new ArrayList<>(selected.subList(0, quota.getValue()));
-            selected.sort(Comparator.comparingInt(Question::getOrderIndex).thenComparing(Question::getId));
-            for (Question question : selected) {
-                PlacementAttemptQuestion attemptQuestion = new PlacementAttemptQuestion();
-                attemptQuestion.setPlacementAttempt(attempt);
-                attemptQuestion.setQuestion(question);
-                attemptQuestion.setSkill(quota.getKey());
-                attemptQuestion.setSequenceOrder(sequenceOrder++);
-                attemptQuestions.add(attemptQuestion);
+        for (CellSelection selection : selections) {
+            for (PlacementItemEligibility.PlacementItemMetadata metadata : selection.items()) {
+                attemptQuestions.add(PlacementAttemptSnapshotFactory.capture(attempt, metadata, sequenceOrder++));
             }
         }
         placementAttemptQuestionRepository.saveAll(attemptQuestions);
         return toAttemptResponse(attempt, now);
+    }
+
+    private List<CellSelection> selectSkillLevelCells() {
+        // Attempt-scoped randomness: repeats across attempts are allowed and no set is guaranteed.
+        Random random = new Random();
+        Set<Long> selectedQuestionIds = new HashSet<>();
+        List<CellSelection> selections = new ArrayList<>();
+        for (SkillType skill : PlacementScoreProfileCalculator.ASSESSED_SKILLS) {
+            for (CefrLevel level : CefrLevel.values()) {
+                List<PlacementItemEligibility.PlacementItemMetadata> eligible = questionRepository
+                        .findApprovedPlacementQuestionsForCell(skill, level,
+                                PlacementItemEligibility.OBJECTIVE_QUESTION_TYPES, ContentStatus.APPROVED)
+                        .stream()
+                        .map(PlacementItemEligibility::findEligible)
+                        .flatMap(java.util.Optional::stream)
+                        .toList();
+                if (eligible.size() < PlacementScoreProfileCalculator.ITEMS_PER_CELL) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST,
+                            "Not enough eligible placement questions for " + skill + " " + level + ": "
+                                    + eligible.size() + " available, "
+                                    + PlacementScoreProfileCalculator.ITEMS_PER_CELL + " required.");
+                }
+                List<PlacementItemEligibility.PlacementItemMetadata> shuffled = new ArrayList<>(eligible);
+                Collections.shuffle(shuffled, random);
+                List<PlacementItemEligibility.PlacementItemMetadata> selected = new ArrayList<>(
+                        shuffled.subList(0, PlacementScoreProfileCalculator.ITEMS_PER_CELL));
+                selected.sort(Comparator
+                        .comparingInt((PlacementItemEligibility.PlacementItemMetadata item) ->
+                                item.question().getOrderIndex())
+                        .thenComparing(item -> item.question().getId()));
+                for (PlacementItemEligibility.PlacementItemMetadata item : selected) {
+                    if (!selectedQuestionIds.add(item.question().getId())) {
+                        throw new IllegalStateException("Placement selection produced a duplicate item.");
+                    }
+                }
+                selections.add(new CellSelection(skill, level, selected));
+            }
+        }
+        return selections;
     }
 
     @Transactional(readOnly = true)
@@ -183,6 +213,14 @@ public class StudentPlacementService {
         if (attempt.getStatus() != PlacementAttemptStatus.IN_PROGRESS) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Placement attempt is not in progress.");
         }
+        int formatVersion = attempt.getFormatVersion();
+        if (formatVersion != PlacementAttempt.FORMAT_VERSION_LEGACY
+                && formatVersion != PlacementAttempt.FORMAT_VERSION_SKILL_LEVEL) {
+            // Unknown future/corrupt formats fail closed before any grading assumes a shape.
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Placement attempt format is not supported.");
+        }
+        // Known versions pass the shape guard first so an expired v2 attempt expires instead of
+        // being rejected as an unsupported format.
         if (isExpired(attempt, now)) {
             attempt.setStatus(PlacementAttemptStatus.EXPIRED);
             placementAttemptRepository.save(attempt);
@@ -191,6 +229,14 @@ public class StudentPlacementService {
 
         List<PlacementAttemptQuestion> attemptQuestions = placementAttemptQuestionRepository
                 .findByPlacementAttemptOrderBySequenceOrderAsc(attempt);
+        if (formatVersion == PlacementAttempt.FORMAT_VERSION_LEGACY) {
+            return submitLegacy(attempt, attemptQuestions, request, now);
+        }
+        return submitSkillLevel(attempt, attemptQuestions, request, now);
+    }
+
+    private SubmitResult submitLegacy(PlacementAttempt attempt, List<PlacementAttemptQuestion> attemptQuestions,
+                                      SubmitPlacementRequest request, Instant now) {
         Map<Long, PlacementAttemptQuestion> attemptQuestionsByQuestionId = attemptQuestions.stream()
                 .collect(Collectors.toMap(item -> item.getQuestion().getId(), Function.identity()));
         Map<Long, SubmitPlacementAnswerRequest> answersByQuestionId = answersByQuestionId(request);
@@ -240,8 +286,56 @@ public class StudentPlacementService {
         attempt.setScorePercent(scorePercent);
         placementAttemptRepository.save(attempt);
 
-        return new SubmitResult(new SubmitPlacementResponse(attempt.getId(), attempt.getStatus().name(), scorePercent,
-                statsBySkill.values().stream().map(SkillStat::toResponse).toList()), false);
+        List<PlacementSkillStatResponse> skillStats = statsBySkill.entrySet().stream()
+                // Legacy attempts could carry a Writing quota. Writing is NOT_ASSESSED in this
+                // feature, so it must not be returned as a measured skill band.
+                .filter(entry -> PlacementScoreProfileCalculator.ASSESSED_SKILLS.stream()
+                        .anyMatch(skill -> skill.name().equals(entry.getKey())))
+                .map(entry -> entry.getValue().toResponse()).toList();
+        return new SubmitResult(new SubmitPlacementResponse(attempt.getId(), attempt.getFormatVersion(),
+                attempt.getStatus().name(), scorePercent, skillStats, correctCount, attemptQuestions.size(),
+                PlacementScoreProfileCalculator.WRITING_NOT_ASSESSED, List.of()), false);
+    }
+
+    private SubmitResult submitSkillLevel(PlacementAttempt attempt, List<PlacementAttemptQuestion> attemptQuestions,
+                                          SubmitPlacementRequest request, Instant now) {
+        Map<Long, PlacementAttemptQuestion> attemptQuestionsById = attemptQuestions.stream()
+                .collect(Collectors.toMap(PlacementAttemptQuestion::getId, Function.identity()));
+        Map<Long, SubmitPlacementAnswerRequest> answersByQuestionId = answersByQuestionId(request);
+        for (Long questionId : answersByQuestionId.keySet()) {
+            if (!attemptQuestionsById.containsKey(questionId)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Question does not belong to this placement attempt.");
+            }
+        }
+
+        List<PlacementAttemptAnswer> savedAnswers = new ArrayList<>();
+        for (PlacementAttemptQuestion attemptQuestion : attemptQuestions) {
+            SubmitPlacementAnswerRequest answerRequest = answersByQuestionId.get(attemptQuestion.getId());
+            GradedSnapshotAnswer graded = gradeSnapshot(attemptQuestion, answerRequest);
+
+            PlacementAttemptAnswer answer = new PlacementAttemptAnswer();
+            answer.setPlacementAttempt(attempt);
+            answer.setQuestion(attemptQuestion.getQuestion());
+            answer.setAnswerText(answerRequest == null ? null : answerRequest.answerText());
+            answer.setSelectedOption(sourceOption(attemptQuestion, graded.selectedOption()));
+            answer.setSelectedOptionIdsJson(snapshotOptionIdsJson(graded.selectedOption()));
+            answer.setCorrect(graded.correct());
+            answer.setScorePercent(graded.correct() ? 100 : 0);
+            savedAnswers.add(answer);
+        }
+        placementAttemptAnswerRepository.saveAll(savedAnswers);
+
+        PlacementScoreProfile profile = PlacementScoreProfileCalculator.calculate(attemptQuestions, savedAnswers);
+        int scorePercent = attemptQuestions.isEmpty() ? 0
+                : (int) Math.round((profile.totalCorrect() * 100.0) / attemptQuestions.size());
+        attempt.setStatus(PlacementAttemptStatus.SUBMITTED);
+        attempt.setSubmittedAt(now);
+        attempt.setScorePercent(scorePercent);
+        placementAttemptRepository.save(attempt);
+
+        return new SubmitResult(new SubmitPlacementResponse(attempt.getId(), attempt.getFormatVersion(),
+                attempt.getStatus().name(), scorePercent, List.of(), profile.totalCorrect(), profile.totalItems(),
+                PlacementScoreProfileCalculator.WRITING_NOT_ASSESSED, profile.skills()), false);
     }
 
     private Map<Long, SubmitPlacementAnswerRequest> answersByQuestionId(SubmitPlacementRequest request) {
@@ -275,6 +369,65 @@ public class StudentPlacementService {
         return new GradedAnswer(normalize(question.getCorrectAnswer()).equals(normalize(answer.answerText())), null);
     }
 
+    private GradedSnapshotAnswer gradeSnapshot(PlacementAttemptQuestion attemptQuestion,
+                                               SubmitPlacementAnswerRequest answer) {
+        QuestionType questionType = attemptQuestion.getQuestionType();
+        if (questionType == null) {
+            throw new IllegalStateException(
+                    "Placement attempt question " + attemptQuestion.getId() + " is missing its snapshot.");
+        }
+        if (questionType == QuestionType.MULTIPLE_CHOICE || questionType == QuestionType.TRUE_FALSE) {
+            if (answer == null || answer.selectedOptionId() == null) {
+                return new GradedSnapshotAnswer(false, null);
+            }
+            PlacementAttemptQuestionOption selectedOption = attemptQuestion.getOptions().stream()
+                    .filter(option -> option.getId().equals(answer.selectedOptionId()))
+                    .findFirst()
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
+                            "Option does not belong to this question."));
+            return new GradedSnapshotAnswer(selectedOption.isCorrect(), selectedOption);
+        }
+        if (questionType != QuestionType.FILL_BLANK && questionType != QuestionType.WORD_ORDER) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Placement question type is not supported for objective grading.");
+        }
+        if (attemptQuestion.getCorrectAnswer() == null) {
+            throw new IllegalStateException(
+                    "Placement attempt question " + attemptQuestion.getId() + " is missing its answer snapshot.");
+        }
+        if (answer == null || answer.answerText() == null || answer.answerText().isBlank()) {
+            return new GradedSnapshotAnswer(false, null);
+        }
+        return new GradedSnapshotAnswer(
+                normalize(attemptQuestion.getCorrectAnswer()).equals(normalize(answer.answerText())), null);
+    }
+
+    /**
+     * Persists source option identity in the legacy FK column only when the snapshot's source option
+     * still exists. Snapshot option identity always goes into the JSON column so grading history is
+     * reconstructable without pointing the FK at a snapshot row.
+     */
+    private QuestionOption sourceOption(PlacementAttemptQuestion attemptQuestion,
+                                        PlacementAttemptQuestionOption snapshotOption) {
+        if (snapshotOption == null || snapshotOption.getSourceOptionId() == null
+                || attemptQuestion.getQuestion() == null) {
+            return null;
+        }
+        Long sourceOptionId = snapshotOption.getSourceOptionId();
+        return attemptQuestion.getQuestion().getOptions().stream()
+                .filter(option -> option.getId().equals(sourceOptionId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String snapshotOptionIdsJson(PlacementAttemptQuestionOption option) {
+        if (option == null) {
+            return null;
+        }
+        return "{\"snapshotOptionId\":" + option.getId()
+                + ",\"sourceOptionId\":" + option.getSourceOptionId() + "}";
+    }
+
     private boolean usesOptionGrading(Question question) {
         return question.getType() == QuestionType.MULTIPLE_CHOICE
                 || (question.getType() == QuestionType.TRUE_FALSE && question.getOptions().stream().anyMatch(QuestionOption::isActive));
@@ -298,26 +451,58 @@ public class StudentPlacementService {
     }
 
     private PlacementAttemptResponse toAttemptResponse(PlacementAttempt attempt, Instant now) {
+        int formatVersion = attempt.getFormatVersion();
+        if (formatVersion != PlacementAttempt.FORMAT_VERSION_LEGACY
+                && formatVersion != PlacementAttempt.FORMAT_VERSION_SKILL_LEVEL) {
+            // Never silently read an unknown format through the legacy shape.
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Placement attempt format is not supported.");
+        }
         List<PlacementAttemptQuestion> questions = placementAttemptQuestionRepository
                 .findByPlacementAttemptOrderBySequenceOrderAsc(attempt);
         long remainingSeconds = Math.max(0, Duration.between(now, attempt.getExpiresAt()).getSeconds());
-        return new PlacementAttemptResponse(attempt.getId(), attempt.getStatus().name(), attempt.getStartedAt(),
-                attempt.getExpiresAt(), remainingSeconds, DURATION_SECONDS,
-                questions.stream().map(this::toQuestionResponse).toList());
+        boolean snapshotFormat = formatVersion == PlacementAttempt.FORMAT_VERSION_SKILL_LEVEL;
+        int durationSeconds = snapshotFormat ? SKILL_LEVEL_DURATION_SECONDS : LEGACY_DURATION_SECONDS;
+        return new PlacementAttemptResponse(attempt.getId(), formatVersion, attempt.getStatus().name(),
+                attempt.getStartedAt(), attempt.getExpiresAt(), remainingSeconds, durationSeconds,
+                questions.stream().map(question -> toQuestionResponse(question, snapshotFormat)).toList());
     }
 
-    private PlacementQuestionResponse toQuestionResponse(PlacementAttemptQuestion attemptQuestion) {
+    private PlacementQuestionResponse toQuestionResponse(PlacementAttemptQuestion attemptQuestion,
+                                                         boolean snapshotFormat) {
+        if (snapshotFormat) {
+            return snapshotQuestionResponse(attemptQuestion);
+        }
         Question question = attemptQuestion.getQuestion();
         return new PlacementQuestionResponse(question.getId(), question.getType().name(), question.getQuestionText(),
-                question.getKnowledgePoint(), attemptQuestion.getSkill(), attemptQuestion.getSequenceOrder(),
-                question.getOptions().stream()
+                question.getKnowledgePoint(), attemptQuestion.getSkill(), null, attemptQuestion.getSequenceOrder(),
+                null, null, question.getOptions().stream()
                         .filter(QuestionOption::isActive)
                         .sorted(Comparator.comparingInt(QuestionOption::getOrderIndex).thenComparing(QuestionOption::getId))
                         .map(StudentQuizOptionResponse::from)
                         .toList());
     }
 
+    private PlacementQuestionResponse snapshotQuestionResponse(PlacementAttemptQuestion attemptQuestion) {
+        if (attemptQuestion.getQuestionType() == null) {
+            throw new IllegalStateException(
+                    "Placement attempt question " + attemptQuestion.getId() + " is missing its snapshot.");
+        }
+        return new PlacementQuestionResponse(attemptQuestion.getId(), attemptQuestion.getQuestionType().name(),
+                attemptQuestion.getQuestionText(), attemptQuestion.getKnowledgePoint(), attemptQuestion.getSkill(),
+                attemptQuestion.getCefrLevel() == null ? null : attemptQuestion.getCefrLevel().name(),
+                attemptQuestion.getSequenceOrder(), attemptQuestion.getListeningAudioUrl(),
+                attemptQuestion.getListeningAudioPublicId(), attemptQuestion.getOptions().stream()
+                        .map(option -> new StudentQuizOptionResponse(option.getId(), option.getOptionText(),
+                                option.getOrderIndex()))
+                        .toList());
+    }
+
+    private record CellSelection(SkillType skill, CefrLevel level,
+                                 List<PlacementItemEligibility.PlacementItemMetadata> items) {}
+
     private record GradedAnswer(boolean correct, QuestionOption selectedOption) {}
+
+    private record GradedSnapshotAnswer(boolean correct, PlacementAttemptQuestionOption selectedOption) {}
 
     private record SubmitResult(SubmitPlacementResponse response, boolean expired) {}
 

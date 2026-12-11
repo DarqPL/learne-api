@@ -29,6 +29,7 @@ import com.learne.backend.teacher.content.entity.QuestionOptionRevision;
 import com.learne.backend.teacher.content.entity.QuestionRevision;
 import com.learne.backend.teacher.content.entity.Topic;
 import com.learne.backend.teacher.content.entity.TopicRevision;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CoursePriceStatus;
 import com.learne.backend.teacher.content.enums.CoursePricingType;
@@ -226,6 +227,18 @@ class CourseImportExportServiceTests {
         assertThat(lesson.getQuestions().getFirst().getOptions()).extracting(QuestionOptionRevision::getSourceOption)
                 .containsExactly(fixture.sourceOptions.get(0), fixture.sourceOptions.get(1));
         verify(fixture.storageService).uploadLessonAudio(any());
+    }
+
+    @Test
+    void reimportPreservesCefrLevelForExistingQuestionsWhenWorkbookOmitsIt() throws Exception {
+        RoundTripFixture fixture = roundTripFixture(false, 2);
+        byte[] exported = fixture.export();
+
+        fixture.importPackage(exported);
+
+        assertThat(fixture.savedRevision().getTopics().getFirst().getLessons().getFirst().getQuestions())
+                .extracting(QuestionRevision::getCefrLevel)
+                .containsExactly(CefrLevel.B1, CefrLevel.A2);
     }
 
     @Test
@@ -996,6 +1009,7 @@ class CourseImportExportServiceTests {
                     : com.learne.backend.teacher.content.enums.QuestionType.SHORT_ANSWER);
             question.setQuestionText(index == 0 ? "Say hello" : "Say hi");
             question.setCorrectAnswer(index == 0 && questionCount > 1 ? null : index == 0 ? "Hello" : "Hi");
+            question.setCefrLevel(index == 0 ? CefrLevel.B1 : CefrLevel.A2);
             question.setOrderIndex(index + 1);
             Question sourceQuestion = new Question();
             ReflectionTestUtils.setField(sourceQuestion, "id", 3000L + index);

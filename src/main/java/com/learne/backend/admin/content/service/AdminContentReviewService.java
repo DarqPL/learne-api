@@ -422,6 +422,10 @@ public class AdminContentReviewService {
         question.setExplanation(questionRevision.getExplanation());
         question.setCorrectAnswer(questionRevision.getCorrectAnswer());
         question.setKnowledgePoint(questionRevision.getKnowledgePoint());
+        question.setSkillType(questionRevision.getSkillType());
+        // Do not let an omitted revision value silently erase an existing authoritative placement level.
+        question.setCefrLevel(questionRevision.getCefrLevel() != null
+                ? questionRevision.getCefrLevel() : question.getCefrLevel());
         question.setOrderIndex(questionRevision.getOrderIndex());
         question.setDifficulty(questionRevision.getDifficulty());
         question.setXpReward(questionRevision.getXpReward());

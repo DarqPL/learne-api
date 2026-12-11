@@ -2192,6 +2192,159 @@ class TeacherContentApiTests extends com.learne.backend.testsupport.SubmissionHt
     }
 
     @Test
+    void teacherAuthorsPlacementQuestionMetadataAndSkillMustMatchLesson() throws Exception {
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        long courseId = createCourse(teacherToken);
+        long lessonId = createLesson(teacherToken, courseId);
+
+        mockMvc.perform(post("/api/teacher/content/lessons/%d/questions".formatted(lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct tense.",
+                                  "knowledgePoint": "present simple",
+                                  "orderIndex": 1,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "skillType": "GRAMMAR",
+                                  "cefrLevel": "B1",
+                                  "options": [
+                                    { "optionText": "She goes", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "She go", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillType").value("GRAMMAR"))
+                .andExpect(jsonPath("$.cefrLevel").value("B1"));
+
+        mockMvc.perform(post("/api/teacher/content/lessons/%d/questions".formatted(lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct word.",
+                                  "knowledgePoint": "greetings",
+                                  "orderIndex": 2,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "skillType": "VOCABULARY",
+                                  "cefrLevel": "A1",
+                                  "options": [
+                                    { "optionText": "Hello", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "Apple", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Question skill must match its lesson skill."));
+    }
+
+    @Test
+    void updatingQuestionWithoutCefrLevelPreservesExistingAuthoritativeLevel() throws Exception {
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        long courseId = createCourse(teacherToken);
+        long lessonId = createLesson(teacherToken, courseId);
+
+        MvcResult created = mockMvc.perform(post("/api/teacher/content/lessons/%d/questions".formatted(lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct tense.",
+                                  "knowledgePoint": "present simple",
+                                  "orderIndex": 1,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "cefrLevel": "B1",
+                                  "options": [
+                                    { "optionText": "She goes", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "She go", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillType").value("GRAMMAR"))
+                .andExpect(jsonPath("$.cefrLevel").value("B1"))
+                .andReturn();
+        long questionId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+        MvcResult omitted = mockMvc.perform(put("/api/teacher/content/questions/%d".formatted(questionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct tense again.",
+                                  "knowledgePoint": "present simple",
+                                  "orderIndex": 1,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "options": [
+                                    { "optionText": "She goes", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "She go", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode omittedBody = objectMapper.readTree(omitted.getResponse().getContentAsString());
+        assertThat(omittedBody.get("cefrLevel").asText()).isEqualTo("B1");
+        assertThat(omittedBody.get("skillType").asText()).isEqualTo("GRAMMAR");
+
+        MvcResult explicit = mockMvc.perform(put("/api/teacher/content/questions/%d".formatted(questionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct tense again.",
+                                  "knowledgePoint": "present simple",
+                                  "orderIndex": 1,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "cefrLevel": "C1",
+                                  "options": [
+                                    { "optionText": "She goes", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "She go", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(explicit.getResponse().getContentAsString()).get("cefrLevel").asText())
+                .isEqualTo("C1");
+
+        MvcResult newQuestion = mockMvc.perform(post("/api/teacher/content/lessons/%d/questions".formatted(lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "MULTIPLE_CHOICE",
+                                  "questionText": "Choose the correct greeting.",
+                                  "knowledgePoint": "greetings",
+                                  "orderIndex": 2,
+                                  "difficulty": "easy",
+                                  "xpReward": 5,
+                                  "options": [
+                                    { "optionText": "Hello", "correct": true, "orderIndex": 1 },
+                                    { "optionText": "Apple", "correct": false, "orderIndex": 2 }
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(newQuestion.getResponse().getContentAsString()).get("cefrLevel").isNull())
+                .isTrue();
+    }
+
+    @Test
     void teacherCanUpdateAndDeleteNestedDraftContent() throws Exception {
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
         String teacherToken = loginAndGetAccessToken(teacher.getEmail());

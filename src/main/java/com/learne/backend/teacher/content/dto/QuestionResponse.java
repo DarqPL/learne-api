@@ -4,8 +4,10 @@ import com.learne.backend.teacher.content.entity.Question;
 import com.learne.backend.teacher.content.entity.QuestionOption;
 import com.learne.backend.teacher.content.entity.QuestionOptionRevision;
 import com.learne.backend.teacher.content.entity.QuestionRevision;
+import com.learne.backend.teacher.content.enums.CefrLevel;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.QuestionType;
+import com.learne.backend.teacher.content.enums.SkillType;
 import java.util.Comparator;
 import java.util.List;
 
@@ -16,6 +18,8 @@ public record QuestionResponse(
         String explanation,
         String correctAnswer,
         String knowledgePoint,
+        SkillType skillType,
+        CefrLevel cefrLevel,
         int orderIndex,
         String difficulty,
         int xpReward,
@@ -30,6 +34,8 @@ public record QuestionResponse(
                 question.getExplanation(),
                 question.getCorrectAnswer(),
                 question.getKnowledgePoint(),
+                question.getSkillType(),
+                question.getCefrLevel(),
                 question.getOrderIndex(),
                 question.getDifficulty(),
                 question.getXpReward(),
@@ -53,6 +59,8 @@ public record QuestionResponse(
                 question.getExplanation(),
                 question.getCorrectAnswer(),
                 question.getKnowledgePoint(),
+                question.getSkillType(),
+                question.getCefrLevel(),
                 question.getOrderIndex(),
                 question.getDifficulty(),
                 question.getXpReward(),

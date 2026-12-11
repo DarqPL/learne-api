@@ -2,6 +2,7 @@ package com.learne.backend.student.learning.repository;
 
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.student.learning.entity.QuizAttempt;
+import com.learne.backend.student.learning.enums.QuizAttemptStatus;
 import com.learne.backend.teacher.content.entity.Lesson;
 import java.time.Instant;
 import java.util.List;
@@ -28,6 +29,18 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
             order by attempt.submittedAt desc, attempt.id desc
             """)
     List<QuizAttempt> findRecentByUser(@Param("user") User user, Pageable pageable);
+
+    @Query("""
+            select attempt from QuizAttempt attempt
+            join fetch attempt.lesson
+            where attempt.user = :user
+              and attempt.status = :status
+            order by attempt.submittedAt desc, attempt.id desc
+            """)
+    List<QuizAttempt> findRecentByUserAndStatus(
+            @Param("user") User user,
+            @Param("status") QuizAttemptStatus status,
+            Pageable pageable);
 
     @Query("""
             select course.id as courseId,

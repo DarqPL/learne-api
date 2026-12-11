@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "cloudinaryFolder": "learne/listening-audio",
+  "items": [
+    {
+      "id": "placement-listen-a1-daily-routine",
+      "courseLevel": "A1",
+      "voice": "en-US-JennyNeural",
+      "fileName": "placement-listen-a1-daily-routine.mp3",
+      "transcript": "Hello. My name is Kate. I work in a small bakery near the station. I start work at seven in the morning and finish at three. I usually walk to work because my flat is close. On Sundays the bakery is closed, so I visit my family.",
+      "audioPublicId": "learne/listening-audio/placement-listen-a1-daily-routine",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925366/learne/listening-audio/placement-listen-a1-daily-routine.mp3"
+    },
+    {
+      "id": "placement-listen-a2-train-announcement",
+      "courseLevel": "A2",
+      "voice": "en-GB-SoniaNeural",
+      "fileName": "placement-listen-a2-train-announcement.mp3",
+      "transcript": "Attention passengers. The nine fifteen train to Bristol is delayed by twenty minutes because of engineering work near Reading. It will now leave from platform six instead of platform two. Passengers travelling to Bath should change at Bristol Temple Meads. We apologise for the delay. Refreshments are available on the concourse, and staff at the information desk can help with connections.",
+      "audioPublicId": "learne/listening-audio/placement-listen-a2-train-announcement",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925370/learne/listening-audio/placement-listen-a2-train-announcement.mp3"
+    },
+    {
+      "id": "placement-listen-b1-project-voicemail",
+      "courseLevel": "B1",
+      "voice": "en-US-GuyNeural",
+      "fileName": "placement-listen-b1-project-voicemail.mp3",
+      "transcript": "Hi Daniel, it's Priya from the design team. I'm calling about Thursday's client presentation. The client has asked to move it from ten to two, which means we'll have an hour less to finalise the slides. Could you update the budget section before lunch? I've already checked the images with marketing. Also, the printer is broken, so we'll present from the large screen in room four B. If you can't finish the budget by one, let me know and I'll ask Sam for help. Please bring the printed handouts as well. Thanks.",
+      "audioPublicId": "learne/listening-audio/placement-listen-b1-project-voicemail",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925374/learne/listening-audio/placement-listen-b1-project-voicemail.mp3"
+    },
+    {
+      "id": "placement-listen-b2-urban-park-podcast",
+      "courseLevel": "B2",
+      "voice": "en-AU-NatashaNeural",
+      "fileName": "placement-listen-b2-urban-park-podcast.mp3",
+      "transcript": "Welcome to this week's Urban Futures podcast. Today we're looking at the city's new riverside park. On paper, the project looks like a clear success: twelve hectares of public space, a new cycle route, and a wetland designed to absorb floodwater. But the picture is more complicated. The park was built on land that had been zoned for affordable housing, and the compensation package has been criticised by local tenants' groups. The council argues that the housing will be delivered on a nearby site, although no construction date has been announced. Our guest, urban planner Maya Chen, says the real test is not how many people visit the park in its first year, but whether the surrounding neighbourhood remains affordable a decade from now.",
+      "audioPublicId": "learne/listening-audio/placement-listen-b2-urban-park-podcast",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925379/learne/listening-audio/placement-listen-b2-urban-park-podcast.mp3"
+    },
+    {
+      "id": "placement-listen-c1-procrastination-seminar",
+      "courseLevel": "C1",
+      "voice": "en-US-AriaNeural",
+      "fileName": "placement-listen-c1-procrastination-seminar.mp3",
+      "transcript": "Good afternoon. In today's seminar I want to challenge a common assumption about procrastination: that it is simply a failure of time management. That framing is appealing because it suggests a straightforward remedy, better schedules, stricter deadlines, more disciplined habits. But the evidence points elsewhere. When researchers ask people why they delay, the most frequent answers involve aversive emotions: fear of being judged, anxiety about the quality of the work, or resentment at being asked to do something meaningless. In one study, students who were instructed to forgive themselves for procrastinating on an earlier task were less likely to delay the next one. That finding is difficult to reconcile with the time-management model, which predicts that reminders and planning tools should be sufficient. Now, none of this means deadlines are irrelevant. Structure helps. My argument is narrower: if we treat procrastination exclusively as a scheduling problem, we will keep designing interventions that address the symptom while leaving the emotional mechanism untouched. The practical implication is that effective support may need to include opportunities to discuss fear and self-criticism, not just calendars.",
+      "audioPublicId": "learne/listening-audio/placement-listen-c1-procrastination-seminar",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925383/learne/listening-audio/placement-listen-c1-procrastination-seminar.mp3"
+    },
+    {
+      "id": "placement-listen-c2-algorithmic-fairness-talk",
+      "courseLevel": "C2",
+      "voice": "en-GB-RyanNeural",
+      "fileName": "placement-listen-c2-algorithmic-fairness-talk.mp3",
+      "transcript": "The question I want to leave you with is not whether algorithms can be fair, plainly they can be more consistent than human decision-makers, but what kind of fairness we are asking them to implement. Consider a lending model that predicts repayment accurately across all groups. If historical lending denied credit to residents of a particular district, the model may learn that district as a risk factor and reproduce the exclusion with impeccable statistical precision. Remove the district variable, and correlated proxies, postcode, employment history, even the age of a car, may carry the same information. This is why the familiar distinction between fairness through unawareness and fairness through outcome correction is insufficient. Each encodes a different conception of justice: equal treatment, equal outcome, or equal opportunity. The choice among them is not a technical question, and no amount of model auditing can settle it. What auditing can do is make the choice explicit, document the trade-offs, and create a record that affected communities can contest. My concern is that the current enthusiasm for explainability often stops at the model's internal logic. A genuinely accountable system would explain not only how a decision was reached, but why the institution selected that standard of fairness in the first place, and who had the power to select it.",
+      "audioPublicId": "learne/listening-audio/placement-listen-c2-algorithmic-fairness-talk",
+      "audioUrl": "https://res.cloudinary.com/tdub3lnl/video/upload/v1796925389/learne/listening-audio/placement-listen-c2-algorithmic-fairness-talk.mp3"
+    }
+  ]
+}

@@ -25,9 +25,17 @@ import java.util.List;
 @Entity
 @Table(name = "placement_attempts")
 public class PlacementAttempt {
+    /** Legacy 20-question attempt shape. Existing and in-progress attempts keep this version. */
+    public static final int FORMAT_VERSION_LEGACY = 1;
+    /** Fixed 72-item skill/level assessment with immutable item snapshots. */
+    public static final int FORMAT_VERSION_SKILL_LEVEL = 2;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "format_version", nullable = false)
+    private int formatVersion = FORMAT_VERSION_LEGACY;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -78,6 +86,8 @@ public class PlacementAttempt {
     }
 
     public Long getId() { return id; }
+    public int getFormatVersion() { return formatVersion; }
+    public void setFormatVersion(int formatVersion) { this.formatVersion = formatVersion; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     public PlacementAttemptStatus getStatus() { return status; }

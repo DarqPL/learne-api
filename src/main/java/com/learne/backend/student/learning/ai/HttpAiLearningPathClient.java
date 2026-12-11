@@ -3,6 +3,7 @@ package com.learne.backend.student.learning.ai;
 import com.learne.backend.shared.api.ApiException;
 import java.time.Duration;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -46,6 +47,10 @@ public class HttpAiLearningPathClient implements AiLearningPathClient {
                     .body(AiLearningPathResponse.class);
         } catch (RestClientException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI service is unavailable.");
+        } catch (HttpMessageConversionException ex) {
+            // A body that cannot be decoded into the expected contract is a malformed response.
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "AI service returned an invalid learning path response.");
         }
     }
 
@@ -63,6 +68,9 @@ public class HttpAiLearningPathClient implements AiLearningPathClient {
                     .body(AiCourseRecommendationResponse.class);
         } catch (RestClientException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI service is unavailable.");
+        } catch (HttpMessageConversionException ex) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "AI service returned an invalid course recommendation response.");
         }
     }
 }

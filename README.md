@@ -2,6 +2,10 @@
 
 ## Tài liệu API
 
+- [Placement assessment and course-route API](docs/placement-assessment-api.md) — v2 72-item
+  attempts, CEFR metadata, Listening audio, score profiles/confidence, history-only evidence,
+  `NO_MATCH` guidance, legacy compatibility, and the additive dev seed runbook.
+
 ## C2 enrichment HTTP client
 
 The `app.course-enrichment` namespace owns `timeout-ms` (default `120000`, total
