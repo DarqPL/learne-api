@@ -1,7 +1,7 @@
 package com.learne.backend.domain.auth;
 
 import com.learne.backend.admin.dashboard.repository.AdminDashboardOverviewRow;
-import com.learne.backend.admin.user.dto.AdminStudentSummaryResponse;
+import com.learne.backend.admin.user.dto.AdminStudentSummaryRow;
 import com.learne.backend.student.learning.enums.LessonProgressStatus;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +50,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findUsersByRole(@Param("role") UserRole role);
 
     @Query("""
-            select new com.learne.backend.admin.user.dto.AdminStudentSummaryResponse(
+            select new com.learne.backend.admin.user.dto.AdminStudentSummaryRow(
                 user.id,
                 user.fullName,
                 user.email,
@@ -68,7 +68,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             where user.role = :role
             order by user.createdAt asc, user.id asc
             """)
-    Page<AdminStudentSummaryResponse> findStudentSummaries(
+    Page<AdminStudentSummaryRow> findStudentSummaries(
             @Param("role") UserRole role,
             @Param("completedStatus") LessonProgressStatus completedStatus,
             Pageable pageable);

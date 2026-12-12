@@ -14,11 +14,17 @@ import com.learne.backend.cache.CacheKeySupport;
 import com.learne.backend.cache.CacheNames;
 import com.learne.backend.admin.user.service.TeacherInvitationMailService;
 import com.learne.backend.admin.user.service.TemporaryPasswordGenerator;
+import com.learne.backend.domain.auth.AccountOrigin;
 import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.RefreshTokenRepository;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.domain.auth.UserRole;
+import com.learne.backend.monetization.entity.Subscription;
+import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
+import com.learne.backend.monetization.enums.SubscriptionStatus;
+import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import com.learne.backend.student.learning.entity.UserStats;
 import com.learne.backend.student.learning.repository.CourseEnrollmentRepository;
@@ -38,7 +44,9 @@ import com.learne.backend.teacher.profile.entity.TeacherProfile;
 import com.learne.backend.teacher.profile.repository.TeacherProfileRepository;
 import com.learne.backend.teacher.student.service.StudentInvitationCancellationService;
 import jakarta.servlet.http.Cookie;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -127,6 +135,9 @@ class AdminUserApiTests {
 
     @Autowired
     private LearningPathRepository learningPathRepository;
+
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -612,7 +623,142 @@ class AdminUserApiTests {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void studentListShowsCurrentAndUpcomingPlans() throws Exception {
+        saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Subscription current = saveSubscription(student, PlanCode.PRO, SubscriptionStatus.ACTIVE,
+                SubscriptionSource.ADMIN_GRANT, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        Subscription next = saveSubscription(student, PlanCode.VIP, SubscriptionStatus.ACTIVE,
+                SubscriptionSource.ADMIN_GRANT, now.plus(10, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS));
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        MvcResult result = mockMvc.perform(get("/api/admin/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].planCode").value("PRO"))
+                .andExpect(jsonPath("$.content[0].nextPlanCode").value("VIP"))
+                .andReturn();
+
+        JsonNode studentRow = objectMapper.readTree(result.getResponse().getContentAsString()).get("content").get(0);
+        assertThat(Instant.parse(studentRow.get("planEndsAt").asText())).isEqualTo(current.getEndsAt());
+        assertThat(Instant.parse(studentRow.get("nextPlanStartsAt").asText())).isEqualTo(next.getStartsAt());
+    }
+
+    @Test
+    void studentListShowsFreeWhenNoActivePlan() throws Exception {
+        saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        saveSubscription(student, PlanCode.VIP, SubscriptionStatus.CANCELLED,
+                SubscriptionSource.ADMIN_GRANT, now.minus(10, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        mockMvc.perform(get("/api/admin/students")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].planCode").value((Object) null))
+                .andExpect(jsonPath("$.content[0].planEndsAt").value((Object) null))
+                .andExpect(jsonPath("$.content[0].nextPlanCode").value((Object) null))
+                .andExpect(jsonPath("$.content[0].nextPlanStartsAt").value((Object) null));
+    }
+
+    @Test
+    void studentDetailShowsPlanHistory() throws Exception {
+        User admin = saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+
+        Subscription active = saveSubscription(student, PlanCode.PRO, SubscriptionStatus.ACTIVE,
+                SubscriptionSource.ADMIN_GRANT, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        active.setGrantedBy(admin);
+        active.setGrantReason("Active grant");
+        active.setOriginalStartsAt(now.minus(5, ChronoUnit.DAYS));
+        active.setOriginalEndsAt(now.plus(5, ChronoUnit.DAYS));
+        active.setActivatedEarlyAt(now.minus(1, ChronoUnit.DAYS));
+        active.setActivatedEarlyBy(admin);
+        subscriptionRepository.save(active);
+
+        Subscription cancelled = saveSubscription(student, PlanCode.VIP, SubscriptionStatus.CANCELLED,
+                SubscriptionSource.ADMIN_GRANT, now.minus(20, ChronoUnit.DAYS), now.minus(10, ChronoUnit.DAYS));
+        cancelled.setGrantedBy(admin);
+        cancelled.setCancelledBy(admin);
+        cancelled.setCancelledAt(now.minus(15, ChronoUnit.DAYS));
+        cancelled.setCancelReason("Duplicate grant");
+        subscriptionRepository.save(cancelled);
+
+        Subscription future = saveSubscription(student, PlanCode.VIP, SubscriptionStatus.ACTIVE,
+                SubscriptionSource.ADMIN_GRANT, now.plus(10, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS));
+        future.setGrantedBy(admin);
+        future.setGrantReason("Future grant");
+        subscriptionRepository.save(future);
+
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        MvcResult result = mockMvc.perform(get("/api/admin/students/%d".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentPlan.planCode").value("PRO"))
+                .andExpect(jsonPath("$.currentPlan.source").value("ADMIN_GRANT"))
+                .andExpect(jsonPath("$.nextPlan.planCode").value("VIP"))
+                .andExpect(jsonPath("$.subscriptions.length()").value(3))
+                .andReturn();
+
+        JsonNode detail = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertThat(Instant.parse(detail.get("currentPlan").get("startsAt").asText()))
+                .isEqualTo(active.getStartsAt());
+        assertThat(Instant.parse(detail.get("currentPlan").get("endsAt").asText()))
+                .isEqualTo(active.getEndsAt());
+        assertThat(Instant.parse(detail.get("nextPlan").get("startsAt").asText()))
+                .isEqualTo(future.getStartsAt());
+
+        JsonNode activeRow = findSubscription(detail, active.getId());
+        assertThat(activeRow.get("state").asText()).isEqualTo("ACTIVE");
+        assertThat(activeRow.get("grantedByName").asText()).isEqualTo("ADMIN User");
+        assertThat(activeRow.get("grantReason").asText()).isEqualTo("Active grant");
+        assertThat(Instant.parse(activeRow.get("originalStartsAt").asText()))
+                .isEqualTo(active.getOriginalStartsAt());
+        assertThat(Instant.parse(activeRow.get("originalEndsAt").asText()))
+                .isEqualTo(active.getOriginalEndsAt());
+        assertThat(Instant.parse(activeRow.get("activatedEarlyAt").asText()))
+                .isEqualTo(active.getActivatedEarlyAt());
+        assertThat(activeRow.get("activatedEarlyByName").asText()).isEqualTo("ADMIN User");
+
+        JsonNode cancelledRow = findSubscription(detail, cancelled.getId());
+        assertThat(cancelledRow.get("state").asText()).isEqualTo("CANCELLED");
+        assertThat(cancelledRow.get("cancelledByName").asText()).isEqualTo("ADMIN User");
+        assertThat(cancelledRow.get("cancelReason").asText()).isEqualTo("Duplicate grant");
+
+        JsonNode futureRow = findSubscription(detail, future.getId());
+        assertThat(futureRow.get("state").asText()).isEqualTo("UPCOMING");
+    }
+
+    @Test
+    void studentDetailReportsProPlusEligibility() throws Exception {
+        saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User teacherCreated = saveUserWithOrigin("teacher-created@example.com", "Password123",
+                UserRole.STUDENT, AccountOrigin.TEACHER_CREATED);
+        User selfRegistered = saveUserWithOrigin("self-registered@example.com", "Password123",
+                UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        mockMvc.perform(get("/api/admin/students/%d".formatted(teacherCreated.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(true));
+
+        mockMvc.perform(get("/api/admin/students/%d".formatted(selfRegistered.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(false));
+    }
+
     private User saveUser(String email, String password, UserRole role) {
+        return saveUserWithOrigin(email, password, role, AccountOrigin.SELF_REGISTERED);
+    }
+
+    private User saveUserWithOrigin(String email, String password, UserRole role, AccountOrigin origin) {
         User user = new User();
         user.setEmail(email);
         user.setFullName(role.name() + " User");
@@ -621,7 +767,29 @@ class AdminUserApiTests {
         user.setActive(true);
         user.setLocked(false);
         user.setMustChangePassword(false);
+        user.setAccountOrigin(origin);
         return userRepository.save(user);
+    }
+
+    private Subscription saveSubscription(User user, PlanCode planCode, SubscriptionStatus status,
+                                          SubscriptionSource source, Instant startsAt, Instant endsAt) {
+        Subscription subscription = new Subscription();
+        subscription.setUser(user);
+        subscription.setPlanCode(planCode);
+        subscription.setStatus(status);
+        subscription.setSource(source);
+        subscription.setStartsAt(startsAt);
+        subscription.setEndsAt(endsAt);
+        return subscriptionRepository.save(subscription);
+    }
+
+    private JsonNode findSubscription(JsonNode detail, Long subscriptionId) {
+        for (JsonNode row : detail.get("subscriptions")) {
+            if (row.get("id").asLong() == subscriptionId) {
+                return row;
+            }
+        }
+        throw new AssertionError("Subscription " + subscriptionId + " was not present in history.");
     }
 
     private User saveLockedUser(String email, String password, UserRole role) {

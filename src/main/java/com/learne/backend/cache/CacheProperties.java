@@ -8,7 +8,7 @@ public record CacheProperties(Redis redis, Ttl ttl) {
 
     public CacheProperties {
         redis = redis == null ? new Redis(true, "learne", 10) : redis;
-        ttl = ttl == null ? new Ttl(null, null, null, null, null, null, null, null) : ttl;
+        ttl = ttl == null ? new Ttl(null, null, null, null, null, null, null, null, null) : ttl;
     }
 
     public record Redis(Boolean enabled, String keyPrefix, Integer ttlJitterPercent) {
@@ -29,7 +29,8 @@ public record CacheProperties(Redis redis, Ttl ttl) {
                       Duration adminDashboard,
                       Duration leaderboard,
                       Duration teacherPublic,
-                      Duration courseAccess) {
+                      Duration courseAccess,
+                      Duration planCatalog) {
         public Ttl {
             studentCatalog = defaultDuration(studentCatalog, Duration.ofMinutes(5));
             studentCourseDetail = defaultDuration(studentCourseDetail, Duration.ofMinutes(5));
@@ -39,6 +40,7 @@ public record CacheProperties(Redis redis, Ttl ttl) {
             leaderboard = defaultDuration(leaderboard, Duration.ofMinutes(5));
             teacherPublic = defaultDuration(teacherPublic, Duration.ofMinutes(10));
             courseAccess = defaultDuration(courseAccess, Duration.ofSeconds(120));
+            planCatalog = defaultDuration(planCatalog, Duration.ofMinutes(5));
         }
 
         private static Duration defaultDuration(Duration value, Duration fallback) {

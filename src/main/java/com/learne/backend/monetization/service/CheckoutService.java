@@ -5,6 +5,7 @@ import com.learne.backend.domain.auth.User;
 import com.learne.backend.monetization.dto.OrderResponse;
 import com.learne.backend.monetization.entity.Order;
 import com.learne.backend.monetization.entity.OrderItem;
+import com.learne.backend.monetization.entity.Subscription;
 import com.learne.backend.monetization.enums.OrderItemProductType;
 import com.learne.backend.monetization.enums.OrderStatus;
 import com.learne.backend.monetization.enums.OrderType;
@@ -34,6 +35,7 @@ public class CheckoutService {
     private final PlanCatalogService planCatalogService;
     private final CouponPricingService couponPricingService;
     private final SepayPaymentService sepayPaymentService;
+    private final PlanTimelineService planTimelineService;
 
     public CheckoutService(CourseRepository courseRepository,
                             OrderRepository orderRepository,
@@ -41,7 +43,8 @@ public class CheckoutService {
                              SubscriptionRepository subscriptionRepository,
                              PlanCatalogService planCatalogService,
                              CouponPricingService couponPricingService,
-                             SepayPaymentService sepayPaymentService) {
+                             SepayPaymentService sepayPaymentService,
+                             PlanTimelineService planTimelineService) {
         this.courseRepository = courseRepository;
         this.orderRepository = orderRepository;
         this.courseAccessService = courseAccessService;
@@ -49,6 +52,7 @@ public class CheckoutService {
         this.planCatalogService = planCatalogService;
         this.couponPricingService = couponPricingService;
         this.sepayPaymentService = sepayPaymentService;
+        this.planTimelineService = planTimelineService;
     }
 
     @Transactional
@@ -130,17 +134,22 @@ public class CheckoutService {
 
     @Transactional
     public OrderResponse createPlanOrder(User student, PlanCode planCode) {
-        return createPlanOrder(student, planCode, null);
+        return createPlanOrder(student, planCode, null, false);
     }
 
     @Transactional
     public OrderResponse createPlanOrder(User student, PlanCode planCode, String couponCode) {
+        return createPlanOrder(student, planCode, couponCode, false);
+    }
+
+    @Transactional
+    public OrderResponse createPlanOrder(User student, PlanCode planCode, String couponCode, boolean upgradeNow) {
         Instant now = Instant.now();
         if (planCode == PlanCode.PRO_PLUS && student.getAccountOrigin() != AccountOrigin.TEACHER_CREATED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PRO_PLUS is only available for teacher-created students.");
         }
-        if (subscriptionRepository.existsActivePlan(student, planCode, now)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Plan is already active.");
+        if (planTimelineService.hasActiveOrUpcomingPlan(student, planCode, now)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Plan is already active or scheduled.");
         }
 
         PlanCatalogService.PlanCatalogItem plan = planCatalogService.get(planCode);
@@ -174,8 +183,14 @@ public class CheckoutService {
             if (couponCode != null && !couponCode.isBlank()) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Pending order already exists.");
             }
+            if (pendingDuplicate.isUpgradeNow() != upgradeNow) {
+                validateUpgradeNow(student, planCode, upgradeNow, now);
+                pendingDuplicate.setUpgradeNow(upgradeNow);
+                orderRepository.saveAndFlush(pendingDuplicate);
+            }
             return OrderResponse.from(pendingDuplicate, sepayPaymentService.instructionFor(pendingDuplicate));
         }
+        validateUpgradeNow(student, planCode, upgradeNow, now);
         CouponPricingResult pricing = couponPricingService.price(student, product, couponCode);
 
         Order order = new Order();
@@ -187,6 +202,7 @@ public class CheckoutService {
         order.setDiscountAmountVnd(pricing.discountAmountVnd());
         order.setFinalAmountVnd(pricing.finalAmountVnd());
         order.setCouponId(pricing.couponId());
+        order.setUpgradeNow(upgradeNow);
         order.setExpiresAt(now.plusSeconds(900));
 
         OrderItem item = new OrderItem();
@@ -204,6 +220,20 @@ public class CheckoutService {
             return OrderResponse.from(orderRepository.saveAndFlush(order), paymentInstruction);
         } catch (DataIntegrityViolationException ex) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Pending order already exists.");
+        }
+    }
+
+    private void validateUpgradeNow(User student, PlanCode planCode, boolean upgradeNow, Instant now) {
+        if (!upgradeNow) {
+            return;
+        }
+        if (planCode != PlanCode.PRO) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Early upgrade is only available for PRO.");
+        }
+        List<Subscription> timeline = subscriptionRepository.findActiveOrUpcomingByUser(student, now);
+        if (!planTimelineService.canUpgradeVipToPro(timeline, now)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Early upgrade requires exactly one active purchased VIP and no other active or upcoming plan.");
         }
     }
 

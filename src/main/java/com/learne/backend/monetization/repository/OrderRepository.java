@@ -85,6 +85,20 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             """)
     long sumPaidPlanNetRevenue(@Param("start") Instant start, @Param("end") Instant end);
 
+    @Query("""
+            select count(distinct order.id)
+            from Order order
+            join order.items item
+            where order.user = :user
+              and order.status = com.learne.backend.monetization.enums.OrderStatus.PENDING_PAYMENT
+              and order.orderType = com.learne.backend.monetization.enums.OrderType.PLAN_SUBSCRIPTION
+              and order.expiresAt > :now
+              and item.planCode = :planCode
+            """)
+    long countPendingPlanOrders(@Param("user") User user,
+                                @Param("planCode") PlanCode planCode,
+                                @Param("now") Instant now);
+
     interface PaidCourseOrderItem {
         Long getOrderId();
         long getOrderOriginalAmountVnd();

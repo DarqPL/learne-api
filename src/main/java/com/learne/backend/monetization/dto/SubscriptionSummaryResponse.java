@@ -2,6 +2,7 @@ package com.learne.backend.monetization.dto;
 
 import com.learne.backend.monetization.enums.PlanCode;
 import java.time.Instant;
+import java.util.List;
 
 public record SubscriptionSummaryResponse(
         PlanCode planCode,
@@ -9,6 +10,11 @@ public record SubscriptionSummaryResponse(
         int aiUsedToday,
         Instant startsAt,
         Instant endsAt,
-        boolean proPlusEligible
+        boolean proPlusEligible,
+        List<ActivePlanResponse> activePlans,
+        List<UpcomingPlanResponse> upcomingPlans,
+        Instant timelineEnd,
+        boolean canUpgradeVipToProOnCheckout,
+        EarlyUpgradeOfferResponse upgradeOffer
 ) {
 }

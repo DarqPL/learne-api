@@ -955,11 +955,13 @@ CREATE TABLE public.orders (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     dedupe_key character varying(120),
     settlement_review_required boolean DEFAULT false NOT NULL,
+    upgrade_now boolean DEFAULT false NOT NULL,
     CONSTRAINT orders_amounts_non_negative_check CHECK (((original_amount_vnd >= 0) AND (discount_amount_vnd >= 0) AND (final_amount_vnd >= 0))),
     CONSTRAINT orders_order_type_check CHECK (((order_type)::text = ANY ((ARRAY['COURSE_PURCHASE'::character varying, 'PLAN_SUBSCRIPTION'::character varying])::text[]))),
     CONSTRAINT orders_payment_provider_check CHECK (((payment_provider)::text = ANY ((ARRAY['INTERNAL'::character varying, 'SEPAY'::character varying])::text[]))),
     CONSTRAINT orders_public_id_key UNIQUE (public_id),
-    CONSTRAINT orders_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING_PAYMENT'::character varying, 'PAID'::character varying, 'EXPIRED'::character varying, 'CANCELLED'::character varying, 'REFUNDED'::character varying])::text[])))
+    CONSTRAINT orders_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING_PAYMENT'::character varying, 'PAID'::character varying, 'EXPIRED'::character varying, 'CANCELLED'::character varying, 'REFUNDED'::character varying])::text[]))),
+    CONSTRAINT orders_upgrade_now_plan_check CHECK (((NOT upgrade_now) OR ((order_type)::text = 'PLAN_SUBSCRIPTION'::text)))
 );
 
 
@@ -1153,6 +1155,58 @@ CREATE TABLE public.placement_preferences (
     skipped_at timestamp without time zone,
     updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+
+--
+-- Name: plan_catalog; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.plan_catalog (
+    plan_code character varying(32) NOT NULL,
+    price_vnd bigint NOT NULL,
+    updated_by bigint,
+    updated_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    CONSTRAINT plan_catalog_plan_code_check CHECK (((plan_code)::text = ANY ((ARRAY['VIP'::character varying, 'PRO'::character varying, 'PRO_PLUS'::character varying])::text[]))),
+    CONSTRAINT plan_catalog_price_vnd_check CHECK (((price_vnd >= 1000) AND (price_vnd <= 100000000)))
+);
+
+
+--
+-- Name: plan_price_history; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.plan_price_history (
+    id bigint NOT NULL,
+    plan_code character varying(32) NOT NULL,
+    old_price_vnd bigint NOT NULL,
+    new_price_vnd bigint NOT NULL,
+    reason character varying(500) NOT NULL,
+    changed_by bigint,
+    changed_at timestamp with time zone NOT NULL,
+    CONSTRAINT plan_price_history_new_price_vnd_check CHECK (((new_price_vnd >= 1000) AND (new_price_vnd <= 100000000))),
+    CONSTRAINT plan_price_history_old_price_vnd_check CHECK (((old_price_vnd >= 1000) AND (old_price_vnd <= 100000000))),
+    CONSTRAINT plan_price_history_prices_differ_check CHECK ((old_price_vnd <> new_price_vnd))
+);
+
+
+--
+-- Name: plan_price_history_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.plan_price_history_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: plan_price_history_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.plan_price_history_id_seq OWNED BY public.plan_price_history.id;
 
 
 --
@@ -1522,10 +1576,23 @@ CREATE TABLE public.subscriptions (
     status character varying(32) NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    order_id bigint NOT NULL,
+    order_id bigint,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    source character varying(32) DEFAULT 'PURCHASE'::character varying NOT NULL,
+    granted_by bigint,
+    grant_reason character varying(500),
+    cancelled_by bigint,
+    cancelled_at timestamp with time zone,
+    cancel_reason character varying(500),
+    original_starts_at timestamp with time zone,
+    original_ends_at timestamp with time zone,
+    activated_early_at timestamp with time zone,
+    activated_early_by bigint,
+    CONSTRAINT subscriptions_early_activation_check CHECK ((((activated_early_at IS NULL) AND (original_starts_at IS NULL) AND (original_ends_at IS NULL) AND (activated_early_by IS NULL)) OR ((activated_early_at IS NOT NULL) AND (original_starts_at IS NOT NULL) AND (original_ends_at IS NOT NULL) AND (activated_early_by IS NOT NULL)))),
     CONSTRAINT subscriptions_plan_code_check CHECK (((plan_code)::text = ANY ((ARRAY['VIP'::character varying, 'PRO'::character varying, 'PRO_PLUS'::character varying])::text[]))),
+    CONSTRAINT subscriptions_source_check CHECK (((source)::text = ANY ((ARRAY['PURCHASE'::character varying, 'ADMIN_GRANT'::character varying])::text[]))),
+    CONSTRAINT subscriptions_source_reference_check CHECK (((((source)::text = 'PURCHASE'::text) AND (order_id IS NOT NULL)) OR (((source)::text = 'ADMIN_GRANT'::text) AND (order_id IS NULL)))),
     CONSTRAINT subscriptions_status_check CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'EXPIRED'::character varying, 'CANCELLED'::character varying])::text[]))),
     CONSTRAINT subscriptions_time_range_check CHECK ((ends_at > starts_at))
 );
@@ -1808,6 +1875,13 @@ ALTER TABLE ONLY public.order_items ALTER COLUMN id SET DEFAULT nextval('public.
 --
 
 ALTER TABLE ONLY public.orders ALTER COLUMN id SET DEFAULT nextval('public.orders_id_seq'::regclass);
+
+
+--
+-- Name: plan_price_history id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_price_history ALTER COLUMN id SET DEFAULT nextval('public.plan_price_history_id_seq'::regclass);
 
 
 --
@@ -2149,6 +2223,22 @@ ALTER TABLE ONLY public.placement_attempts
 
 ALTER TABLE ONLY public.placement_preferences
     ADD CONSTRAINT placement_preferences_pkey PRIMARY KEY (user_id);
+
+
+--
+-- Name: plan_catalog plan_catalog_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_catalog
+    ADD CONSTRAINT plan_catalog_pkey PRIMARY KEY (plan_code);
+
+
+--
+-- Name: plan_price_history plan_price_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_price_history
+    ADD CONSTRAINT plan_price_history_pkey PRIMARY KEY (id);
 
 
 --
@@ -3097,6 +3187,13 @@ CREATE INDEX idx_placement_attempts_user_status ON public.placement_attempts USI
 
 
 --
+-- Name: idx_plan_price_history_plan_changed_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_plan_price_history_plan_changed_at ON public.plan_price_history USING btree (plan_code, changed_at DESC);
+
+
+--
 -- Name: idx_question_answers_question; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3269,6 +3366,13 @@ CREATE INDEX idx_subscriptions_order_id ON public.subscriptions USING btree (ord
 --
 
 CREATE INDEX idx_subscriptions_plan_ends_at ON public.subscriptions USING btree (plan_code, ends_at);
+
+
+--
+-- Name: idx_subscriptions_user_starts_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_subscriptions_user_starts_at ON public.subscriptions USING btree (user_id, starts_at, id);
 
 
 --
@@ -4051,6 +4155,30 @@ ALTER TABLE ONLY public.password_reset_tokens
 
 
 --
+-- Name: plan_catalog plan_catalog_updated_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_catalog
+    ADD CONSTRAINT plan_catalog_updated_by_fk FOREIGN KEY (updated_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: plan_price_history plan_price_history_changed_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_price_history
+    ADD CONSTRAINT plan_price_history_changed_by_fk FOREIGN KEY (changed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: plan_price_history plan_price_history_plan_code_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plan_price_history
+    ADD CONSTRAINT plan_price_history_plan_code_fk FOREIGN KEY (plan_code) REFERENCES public.plan_catalog(plan_code) ON DELETE RESTRICT;
+
+
+--
 -- Name: refresh_tokens refresh_tokens_replaced_by_token_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4080,6 +4208,30 @@ ALTER TABLE ONLY public.sepay_webhook_events
 
 ALTER TABLE ONLY public.student_profiles
     ADD CONSTRAINT student_profiles_user_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: subscriptions subscriptions_activated_early_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subscriptions
+    ADD CONSTRAINT subscriptions_activated_early_by_fk FOREIGN KEY (activated_early_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: subscriptions subscriptions_cancelled_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subscriptions
+    ADD CONSTRAINT subscriptions_cancelled_by_fk FOREIGN KEY (cancelled_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: subscriptions subscriptions_granted_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subscriptions
+    ADD CONSTRAINT subscriptions_granted_by_fk FOREIGN KEY (granted_by) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --

@@ -34,6 +34,8 @@ public interface VipCourseSelectionRepository extends JpaRepository<VipCourseSel
 
     List<VipCourseSelection> findBySubscriptionAndReplacedAtIsNullOrderBySelectedAtAsc(Subscription subscription);
 
+    Optional<VipCourseSelection> findBySubscriptionAndCourse(Subscription subscription, Course course);
+
     @Query("""
             select selection.course.id from VipCourseSelection selection
             where selection.subscription in :subscriptions
