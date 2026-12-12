@@ -666,6 +666,134 @@ class PlanSubscriptionApiTests {
                 .count()).isEqualTo(2);
     }
 
+    @Test
+    void upgradeNowAcceptedForPurchasedVip() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.upgradeNow").value(true))
+                .andExpect(jsonPath("$.finalAmountVnd").value(500000))
+                .andExpect(jsonPath("$.items[0].planCode").value("PRO"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select upgrade_now from orders where status = 'PENDING_PAYMENT'",
+                Boolean.class)).isTrue();
+    }
+
+    @Test
+    void upgradeNowRejectedForAdminGrantedVip() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Subscription vip = saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        vip.setSource(SubscriptionSource.ADMIN_GRANT);
+        vip.setOrder(null);
+        subscriptionRepository.saveAndFlush(vip);
+
+        mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from orders where status = 'PENDING_PAYMENT'",
+                Integer.class)).isZero();
+    }
+
+    @Test
+    void pendingOrderUpgradeFlagCanBeUpdated() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+
+        MvcResult firstResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.upgradeNow").value(false))
+                .andReturn();
+        JsonNode firstBody = objectMapper.readTree(firstResult.getResponse().getContentAsString());
+        long orderId = firstBody.get("id").asLong();
+        long amountVnd = firstBody.get("finalAmountVnd").asLong();
+        String paymentReference = firstBody.get("paymentReference").isNull()
+                ? null
+                : firstBody.get("paymentReference").asText();
+
+        MvcResult secondResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(orderId))
+                .andExpect(jsonPath("$.upgradeNow").value(true))
+                .andExpect(jsonPath("$.finalAmountVnd").value(amountVnd))
+                .andReturn();
+        JsonNode secondBody = objectMapper.readTree(secondResult.getResponse().getContentAsString());
+        assertThat(secondBody.get("paymentReference").isNull() ? null : secondBody.get("paymentReference").asText())
+                .isEqualTo(paymentReference);
+        assertThat(jdbcTemplate.queryForObject(
+                "select upgrade_now from orders where id = ?",
+                Boolean.class,
+                orderId)).isTrue();
+
+        MvcResult thirdResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": false }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(orderId))
+                .andExpect(jsonPath("$.upgradeNow").value(false))
+                .andExpect(jsonPath("$.finalAmountVnd").value(amountVnd))
+                .andReturn();
+        JsonNode thirdBody = objectMapper.readTree(thirdResult.getResponse().getContentAsString());
+        assertThat(thirdBody.get("paymentReference").isNull() ? null : thirdBody.get("paymentReference").asText())
+                .isEqualTo(paymentReference);
+        assertThat(jdbcTemplate.queryForObject(
+                "select upgrade_now from orders where id = ?",
+                Boolean.class,
+                orderId)).isFalse();
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from orders where status = 'PENDING_PAYMENT'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void upgradeNowRejectedWhenAnotherUpcomingPlanExists() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        saveSubscription(student, PlanCode.PRO_PLUS, now.plus(10, ChronoUnit.DAYS), now.plus(40, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from orders where status = 'PENDING_PAYMENT'",
+                Integer.class)).isZero();
+    }
+
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
     @ActiveProfiles("test")

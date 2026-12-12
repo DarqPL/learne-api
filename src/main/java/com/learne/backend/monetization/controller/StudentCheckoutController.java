@@ -2,6 +2,7 @@ package com.learne.backend.monetization.controller;
 
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.monetization.dto.CheckoutCouponRequest;
+import com.learne.backend.monetization.dto.CheckoutPlanRequest;
 import com.learne.backend.monetization.dto.CheckoutPreviewRequest;
 import com.learne.backend.monetization.dto.CheckoutPreviewResponse;
 import com.learne.backend.monetization.dto.OrderResponse;
@@ -47,11 +48,12 @@ class StudentCheckoutController {
     @PostMapping("/plans/{planCode}")
     @ResponseStatus(HttpStatus.CREATED)
     OrderResponse checkoutPlan(@PathVariable PlanCode planCode,
-                               @RequestBody(required = false) CheckoutCouponRequest request,
+                               @RequestBody(required = false) CheckoutPlanRequest request,
                                Authentication authentication) {
         return checkoutService.createPlanOrder(
                 (User) authentication.getPrincipal(),
                 planCode,
-                request == null ? null : request.couponCode());
+                request == null ? null : request.couponCode(),
+                request != null && Boolean.TRUE.equals(request.upgradeNow()));
     }
 }

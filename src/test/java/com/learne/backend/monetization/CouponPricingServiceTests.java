@@ -27,6 +27,7 @@ import com.learne.backend.monetization.service.CouponPricingResult;
 import com.learne.backend.monetization.service.CouponPricingService;
 import com.learne.backend.monetization.service.CouponProduct;
 import com.learne.backend.monetization.service.PlanCatalogService;
+import com.learne.backend.monetization.service.PlanTimelineService;
 import com.learne.backend.monetization.service.SepayPaymentService;
 import com.learne.backend.shared.api.ApiException;
 import com.learne.backend.teacher.content.entity.Course;
@@ -55,6 +56,7 @@ class CouponPricingServiceTests {
     @Mock private CourseAccessService courseAccessService;
     @Mock private SubscriptionRepository subscriptionRepository;
     @Mock private SepayPaymentService sepayPaymentService;
+    @Mock private PlanTimelineService planTimelineService;
 
     private long nextCouponId = 100L;
 
@@ -224,7 +226,8 @@ class CouponPricingServiceTests {
                 subscriptionRepository,
                 planCatalogService,
                 service(),
-                sepayPaymentService);
+                sepayPaymentService,
+                planTimelineService);
     }
 
     private void stubCoupon(Coupon coupon) {
