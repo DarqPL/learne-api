@@ -20,7 +20,9 @@ import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.OrderRepository;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.monetization.repository.VipCourseSelectionRepository;
+import com.learne.backend.monetization.service.CourseAccessService;
 import com.learne.backend.monetization.service.VipSelectionService;
+import com.learne.backend.student.learning.enums.CourseAccessStatus;
 import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CoursePriceStatus;
@@ -50,6 +52,7 @@ class VipSelectionCarryOverTests {
     @Autowired private OrderRepository orderRepository;
     @Autowired private VipCourseSelectionRepository vipCourseSelectionRepository;
     @Autowired private VipSelectionService vipSelectionService;
+    @Autowired private CourseAccessService courseAccessService;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private CacheManager cacheManager;
@@ -185,6 +188,48 @@ class VipSelectionCarryOverTests {
                 .containsExactlyInAnyOrder(first.getId(), second.getId());
         assertThat(activeCourseIds(lastVip))
                 .containsExactlyInAnyOrder(first.getId(), second.getId());
+    }
+
+    @Test
+    void initializingEarlierWindowCascadesSelectionsToLaterWindow() {
+        Subscription activeVip = saveVip(SubscriptionSource.PURCHASE,
+                now.minusSeconds(60), now.plusSeconds(3600));
+        Course course = savePaidCourse("English A2 Premium", "A2");
+        vipSelectionService.select(student, course.getId());
+
+        Instant middleStart = activeVip.getEndsAt();
+        Instant middleEnd = middleStart.plusSeconds(3600);
+        Subscription lastVip = saveVip(SubscriptionSource.ADMIN_GRANT,
+                middleEnd, middleEnd.plusSeconds(3600));
+        Subscription middleVip = saveVip(SubscriptionSource.ADMIN_GRANT, middleStart, middleEnd);
+
+        vipSelectionService.initializeSelectionsForNewWindow(student, middleVip);
+
+        assertThat(activeCourseIds(middleVip)).containsExactly(course.getId());
+        assertThat(activeCourseIds(lastVip)).containsExactly(course.getId());
+    }
+
+    @Test
+    void futureVipWindowDoesNotGrantCourseAccessBeforeItsStart() {
+        Subscription predecessor = saveVip(SubscriptionSource.PURCHASE,
+                now.minusSeconds(60), now.plusSeconds(3600));
+        Course course = savePaidCourse("English A2 Premium", "A2");
+        vipSelectionService.select(student, course.getId());
+
+        Subscription futureVip = saveVip(SubscriptionSource.ADMIN_GRANT,
+                predecessor.getEndsAt(), predecessor.getEndsAt().plusSeconds(3600));
+        vipSelectionService.initializeSelectionsForNewWindow(student, futureVip);
+        assertThat(activeCourseIds(futureVip)).containsExactly(course.getId());
+
+        predecessor.setStatus(SubscriptionStatus.CANCELLED);
+        subscriptionRepository.save(predecessor);
+        assertThat(courseAccessService.accessStatus(student, course))
+                .isEqualTo(CourseAccessStatus.LOCKED);
+
+        futureVip.setStartsAt(now.minusSeconds(60));
+        subscriptionRepository.save(futureVip);
+        assertThat(courseAccessService.accessStatus(student, course))
+                .isEqualTo(CourseAccessStatus.OWNED);
     }
 
     private List<Long> activeCourseIds(Subscription subscription) {

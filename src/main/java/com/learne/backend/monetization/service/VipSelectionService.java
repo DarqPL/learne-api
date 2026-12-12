@@ -122,6 +122,7 @@ public class VipSelectionService {
                         student, PlanCode.VIP, SubscriptionStatus.ACTIVE, newSubscription.getStartsAt())
                 .filter(predecessor -> !predecessor.getId().equals(newSubscription.getId()))
                 .ifPresent(predecessor -> copyActiveSelections(student, predecessor, newSubscription));
+        syncContiguousSuccessors(student, newSubscription);
     }
 
     @Transactional
