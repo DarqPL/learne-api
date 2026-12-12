@@ -27,6 +27,7 @@ import com.learne.backend.monetization.enums.OrderStatus;
 import com.learne.backend.monetization.enums.OrderType;
 import com.learne.backend.monetization.enums.PaymentProvider;
 import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.CouponRedemptionRepository;
 import com.learne.backend.monetization.repository.OrderRepository;
@@ -34,6 +35,7 @@ import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.monetization.service.PaymentConfirmationMailService;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -557,6 +559,113 @@ class PlanSubscriptionApiTests {
         assertThat(redemptionCount).isEqualTo(1);
     }
 
+    @Test
+    void buyingProWhileVipActiveStartsProAtVipEnd() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        Subscription vip = saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+
+        MvcResult checkoutResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long orderId = objectMapper.readTree(checkoutResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(orderId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        Subscription purchasedPro = subscriptionForOrder(student, PlanCode.PRO, orderId);
+        assertThat(purchasedPro.getSource()).isEqualTo(SubscriptionSource.PURCHASE);
+        assertThat(purchasedPro.getStartsAt()).isEqualTo(vipEndsAt);
+        assertThat(purchasedPro.getEndsAt()).isEqualTo(vipEndsAt.plus(30, ChronoUnit.DAYS));
+
+        Subscription unchangedVip = subscriptionRepository.findById(vip.getId()).orElseThrow();
+        assertThat(unchangedVip.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedVip.getEndsAt()).isEqualTo(vipEndsAt);
+    }
+
+    @Test
+    void pendingSamePlanOrderPaidAfterAdminGrantIsQueued() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+
+        MvcResult checkoutResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long orderId = objectMapper.readTree(checkoutResult.getResponse().getContentAsString()).get("id").asLong();
+
+        String timelineToken = previewPlan(student.getId(), adminToken, PlanCode.PRO).get("timelineToken").asText();
+        assignPlan(student.getId(), adminToken, """
+                {
+                  "planCode": "PRO",
+                  "durationDays": 30,
+                  "reason": "Grant before pending order settlement",
+                  "timelineToken": "%s"
+                }
+                """.formatted(timelineToken));
+
+        Subscription granted = subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student).stream()
+                .filter(subscription -> subscription.getSource() == SubscriptionSource.ADMIN_GRANT)
+                .findFirst()
+                .orElseThrow();
+        Instant grantEndsAt = granted.getEndsAt();
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(orderId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        Subscription purchasedPro = subscriptionForOrder(student, PlanCode.PRO, orderId);
+        assertThat(purchasedPro.getSource()).isEqualTo(SubscriptionSource.PURCHASE);
+        assertThat(purchasedPro.getStartsAt()).isEqualTo(grantEndsAt);
+        assertThat(purchasedPro.getEndsAt()).isEqualTo(grantEndsAt.plus(30, ChronoUnit.DAYS));
+
+        Subscription unchangedGrant = subscriptionRepository.findById(granted.getId()).orElseThrow();
+        assertThat(unchangedGrant.getSource()).isEqualTo(SubscriptionSource.ADMIN_GRANT);
+        assertThat(unchangedGrant.getStartsAt()).isEqualTo(granted.getStartsAt());
+        assertThat(unchangedGrant.getEndsAt()).isEqualTo(grantEndsAt);
+    }
+
+    @Test
+    void paidPlanOrderAlwaysCreatesSubscription() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant existingEndsAt = now.plus(10, ChronoUnit.DAYS);
+
+        MvcResult checkoutResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long orderId = objectMapper.readTree(checkoutResult.getResponse().getContentAsString()).get("id").asLong();
+        saveSubscription(student, PlanCode.PRO, now.minus(1, ChronoUnit.DAYS), existingEndsAt);
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(orderId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        Subscription purchasedPro = subscriptionForOrder(student, PlanCode.PRO, orderId);
+        assertThat(purchasedPro.getSource()).isEqualTo(SubscriptionSource.PURCHASE);
+        assertThat(purchasedPro.getStartsAt()).isEqualTo(existingEndsAt);
+        assertThat(purchasedPro.getEndsAt()).isEqualTo(existingEndsAt.plus(30, ChronoUnit.DAYS));
+        assertThat(subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student)
+                .stream()
+                .filter(subscription -> subscription.getPlanCode() == PlanCode.PRO)
+                .count()).isEqualTo(2);
+    }
+
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
     @ActiveProfiles("test")
@@ -636,15 +745,47 @@ class PlanSubscriptionApiTests {
         return orderRepository.save(order);
     }
 
-    private void saveSubscription(User student, PlanCode planCode, Instant startsAt, Instant endsAt) {
+    private Subscription saveSubscription(User student, PlanCode planCode, Instant startsAt, Instant endsAt) {
         Subscription subscription = new Subscription();
         subscription.setUser(student);
         subscription.setPlanCode(planCode);
         subscription.setStatus(SubscriptionStatus.ACTIVE);
+        subscription.setSource(SubscriptionSource.PURCHASE);
         subscription.setStartsAt(startsAt);
         subscription.setEndsAt(endsAt);
         subscription.setOrder(savePaidPlanOrder(student, planCode));
-        subscriptionRepository.save(subscription);
+        return subscriptionRepository.save(subscription);
+    }
+
+    private Subscription subscriptionForOrder(User student, PlanCode planCode, long orderId) {
+        return subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student).stream()
+                .filter(subscription -> subscription.getPlanCode() == planCode)
+                .filter(subscription -> subscription.getOrder() != null
+                        && subscription.getOrder().getId().equals(orderId))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private JsonNode previewPlan(long studentId, String adminToken, PlanCode planCode) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/preview", studentId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "planCode": "%s" }
+                                """.formatted(planCode)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private JsonNode assignPlan(long studentId, String adminToken, String body) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/admin/students/{userId}/subscriptions", studentId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 
     private long createCoupon(String adminToken, String requestBody) throws Exception {

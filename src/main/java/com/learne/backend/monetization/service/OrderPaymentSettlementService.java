@@ -14,6 +14,7 @@ import com.learne.backend.monetization.enums.CourseEntitlementSource;
 import com.learne.backend.monetization.enums.OrderStatus;
 import com.learne.backend.monetization.enums.OrderType;
 import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.CouponRedemptionRepository;
 import com.learne.backend.monetization.repository.CouponRepository;
@@ -36,6 +37,8 @@ public class OrderPaymentSettlementService {
     private final CouponRedemptionRepository couponRedemptionRepository;
     private final CacheInvalidationService cacheInvalidationService;
     private final PaymentConfirmationMailService paymentConfirmationMailService;
+    private final PlanTimelineService planTimelineService;
+    private final VipSelectionService vipSelectionService;
 
     public OrderPaymentSettlementService(OrderRepository orderRepository,
                                           CourseEntitlementRepository courseEntitlementRepository,
@@ -44,7 +47,9 @@ public class OrderPaymentSettlementService {
                                           CouponRepository couponRepository,
                                           CouponRedemptionRepository couponRedemptionRepository,
                                           CacheInvalidationService cacheInvalidationService,
-                                          PaymentConfirmationMailService paymentConfirmationMailService) {
+                                          PaymentConfirmationMailService paymentConfirmationMailService,
+                                          PlanTimelineService planTimelineService,
+                                          VipSelectionService vipSelectionService) {
         this.orderRepository = orderRepository;
         this.courseEntitlementRepository = courseEntitlementRepository;
         this.userRepository = userRepository;
@@ -53,6 +58,8 @@ public class OrderPaymentSettlementService {
         this.couponRedemptionRepository = couponRedemptionRepository;
         this.cacheInvalidationService = cacheInvalidationService;
         this.paymentConfirmationMailService = paymentConfirmationMailService;
+        this.planTimelineService = planTimelineService;
+        this.vipSelectionService = vipSelectionService;
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -194,19 +201,25 @@ public class OrderPaymentSettlementService {
     }
 
     private void createSubscription(Order order, Instant paidAt) {
+        Instant timelineEnd = planTimelineService.timelineEnd(
+                planTimelineService.activeAndUpcoming(order.getUser(), paidAt), paidAt);
+        Instant normalStart = timelineEnd == null ? paidAt : timelineEnd;
         for (OrderItem item : order.getItems()) {
-            if (item.getPlanCode() == null
-                    || subscriptionRepository.existsActivePlan(order.getUser(), item.getPlanCode(), paidAt)) {
+            if (item.getPlanCode() == null) {
                 continue;
             }
             Subscription subscription = new Subscription();
             subscription.setUser(order.getUser());
             subscription.setPlanCode(item.getPlanCode());
             subscription.setStatus(SubscriptionStatus.ACTIVE);
-            subscription.setStartsAt(paidAt);
-            subscription.setEndsAt(paidAt.plusSeconds(30L * 24 * 60 * 60));
+            subscription.setSource(SubscriptionSource.PURCHASE);
+            subscription.setStartsAt(normalStart);
+            subscription.setEndsAt(normalStart.plusSeconds(30L * 24 * 60 * 60));
             subscription.setOrder(order);
-            subscriptionRepository.save(subscription);
+            Subscription saved = subscriptionRepository.save(subscription);
+            if (item.getPlanCode() == PlanCode.VIP) {
+                vipSelectionService.initializeSelectionsForNewWindow(order.getUser(), saved);
+            }
         }
     }
 }
