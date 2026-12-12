@@ -2,6 +2,7 @@ package com.learne.backend.monetization;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 
 import com.learne.backend.cache.CacheInvalidationService;
@@ -10,18 +11,18 @@ import com.learne.backend.monetization.repository.PlanCatalogRepository;
 import com.learne.backend.monetization.service.PlanCatalogProperties;
 import com.learne.backend.monetization.service.PlanCatalogSeeder;
 import com.learne.backend.monetization.service.PlanCatalogService;
+import com.learne.backend.monetization.service.PlanCatalogStartupSeeder;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.cache.CacheManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.NestedTestConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @ActiveProfiles("test")
@@ -32,22 +33,19 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
         "app.monetization.plans.pro-plus-price-vnd=350000"
 })
 class PlanCatalogCacheTests {
-    private static final long MIN_PRICE_VND = 1_000L;
-    private static final long MAX_PRICE_VND = 100_000_000L;
-
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private CacheManager cacheManager;
     @Autowired private PlanCatalogSeeder planCatalogSeeder;
     @Autowired private PlanCatalogService planCatalogService;
     @Autowired private CacheInvalidationService cacheInvalidationService;
-    @Autowired private PlanCatalogProperties planCatalogProperties;
+    @Autowired private PlanCatalogStartupSeeder planCatalogStartupSeeder;
+
+    @MockitoSpyBean private PlanCatalogRepository planCatalogRepository;
 
     @BeforeEach
     void setUp() {
         TestDatabaseCleaner.clean(jdbcTemplate, cacheManager);
-        if (configuredPricesAreValid()) {
-            planCatalogSeeder.seed();
-        }
+        planCatalogSeeder.seed();
     }
 
     @Test
@@ -64,6 +62,16 @@ class PlanCatalogCacheTests {
     }
 
     @Test
+    void startupSeederRunsForMissingRows() throws Exception {
+        jdbcTemplate.update("delete from plan_catalog");
+
+        planCatalogStartupSeeder.run(new DefaultApplicationArguments(new String[0]));
+
+        Integer count = jdbcTemplate.queryForObject("select count(*) from plan_catalog", Integer.class);
+        assertThat(count).isEqualTo(3);
+    }
+
+    @Test
     void catalogReadsAreCachedUntilEviction() {
         assertThat(vipPrice(planCatalogService.list())).isEqualTo(200_000L);
 
@@ -77,26 +85,19 @@ class PlanCatalogCacheTests {
         assertThat(vipPrice(planCatalogService.list())).isEqualTo(999_000L);
     }
 
-    @Nested
-    @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
-    @ActiveProfiles("test")
-    @AutoConfigureMockMvc
-    @SpringBootTest(properties = {
-            "app.monetization.plans.vip-price-vnd=0",
-            "app.monetization.plans.pro-price-vnd=500000",
-            "app.monetization.plans.pro-plus-price-vnd=350000"
-    })
-    class InvalidSeedPriceTests {
-        @MockitoSpyBean private PlanCatalogRepository planCatalogRepository;
+    @Test
+    void invalidSeedPriceFailsFast() {
+        jdbcTemplate.update("delete from plan_catalog");
+        PlanCatalogSeeder invalidSeeder = new PlanCatalogSeeder(
+                planCatalogRepository,
+                new PlanCatalogProperties(0L, 500_000L, 350_000L),
+                jdbcTemplate);
 
-        @Test
-        void invalidSeedPriceFailsFast() {
-            jdbcTemplate.update("delete from plan_catalog");
+        clearInvocations(planCatalogRepository);
 
-            assertThatThrownBy(() -> planCatalogSeeder.seed())
-                    .isInstanceOf(IllegalStateException.class);
-            verify(planCatalogRepository).existsById(PlanCode.VIP);
-        }
+        assertThatThrownBy(invalidSeeder::seed)
+                .isInstanceOf(IllegalStateException.class);
+        verify(planCatalogRepository).existsById(PlanCode.VIP);
     }
 
     private Long vipPrice(List<PlanCatalogService.PlanCatalogItem> items) {
@@ -105,15 +106,5 @@ class PlanCatalogCacheTests {
                 .map(PlanCatalogService.PlanCatalogItem::priceVnd)
                 .findFirst()
                 .orElseThrow();
-    }
-
-    private boolean configuredPricesAreValid() {
-        return inBounds(planCatalogProperties.vipPriceVnd())
-                && inBounds(planCatalogProperties.proPriceVnd())
-                && inBounds(planCatalogProperties.proPlusPriceVnd());
-    }
-
-    private boolean inBounds(Long price) {
-        return price != null && price >= MIN_PRICE_VND && price <= MAX_PRICE_VND;
     }
 }
