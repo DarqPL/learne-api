@@ -1,0 +1,381 @@
+package com.learne.backend.monetization;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.learne.backend.domain.auth.AccountOrigin;
+import com.learne.backend.domain.auth.User;
+import com.learne.backend.domain.auth.UserRepository;
+import com.learne.backend.domain.auth.UserRole;
+import com.learne.backend.monetization.entity.Order;
+import com.learne.backend.monetization.entity.OrderItem;
+import com.learne.backend.monetization.entity.Subscription;
+import com.learne.backend.monetization.enums.OrderItemProductType;
+import com.learne.backend.monetization.enums.OrderStatus;
+import com.learne.backend.monetization.enums.OrderType;
+import com.learne.backend.monetization.enums.PaymentProvider;
+import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
+import com.learne.backend.monetization.enums.SubscriptionStatus;
+import com.learne.backend.monetization.repository.OrderRepository;
+import com.learne.backend.monetization.repository.SubscriptionRepository;
+import com.learne.backend.monetization.service.PlanCatalogSeeder;
+import com.learne.backend.testsupport.TestDatabaseCleaner;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.cache.CacheManager;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@SpringBootTest(properties = {
+        "app.monetization.plans.vip-price-vnd=234000",
+        "app.monetization.plans.pro-price-vnd=534000",
+        "app.monetization.plans.pro-plus-price-vnd=384000"
+})
+class AdminSubscriptionApiTests {
+    @Autowired private UserRepository userRepository;
+    @Autowired private SubscriptionRepository subscriptionRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private CacheManager cacheManager;
+    @Autowired private PlanCatalogSeeder planCatalogSeeder;
+    @Autowired private MockMvc mockMvc;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private User admin;
+    private String adminToken;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        TestDatabaseCleaner.clean(jdbcTemplate, cacheManager);
+        planCatalogSeeder.seed();
+        admin = saveUser("admin@example.com", UserRole.ADMIN, AccountOrigin.ADMIN_CREATED);
+        adminToken = loginAndGetAccessToken(admin.getEmail());
+    }
+
+    @Test
+    void freeStudentCanBeAssignedWithStableEmptyToken() throws Exception {
+        User student = saveUser("free-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant beforePreview = Instant.now();
+
+        JsonNode firstPreview = preview(student.getId(), """
+                {"planCode": "PRO"}
+                """);
+        JsonNode secondPreview = preview(student.getId(), """
+                {"planCode": "PRO"}
+                """);
+
+        String emptyToken = firstPreview.get("timelineToken").asText();
+        assertThat(emptyToken).isNotBlank();
+        assertThat(secondPreview.get("timelineToken").asText()).isEqualTo(emptyToken);
+        assertThat(firstPreview.get("currentPlanCode").isNull()).isTrue();
+        assertThat(firstPreview.get("upcomingPlans")).isEmpty();
+        assertThat(firstPreview.get("pendingSamePlanOrderCount").asLong()).isZero();
+
+        Instant previewStartsAt = Instant.parse(firstPreview.get("startsAt").asText());
+        Instant previewEndsAt = Instant.parse(firstPreview.get("endsAt").asText());
+        assertThat(previewStartsAt)
+                .isBetween(beforePreview.minusSeconds(5), beforePreview.plusSeconds(5));
+        assertThat(Duration.between(previewStartsAt, previewEndsAt)).isEqualTo(Duration.ofDays(30));
+
+        JsonNode history = assign(student.getId(), """
+                {
+                  "planCode": "PRO",
+                  "reason": "First free plan grant",
+                  "timelineToken": "%s"
+                }
+                """.formatted(emptyToken));
+
+        assertThat(history.get("currentPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(history.get("currentPlan").get("source").asText()).isEqualTo("ADMIN_GRANT");
+        assertThat(history.get("nextPlan").isNull()).isTrue();
+        assertThat(history.get("subscriptions")).hasSize(1);
+        assertThat(history.get("subscriptions").get(0).get("state").asText()).isEqualTo("ACTIVE");
+        assertThat(history.get("subscriptions").get(0).get("grantedByName").asText())
+                .isEqualTo("ADMIN User");
+        assertThat(history.get("subscriptions").get(0).get("grantReason").asText())
+                .isEqualTo("First free plan grant");
+
+        List<Subscription> subscriptions = subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student);
+        assertThat(subscriptions).hasSize(1);
+        Subscription granted = subscriptions.getFirst();
+        assertThat(granted.getPlanCode()).isEqualTo(PlanCode.PRO);
+        assertThat(granted.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(granted.getSource()).isEqualTo(SubscriptionSource.ADMIN_GRANT);
+        assertThat(granted.getOrder()).isNull();
+        assertThat(granted.getGrantedBy().getId()).isEqualTo(admin.getId());
+        assertThat(granted.getGrantReason()).isEqualTo("First free plan grant");
+        assertThat(granted.getStartsAt()).isBetween(beforePreview.minusSeconds(5), Instant.now().plusSeconds(5));
+        assertThat(Duration.between(granted.getStartsAt(), granted.getEndsAt())).isEqualTo(Duration.ofDays(30));
+    }
+
+    @Test
+    void assigningProToVipStartsAtVipEnd() throws Exception {
+        User student = saveUser("vip-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        Subscription vip = savePurchasedSubscription(student, PlanCode.VIP,
+                now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+
+        JsonNode preview = preview(student.getId(), """
+                {"planCode": "PRO", "durationDays": 30}
+                """);
+        assertThat(Instant.parse(preview.get("startsAt").asText())).isEqualTo(vipEndsAt);
+        assertThat(preview.get("currentPlanCode").asText()).isEqualTo("VIP");
+        assertThat(Instant.parse(preview.get("currentPlanEndsAt").asText())).isEqualTo(vipEndsAt);
+        assertThat(preview.get("upcomingPlans")).isEmpty();
+
+        JsonNode history = assign(student.getId(), """
+                {
+                  "planCode": "PRO",
+                  "durationDays": 30,
+                  "reason": "Append PRO after paid VIP",
+                  "timelineToken": "%s"
+                }
+                """.formatted(preview.get("timelineToken").asText()));
+
+        assertThat(history.get("currentPlan").get("planCode").asText()).isEqualTo("VIP");
+        assertThat(history.get("nextPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(Instant.parse(history.get("nextPlan").get("startsAt").asText())).isEqualTo(vipEndsAt);
+        assertThat(history.get("subscriptions")).hasSize(2);
+        assertThat(history.get("subscriptions").get(0).get("planCode").asText()).isEqualTo("PRO");
+        assertThat(history.get("subscriptions").get(0).get("state").asText()).isEqualTo("UPCOMING");
+        assertThat(history.get("subscriptions").get(0).get("source").asText()).isEqualTo("ADMIN_GRANT");
+        assertThat(history.get("subscriptions").get(1).get("planCode").asText()).isEqualTo("VIP");
+        assertThat(history.get("subscriptions").get(1).get("state").asText()).isEqualTo("ACTIVE");
+        assertThat(history.get("subscriptions").get(1).get("source").asText()).isEqualTo("PURCHASE");
+        assertThat(history.get("subscriptions").get(1).get("orderPublicId").asText()).isNotBlank();
+
+        List<Subscription> subscriptions = subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student);
+        assertThat(subscriptions).hasSize(2);
+        Subscription pro = subscriptions.stream()
+                .filter(subscription -> subscription.getPlanCode() == PlanCode.PRO)
+                .findFirst()
+                .orElseThrow();
+        assertThat(pro.getStartsAt()).isEqualTo(vipEndsAt);
+        assertThat(pro.getEndsAt()).isEqualTo(vipEndsAt.plus(30, ChronoUnit.DAYS));
+
+        Subscription unchangedVip = subscriptionRepository.findById(vip.getId()).orElseThrow();
+        assertThat(unchangedVip.getPlanCode()).isEqualTo(PlanCode.VIP);
+        assertThat(unchangedVip.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedVip.getStartsAt()).isEqualTo(vip.getStartsAt());
+        assertThat(unchangedVip.getEndsAt()).isEqualTo(vipEndsAt);
+    }
+
+    @Test
+    void staleTimelineTokenReturnsConflict() throws Exception {
+        User student = saveUser("stale-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        JsonNode preview = preview(student.getId(), """
+                {"planCode": "PRO"}
+                """);
+
+        Instant now = Instant.now();
+        saveAdminGrantedSubscription(student, PlanCode.VIP,
+                now.plus(1, ChronoUnit.HOURS), now.plus(31, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions", student.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "planCode": "PRO",
+                                  "durationDays": 30,
+                                  "reason": "Stale token request",
+                                  "timelineToken": "%s"
+                                }
+                                """.formatted(preview.get("timelineToken").asText())))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("Plan timeline changed. Review the new schedule."));
+
+        assertThat(subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student)).hasSize(1);
+    }
+
+    @Test
+    void proPlusRejectedForSelfRegisteredStudent() throws Exception {
+        User student = saveUser("self-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/preview", student.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"planCode": "PRO_PLUS", "durationDays": 30}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("PRO_PLUS is only available for teacher-created students."));
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions", student.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "planCode": "PRO_PLUS",
+                                  "durationDays": 30,
+                                  "reason": "Ineligible pro plus grant",
+                                  "timelineToken": "stale"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("PRO_PLUS is only available for teacher-created students."));
+
+        assertThat(subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student)).isEmpty();
+    }
+
+    @Test
+    void previewReportsPendingSamePlanOrderCount() throws Exception {
+        User student = saveUser("pending-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        savePendingPlanOrder(student, PlanCode.PRO);
+
+        JsonNode preview = preview(student.getId(), """
+                {"planCode": "PRO", "durationDays": 30}
+                """);
+        assertThat(preview.get("pendingSamePlanOrderCount").asLong()).isEqualTo(1);
+
+        JsonNode otherPlanPreview = preview(student.getId(), """
+                {"planCode": "VIP", "durationDays": 30}
+                """);
+        assertThat(otherPlanPreview.get("pendingSamePlanOrderCount").asLong()).isZero();
+    }
+
+    private JsonNode preview(Long studentId, String body) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/preview", studentId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private JsonNode assign(Long studentId, String body) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/admin/students/{userId}/subscriptions", studentId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private Subscription savePurchasedSubscription(User student, PlanCode planCode,
+                                                   Instant startsAt, Instant endsAt) {
+        Subscription subscription = new Subscription();
+        subscription.setUser(student);
+        subscription.setPlanCode(planCode);
+        subscription.setStatus(SubscriptionStatus.ACTIVE);
+        subscription.setSource(SubscriptionSource.PURCHASE);
+        subscription.setStartsAt(startsAt);
+        subscription.setEndsAt(endsAt);
+        subscription.setOrder(savePaidPlanOrder(student, planCode));
+        return subscriptionRepository.save(subscription);
+    }
+
+    private Subscription saveAdminGrantedSubscription(User student, PlanCode planCode,
+                                                      Instant startsAt, Instant endsAt) {
+        Subscription subscription = new Subscription();
+        subscription.setUser(student);
+        subscription.setPlanCode(planCode);
+        subscription.setStatus(SubscriptionStatus.ACTIVE);
+        subscription.setSource(SubscriptionSource.ADMIN_GRANT);
+        subscription.setStartsAt(startsAt);
+        subscription.setEndsAt(endsAt);
+        subscription.setGrantedBy(admin);
+        subscription.setGrantReason("Existing admin grant");
+        return subscriptionRepository.save(subscription);
+    }
+
+    private Order savePaidPlanOrder(User student, PlanCode planCode) {
+        Order order = new Order();
+        order.setUser(student);
+        order.setOrderType(OrderType.PLAN_SUBSCRIPTION);
+        order.setStatus(OrderStatus.PAID);
+        order.setOriginalAmountVnd(500_000L);
+        order.setDiscountAmountVnd(0L);
+        order.setFinalAmountVnd(500_000L);
+        order.setPaymentProvider(PaymentProvider.INTERNAL);
+        order.setPaidAt(Instant.now());
+        order.setExpiresAt(Instant.now().plusSeconds(900));
+
+        OrderItem item = new OrderItem();
+        item.setProductType(OrderItemProductType.PLAN);
+        item.setPlanCode(planCode);
+        item.setItemNameSnapshot(planCode.name());
+        item.setUnitAmountVnd(500_000L);
+        item.setQuantity(1);
+        item.setTotalAmountVnd(500_000L);
+        order.addItem(item);
+
+        return orderRepository.save(order);
+    }
+
+    private void savePendingPlanOrder(User student, PlanCode planCode) {
+        Order order = new Order();
+        order.setUser(student);
+        order.setOrderType(OrderType.PLAN_SUBSCRIPTION);
+        order.setStatus(OrderStatus.PENDING_PAYMENT);
+        order.setOriginalAmountVnd(500_000L);
+        order.setDiscountAmountVnd(0L);
+        order.setFinalAmountVnd(500_000L);
+        order.setPaymentProvider(PaymentProvider.INTERNAL);
+        order.setExpiresAt(Instant.now().plusSeconds(900));
+
+        OrderItem item = new OrderItem();
+        item.setProductType(OrderItemProductType.PLAN);
+        item.setPlanCode(planCode);
+        item.setItemNameSnapshot(planCode.name());
+        item.setUnitAmountVnd(500_000L);
+        item.setQuantity(1);
+        item.setTotalAmountVnd(500_000L);
+        order.addItem(item);
+
+        orderRepository.save(order);
+    }
+
+    private User saveUser(String email, UserRole role, AccountOrigin origin) {
+        User user = new User();
+        user.setEmail(email);
+        user.setFullName(role.name() + " User");
+        user.setPasswordHash(passwordEncoder.encode("Password123!"));
+        user.setRole(role);
+        user.setActive(true);
+        user.setAccountOrigin(origin);
+        return userRepository.save(user);
+    }
+
+    private String loginAndGetAccessToken(String email) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "Password123!"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+        return body.get("accessToken").asText();
+    }
+}
