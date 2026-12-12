@@ -13,10 +13,23 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.domain.auth.UserRole;
+import com.learne.backend.monetization.entity.Order;
+import com.learne.backend.monetization.entity.OrderItem;
+import com.learne.backend.monetization.entity.Subscription;
+import com.learne.backend.monetization.enums.OrderItemProductType;
+import com.learne.backend.monetization.enums.OrderStatus;
+import com.learne.backend.monetization.enums.OrderType;
+import com.learne.backend.monetization.enums.PaymentProvider;
 import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
+import com.learne.backend.monetization.enums.SubscriptionStatus;
+import com.learne.backend.monetization.repository.OrderRepository;
+import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.monetization.service.PlanCatalogSeeder;
 import com.learne.backend.monetization.service.PlanCatalogService;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +55,8 @@ import org.springframework.test.web.servlet.MvcResult;
 })
 class AdminPlanCatalogApiTests {
     @Autowired private UserRepository userRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private SubscriptionRepository subscriptionRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private CacheManager cacheManager;
@@ -175,6 +190,87 @@ class AdminPlanCatalogApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].reason").value("Second raise"));
+    }
+
+    @Test
+    void priceChangeLeavesExistingOrdersAndSubscriptionTermsUntouched() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+
+        Instant startsAt = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(60);
+        Instant endsAt = startsAt.plus(30, ChronoUnit.DAYS);
+        Order paidOrder = savePlanOrder(student, OrderStatus.PAID, 500_000L);
+        Subscription subscription = saveSubscription(student, paidOrder, startsAt, endsAt);
+        Order pendingOrder = savePlanOrder(student, OrderStatus.PENDING_PAYMENT, 650_000L);
+
+        updatePrice(adminToken, 250_000L, "Price change with existing orders");
+
+        Order paidAfter = orderRepository.findById(paidOrder.getId()).orElseThrow();
+        assertThat(paidAfter.getOriginalAmountVnd()).isEqualTo(500_000L);
+        assertThat(paidAfter.getDiscountAmountVnd()).isZero();
+        assertThat(paidAfter.getFinalAmountVnd()).isEqualTo(500_000L);
+
+        Order pendingAfter = orderRepository.findById(pendingOrder.getId()).orElseThrow();
+        assertThat(pendingAfter.getFinalAmountVnd()).isEqualTo(650_000L);
+
+        List<Map<String, Object>> paidItems = jdbcTemplate.queryForList(
+                "select unit_amount_vnd, total_amount_vnd from order_items where order_id = ?",
+                paidOrder.getId());
+        assertThat(paidItems).hasSize(1);
+        assertThat(((Number) paidItems.getFirst().get("unit_amount_vnd")).longValue()).isEqualTo(500_000L);
+        assertThat(((Number) paidItems.getFirst().get("total_amount_vnd")).longValue()).isEqualTo(500_000L);
+
+        List<Map<String, Object>> pendingItems = jdbcTemplate.queryForList(
+                "select unit_amount_vnd, total_amount_vnd from order_items where order_id = ?",
+                pendingOrder.getId());
+        assertThat(pendingItems).hasSize(1);
+        assertThat(((Number) pendingItems.getFirst().get("unit_amount_vnd")).longValue()).isEqualTo(650_000L);
+        assertThat(((Number) pendingItems.getFirst().get("total_amount_vnd")).longValue()).isEqualTo(650_000L);
+
+        Subscription subscriptionAfter = subscriptionRepository.findById(subscription.getId()).orElseThrow();
+        assertThat(subscriptionAfter.getStartsAt()).isEqualTo(startsAt);
+        assertThat(subscriptionAfter.getEndsAt()).isEqualTo(endsAt);
+        assertThat(subscriptionAfter.getPlanCode()).isEqualTo(PlanCode.VIP);
+        assertThat(subscriptionAfter.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+    }
+
+    private Order savePlanOrder(User student, OrderStatus status, long amountVnd) {
+        Order order = new Order();
+        order.setUser(student);
+        order.setOrderType(OrderType.PLAN_SUBSCRIPTION);
+        order.setStatus(status);
+        order.setOriginalAmountVnd(amountVnd);
+        order.setDiscountAmountVnd(0L);
+        order.setFinalAmountVnd(amountVnd);
+        order.setPaymentProvider(PaymentProvider.INTERNAL);
+        order.setExpiresAt(Instant.now().plusSeconds(900));
+        if (status == OrderStatus.PAID) {
+            order.setPaidAt(Instant.now());
+        }
+
+        OrderItem item = new OrderItem();
+        item.setProductType(OrderItemProductType.PLAN);
+        item.setPlanCode(PlanCode.VIP);
+        item.setItemNameSnapshot(PlanCode.VIP.name());
+        item.setUnitAmountVnd(amountVnd);
+        item.setQuantity(1);
+        item.setTotalAmountVnd(amountVnd);
+        order.addItem(item);
+
+        return orderRepository.save(order);
+    }
+
+    private Subscription saveSubscription(User student, Order order, Instant startsAt, Instant endsAt) {
+        Subscription subscription = new Subscription();
+        subscription.setUser(student);
+        subscription.setPlanCode(PlanCode.VIP);
+        subscription.setStatus(SubscriptionStatus.ACTIVE);
+        subscription.setSource(SubscriptionSource.PURCHASE);
+        subscription.setStartsAt(startsAt);
+        subscription.setEndsAt(endsAt);
+        subscription.setOrder(order);
+        return subscriptionRepository.save(subscription);
     }
 
     private void updatePrice(String adminToken, long priceVnd, String reason) throws Exception {

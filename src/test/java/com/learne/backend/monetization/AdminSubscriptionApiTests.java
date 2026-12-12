@@ -185,6 +185,81 @@ class AdminSubscriptionApiTests {
     }
 
     @Test
+    void contiguousSamePlanAssignmentAppendsInsteadOfOverwriting() throws Exception {
+        User student = saveUser("same-plan-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Subscription existingPro = saveAdminGrantedSubscription(student, PlanCode.PRO,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+
+        JsonNode preview = preview(student.getId(), """
+                {"planCode": "PRO", "durationDays": 30}
+                """);
+        assertThat(Instant.parse(preview.get("startsAt").asText())).isEqualTo(existingPro.getEndsAt());
+        assertThat(Instant.parse(preview.get("currentPlanEndsAt").asText())).isEqualTo(existingPro.getEndsAt());
+
+        JsonNode history = assign(student.getId(), """
+                {
+                  "planCode": "PRO",
+                  "durationDays": 30,
+                  "reason": "Extend contiguous PRO window",
+                  "timelineToken": "%s"
+                }
+                """.formatted(preview.get("timelineToken").asText()));
+
+        assertThat(history.get("currentPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(Instant.parse(history.get("currentPlan").get("endsAt").asText()))
+                .isEqualTo(existingPro.getEndsAt());
+        assertThat(history.get("nextPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(Instant.parse(history.get("nextPlan").get("startsAt").asText()))
+                .isEqualTo(existingPro.getEndsAt());
+        assertThat(history.get("subscriptions")).hasSize(2);
+
+        Subscription unchanged = subscriptionRepository.findById(existingPro.getId()).orElseThrow();
+        assertThat(unchanged.getStartsAt()).isEqualTo(existingPro.getStartsAt());
+        assertThat(unchanged.getEndsAt()).isEqualTo(existingPro.getEndsAt());
+        assertThat(unchanged.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+
+        List<Subscription> subscriptions = subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(student);
+        assertThat(subscriptions).hasSize(2);
+        Subscription appended = subscriptions.stream()
+                .filter(subscription -> !subscription.getId().equals(existingPro.getId()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(appended.getStartsAt()).isEqualTo(existingPro.getEndsAt());
+        assertThat(appended.getEndsAt()).isEqualTo(existingPro.getEndsAt().plus(30, ChronoUnit.DAYS));
+    }
+
+    @Test
+    void assignmentToNonStudentIsRejected() throws Exception {
+        User teacher = saveUser("plan-teacher@example.com", UserRole.TEACHER, AccountOrigin.ADMIN_CREATED);
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/preview", teacher.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"planCode": "PRO", "durationDays": 30}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Student not found."));
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions", teacher.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "planCode": "PRO",
+                                  "durationDays": 30,
+                                  "reason": "Grant to a non-student",
+                                  "timelineToken": "stale"
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Student not found."));
+
+        assertThat(subscriptionRepository.findByUserOrderByStartsAtDescIdDesc(teacher)).isEmpty();
+    }
+
+    @Test
     void staleTimelineTokenReturnsConflict() throws Exception {
         User student = saveUser("stale-student@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
         JsonNode preview = preview(student.getId(), """

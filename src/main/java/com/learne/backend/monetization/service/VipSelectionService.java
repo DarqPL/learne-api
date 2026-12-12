@@ -2,6 +2,7 @@ package com.learne.backend.monetization.service;
 
 import com.learne.backend.cache.CacheInvalidationService;
 import com.learne.backend.domain.auth.User;
+import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.monetization.dto.VipCourseSelectionResponse;
 import com.learne.backend.monetization.entity.Subscription;
 import com.learne.backend.monetization.entity.VipCourseSelection;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class VipSelectionService {
+    private final UserRepository userRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final VipCourseSelectionRepository vipCourseSelectionRepository;
     private final CourseRepository courseRepository;
@@ -36,12 +38,14 @@ public class VipSelectionService {
     private final QuizAttemptRepository quizAttemptRepository;
     private final CacheInvalidationService cacheInvalidationService;
 
-    public VipSelectionService(SubscriptionRepository subscriptionRepository,
+    public VipSelectionService(UserRepository userRepository,
+                                SubscriptionRepository subscriptionRepository,
                                 VipCourseSelectionRepository vipCourseSelectionRepository,
                                 CourseRepository courseRepository,
                                 LessonProgressRepository lessonProgressRepository,
                                 QuizAttemptRepository quizAttemptRepository,
                                 CacheInvalidationService cacheInvalidationService) {
+        this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.vipCourseSelectionRepository = vipCourseSelectionRepository;
         this.courseRepository = courseRepository;
@@ -68,21 +72,22 @@ public class VipSelectionService {
 
     @Transactional
     public VipCourseSelectionResponse select(User student, Long courseId, Long replaceSelectionId) {
-        Subscription subscription = requireLockedActiveVip(student);
+        User lockedStudent = lockStudent(student);
+        Subscription subscription = requireLockedActiveVip(lockedStudent);
         Course course = requireEligibleCourse(courseId);
         List<VipCourseSelection> activeSelections = activeSelections(subscription);
 
         for (VipCourseSelection selection : activeSelections) {
             if (selection.getCourse().getId().equals(course.getId())) {
-                return toResponse(student, selection);
+                return toResponse(lockedStudent, selection);
             }
         }
 
         if (replaceSelectionId != null) {
             VipCourseSelection replaced = vipCourseSelectionRepository
-                    .findByIdAndUserAndSubscriptionAndReplacedAtIsNull(replaceSelectionId, student, subscription)
+                    .findByIdAndUserAndSubscriptionAndReplacedAtIsNull(replaceSelectionId, lockedStudent, subscription)
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "VIP selection not found."));
-            if (hasLearningActivity(student, replaced.getCourse())) {
+            if (hasLearningActivity(lockedStudent, replaced.getCourse())) {
                 throw new ApiException(HttpStatus.CONFLICT,
                         "Selected course already has learning activity and cannot be changed.");
             }
@@ -103,12 +108,12 @@ public class VipSelectionService {
 
         VipCourseSelection selection = vipCourseSelectionRepository
                 .findBySubscriptionAndCourse(subscription, course)
-                .orElseGet(() -> newSelection(student, subscription, course));
+                .orElseGet(() -> newSelection(lockedStudent, subscription, course));
         selection.setLevel(level);
         selection.setReplacedAt(null);
-        VipCourseSelectionResponse response = toResponse(student, vipCourseSelectionRepository.save(selection));
-        syncContiguousSuccessors(student, subscription);
-        evictAccessCaches(student);
+        VipCourseSelectionResponse response = toResponse(lockedStudent, vipCourseSelectionRepository.save(selection));
+        syncContiguousSuccessors(lockedStudent, subscription);
+        evictAccessCaches(lockedStudent);
         return response;
     }
 
@@ -181,18 +186,28 @@ public class VipSelectionService {
 
     @Transactional
     public void remove(User student, Long selectionId) {
-        Subscription subscription = requireLockedActiveVip(student);
+        User lockedStudent = lockStudent(student);
+        Subscription subscription = requireLockedActiveVip(lockedStudent);
         VipCourseSelection selection = vipCourseSelectionRepository
-                .findByIdAndUserAndSubscriptionAndReplacedAtIsNull(selectionId, student, subscription)
+                .findByIdAndUserAndSubscriptionAndReplacedAtIsNull(selectionId, lockedStudent, subscription)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "VIP selection not found."));
-        if (hasLearningActivity(student, selection.getCourse())) {
+        if (hasLearningActivity(lockedStudent, selection.getCourse())) {
             throw new ApiException(HttpStatus.CONFLICT,
                     "Selected course already has learning activity and cannot be changed.");
         }
         selection.setReplacedAt(Instant.now());
         vipCourseSelectionRepository.save(selection);
-        syncContiguousSuccessors(student, subscription);
-        evictAccessCaches(student);
+        syncContiguousSuccessors(lockedStudent, subscription);
+        evictAccessCaches(lockedStudent);
+    }
+
+    /**
+     * Serializes selection mutations with plan writers (Admin assignment, purchase settlement, early upgrade),
+     * which all lock the student row before touching subscriptions and inherited selections.
+     */
+    private User lockStudent(User student) {
+        return userRepository.findByIdForUpdate(student.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Student not found."));
     }
 
     private Subscription requireLockedActiveVip(User student) {
