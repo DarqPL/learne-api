@@ -23,12 +23,15 @@ import com.learne.backend.monetization.repository.OrderRepository;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.shared.api.ApiException;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderPaymentSettlementService {
+    private static final long PLAN_DURATION_SECONDS = 30L * 24 * 60 * 60;
+
     private final OrderRepository orderRepository;
     private final CourseEntitlementRepository courseEntitlementRepository;
     private final UserRepository userRepository;
@@ -201,25 +204,52 @@ public class OrderPaymentSettlementService {
     }
 
     private void createSubscription(Order order, Instant paidAt) {
-        Instant timelineEnd = planTimelineService.timelineEnd(
-                planTimelineService.activeAndUpcoming(order.getUser(), paidAt), paidAt);
+        List<Subscription> timeline = planTimelineService.activeAndUpcoming(order.getUser(), paidAt);
+        Instant timelineEnd = planTimelineService.timelineEnd(timeline, paidAt);
         Instant normalStart = timelineEnd == null ? paidAt : timelineEnd;
+        Instant normalEnd = normalStart.plusSeconds(PLAN_DURATION_SECONDS);
+        boolean earlyUpgrade = order.isUpgradeNow()
+                && order.getItems().stream().anyMatch(item -> item.getPlanCode() == PlanCode.PRO)
+                && planTimelineService.canUpgradeVipToPro(timeline, paidAt);
+        if (earlyUpgrade) {
+            cancelActiveVip(timeline, order, paidAt);
+        }
         for (OrderItem item : order.getItems()) {
             if (item.getPlanCode() == null) {
                 continue;
             }
+            boolean activateEarly = earlyUpgrade && item.getPlanCode() == PlanCode.PRO;
             Subscription subscription = new Subscription();
             subscription.setUser(order.getUser());
             subscription.setPlanCode(item.getPlanCode());
             subscription.setStatus(SubscriptionStatus.ACTIVE);
             subscription.setSource(SubscriptionSource.PURCHASE);
-            subscription.setStartsAt(normalStart);
-            subscription.setEndsAt(normalStart.plusSeconds(30L * 24 * 60 * 60));
+            if (activateEarly) {
+                subscription.setStartsAt(paidAt);
+                subscription.setEndsAt(paidAt.plusSeconds(PLAN_DURATION_SECONDS));
+                subscription.setOriginalStartsAt(normalStart);
+                subscription.setOriginalEndsAt(normalEnd);
+                subscription.setActivatedEarlyAt(paidAt);
+                subscription.setActivatedEarlyBy(order.getUser());
+            } else {
+                subscription.setStartsAt(normalStart);
+                subscription.setEndsAt(normalEnd);
+            }
             subscription.setOrder(order);
             Subscription saved = subscriptionRepository.save(subscription);
             if (item.getPlanCode() == PlanCode.VIP) {
                 vipSelectionService.initializeSelectionsForNewWindow(order.getUser(), saved);
             }
         }
+    }
+
+    private void cancelActiveVip(List<Subscription> timeline, Order order, Instant paidAt) {
+        planTimelineService.singleActivePurchasedVip(timeline, paidAt).ifPresent(vip -> {
+            vip.setStatus(SubscriptionStatus.CANCELLED);
+            vip.setCancelledBy(order.getUser());
+            vip.setCancelledAt(paidAt);
+            vip.setCancelReason("Upgraded to PRO immediately.");
+            subscriptionRepository.save(vip);
+        });
     }
 }

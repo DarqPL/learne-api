@@ -11,7 +11,6 @@ import com.learne.backend.monetization.enums.OrderStatus;
 import com.learne.backend.monetization.enums.OrderType;
 import com.learne.backend.monetization.enums.PaymentProvider;
 import com.learne.backend.monetization.enums.PlanCode;
-import com.learne.backend.monetization.enums.SubscriptionSource;
 import com.learne.backend.monetization.repository.OrderRepository;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
 import com.learne.backend.shared.api.ApiException;
@@ -232,12 +231,7 @@ public class CheckoutService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Early upgrade is only available for PRO.");
         }
         List<Subscription> timeline = subscriptionRepository.findActiveOrUpcomingByUser(student, now);
-        List<Subscription> active = planTimelineService.active(timeline, now);
-        List<Subscription> upcoming = planTimelineService.upcoming(timeline, now);
-        if (active.size() != 1
-                || active.get(0).getPlanCode() != PlanCode.VIP
-                || active.get(0).getSource() != SubscriptionSource.PURCHASE
-                || !upcoming.isEmpty()) {
+        if (!planTimelineService.canUpgradeVipToPro(timeline, now)) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Early upgrade requires exactly one active purchased VIP and no other active or upcoming plan.");
         }

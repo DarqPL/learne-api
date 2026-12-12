@@ -794,6 +794,187 @@ class PlanSubscriptionApiTests {
                 Integer.class)).isZero();
     }
 
+    @Test
+    void upgradeNowCancelsPurchasedVipAtSettlement() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        Subscription vip = saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+
+        MvcResult checkoutResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long orderId = objectMapper.readTree(checkoutResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(orderId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        Instant paidAt = paidAtFor(orderId);
+        Subscription purchasedPro = subscriptionForOrder(student, PlanCode.PRO, orderId);
+        assertThat(purchasedPro.getSource()).isEqualTo(SubscriptionSource.PURCHASE);
+        assertThat(purchasedPro.getStartsAt()).isEqualTo(paidAt);
+        assertThat(purchasedPro.getEndsAt()).isEqualTo(paidAt.plus(30, ChronoUnit.DAYS));
+        assertThat(purchasedPro.getOriginalStartsAt()).isEqualTo(vipEndsAt);
+        assertThat(purchasedPro.getOriginalEndsAt()).isEqualTo(vipEndsAt.plus(30, ChronoUnit.DAYS));
+        assertThat(purchasedPro.getActivatedEarlyAt()).isEqualTo(paidAt);
+        assertThat(purchasedPro.getActivatedEarlyBy().getId()).isEqualTo(student.getId());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select status from subscriptions where id = ?",
+                String.class,
+                vip.getId())).isEqualTo("CANCELLED");
+        assertThat(jdbcTemplate.queryForObject(
+                "select cancelled_by from subscriptions where id = ?",
+                Long.class,
+                vip.getId())).isEqualTo(student.getId());
+        assertThat(jdbcTemplate.queryForObject(
+                "select cancelled_at from subscriptions where id = ?",
+                java.time.OffsetDateTime.class,
+                vip.getId()).toInstant()).isEqualTo(paidAt);
+        assertThat(jdbcTemplate.queryForObject(
+                "select cancel_reason from subscriptions where id = ?",
+                String.class,
+                vip.getId())).isEqualTo("Upgraded to PRO immediately.");
+    }
+
+    @Test
+    void upgradeNowFallsBackWhenTimelineChanged() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        Subscription vip = saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+
+        MvcResult checkoutResult = mockMvc.perform(post("/api/student/checkout/plans/PRO")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "upgradeNow": true }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long orderId = objectMapper.readTree(checkoutResult.getResponse().getContentAsString()).get("id").asLong();
+
+        Subscription extraUpcoming = saveSubscription(
+                student,
+                PlanCode.PRO_PLUS,
+                vipEndsAt,
+                vipEndsAt.plus(30, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(orderId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        Subscription purchasedPro = subscriptionForOrder(student, PlanCode.PRO, orderId);
+        assertThat(purchasedPro.getSource()).isEqualTo(SubscriptionSource.PURCHASE);
+        assertThat(purchasedPro.getStartsAt()).isEqualTo(extraUpcoming.getEndsAt());
+        assertThat(purchasedPro.getEndsAt()).isEqualTo(extraUpcoming.getEndsAt().plus(30, ChronoUnit.DAYS));
+        assertThat(purchasedPro.getOriginalStartsAt()).isNull();
+        assertThat(purchasedPro.getOriginalEndsAt()).isNull();
+        assertThat(purchasedPro.getActivatedEarlyAt()).isNull();
+
+        Subscription unchangedVip = subscriptionRepository.findById(vip.getId()).orElseThrow();
+        assertThat(unchangedVip.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedVip.getEndsAt()).isEqualTo(vipEndsAt);
+    }
+
+    @Test
+    void studentSummaryExposesActiveUpcomingAndUpgradeOffer() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        Subscription vip = saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+        Subscription queuedPro = saveSubscription(
+                student,
+                PlanCode.PRO,
+                vipEndsAt,
+                vipEndsAt.plus(30, ChronoUnit.DAYS));
+
+        MvcResult result = mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planCode").value("VIP"))
+                .andExpect(jsonPath("$.activePlans", hasSize(1)))
+                .andExpect(jsonPath("$.activePlans[0].planCode").value("VIP"))
+                .andExpect(jsonPath("$.upcomingPlans", hasSize(1)))
+                .andExpect(jsonPath("$.upcomingPlans[0].planCode").value("PRO"))
+                .andExpect(jsonPath("$.canUpgradeVipToProOnCheckout").value(false))
+                .andExpect(jsonPath("$.upgradeOffer.subscriptionId").value(queuedPro.getId()))
+                .andExpect(jsonPath("$.upgradeOffer.targetPlanCode").value("PRO"))
+                .andReturn();
+        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+
+        assertThat(Instant.parse(body.get("activePlans").get(0).get("startsAt").asText()))
+                .isEqualTo(vip.getStartsAt());
+        assertThat(Instant.parse(body.get("activePlans").get(0).get("endsAt").asText()))
+                .isEqualTo(vipEndsAt);
+        assertThat(Instant.parse(body.get("upcomingPlans").get(0).get("startsAt").asText()))
+                .isEqualTo(queuedPro.getStartsAt());
+        assertThat(Instant.parse(body.get("upcomingPlans").get(0).get("endsAt").asText()))
+                .isEqualTo(queuedPro.getEndsAt());
+        assertThat(Instant.parse(body.get("timelineEnd").asText())).isEqualTo(queuedPro.getEndsAt());
+
+        JsonNode offer = body.get("upgradeOffer");
+        assertThat(offer.get("subscriptionId").asLong()).isEqualTo(queuedPro.getId());
+        assertThat(offer.get("targetPlanCode").asText()).isEqualTo("PRO");
+        assertThat(Instant.parse(offer.get("targetStartsAt").asText())).isEqualTo(queuedPro.getStartsAt());
+        assertThat(Instant.parse(offer.get("targetEndsAt").asText())).isEqualTo(queuedPro.getEndsAt());
+        assertThat(Instant.parse(offer.get("currentPlanEndsAt").asText())).isEqualTo(vipEndsAt);
+        Instant newStartsAt = Instant.parse(offer.get("newStartsAt").asText());
+        Instant newEndsAt = Instant.parse(offer.get("newEndsAt").asText());
+        assertThat(newEndsAt).isEqualTo(newStartsAt.plus(30, ChronoUnit.DAYS));
+    }
+
+    @Test
+    void studentSummaryOffersCheckoutUpgradeForPurchasedVipOnly() throws Exception {
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant vipEndsAt = now.plus(10, ChronoUnit.DAYS);
+        saveSubscription(student, PlanCode.VIP, now.minus(1, ChronoUnit.DAYS), vipEndsAt);
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.canUpgradeVipToProOnCheckout").value(true))
+                .andExpect(jsonPath("$.upgradeOffer").value(nullValue()))
+                .andExpect(jsonPath("$.activePlans", hasSize(1)))
+                .andExpect(jsonPath("$.activePlans[0].planCode").value("VIP"))
+                .andExpect(jsonPath("$.upcomingPlans", hasSize(0)))
+                .andExpect(jsonPath("$.timelineEnd").value(vipEndsAt.toString()));
+
+        User grantedStudent = saveUser("granted-student@example.com", UserRole.STUDENT);
+        String grantedStudentToken = loginAndGetAccessToken(grantedStudent.getEmail());
+        Subscription grantedVip = saveSubscription(
+                grantedStudent,
+                PlanCode.VIP,
+                now.minus(1, ChronoUnit.DAYS),
+                vipEndsAt);
+        grantedVip.setSource(SubscriptionSource.ADMIN_GRANT);
+        grantedVip.setOrder(null);
+        subscriptionRepository.saveAndFlush(grantedVip);
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + grantedStudentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.canUpgradeVipToProOnCheckout").value(false))
+                .andExpect(jsonPath("$.upgradeOffer").value(nullValue()));
+    }
+
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
     @ActiveProfiles("test")
@@ -950,6 +1131,13 @@ class PlanSubscriptionApiTests {
                   "teacherIds": []
                 }
                 """.formatted(code, now.minusSeconds(86_400), now.plusSeconds(86_400), productScope);
+    }
+
+    private Instant paidAtFor(long orderId) {
+        return jdbcTemplate.queryForObject(
+                "select paid_at from orders where id = ?",
+                java.time.OffsetDateTime.class,
+                orderId).toInstant();
     }
 
     private User saveUser(String email, UserRole role) {

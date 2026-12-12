@@ -3,6 +3,7 @@ package com.learne.backend.monetization.service;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.monetization.entity.Subscription;
 import com.learne.backend.monetization.enums.PlanCode;
+import com.learne.backend.monetization.enums.SubscriptionSource;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
 import java.nio.charset.StandardCharsets;
@@ -60,6 +61,23 @@ public class PlanTimelineService {
                 .comparing(Subscription::getStartsAt)
                 .thenComparing(Subscription::getId);
         return upcoming(rows, now).stream().min(earliest);
+    }
+
+    public Optional<Subscription> singleActivePurchasedVip(List<Subscription> rows, Instant now) {
+        List<Subscription> active = active(rows, now);
+        if (active.size() != 1) {
+            return Optional.empty();
+        }
+        Subscription candidate = active.get(0);
+        if (candidate.getPlanCode() != PlanCode.VIP
+                || candidate.getSource() != SubscriptionSource.PURCHASE) {
+            return Optional.empty();
+        }
+        return Optional.of(candidate);
+    }
+
+    public boolean canUpgradeVipToPro(List<Subscription> rows, Instant now) {
+        return singleActivePurchasedVip(rows, now).isPresent() && upcoming(rows, now).isEmpty();
     }
 
     public Instant timelineEnd(List<Subscription> rows, Instant now) {
