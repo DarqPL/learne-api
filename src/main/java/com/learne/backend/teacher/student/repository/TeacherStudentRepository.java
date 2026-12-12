@@ -16,8 +16,7 @@ public interface TeacherStudentRepository extends JpaRepository<User, Long> {
             select student from User student
             where student.role = com.learne.backend.domain.auth.UserRole.STUDENT
               and student.ownerTeacher.id = :teacherId
-              and (:q is null
-                   or lower(student.fullName) like concat('%', :q, '%') escape '!'
+              and (lower(student.fullName) like concat('%', :q, '%') escape '!'
                    or lower(student.email) like concat('%', :q, '%') escape '!')
             order by student.createdAt desc, student.id desc
             """)
