@@ -186,9 +186,9 @@ public class TeacherStudentService {
     }
 
     private static String normalizeQuery(String q) {
-        if (q == null) return null;
+        // Never pass a null LIKE operand: PostgreSQL cannot infer its type and fails the query.
+        if (q == null) return "";
         String trimmed = q.trim();
-        if (trimmed.isEmpty()) return null;
         if (trimmed.length() > MAX_QUERY_LENGTH) trimmed = trimmed.substring(0, MAX_QUERY_LENGTH);
         return escapeLike(trimmed.toLowerCase(Locale.ROOT));
     }
