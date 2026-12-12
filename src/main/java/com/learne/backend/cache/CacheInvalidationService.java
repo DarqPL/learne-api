@@ -61,6 +61,10 @@ public class CacheInvalidationService {
         });
     }
 
+    public void evictPlanCatalog() {
+        afterCommit(() -> clear(CacheNames.PLAN_CATALOG));
+    }
+
     public void evictGlobalCourseCatalog() {
         afterCommit(() -> {
             clear(CacheNames.STUDENT_CATALOG);

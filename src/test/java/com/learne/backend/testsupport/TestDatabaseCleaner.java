@@ -58,6 +58,8 @@ public final class TestDatabaseCleaner {
             "delete from password_reset_tokens",
             "delete from registration_otps",
             "delete from refresh_tokens",
+            "delete from plan_price_history",
+            "delete from plan_catalog",
             "delete from users"
     };
 

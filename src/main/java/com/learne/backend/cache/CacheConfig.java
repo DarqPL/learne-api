@@ -49,6 +49,7 @@ public class CacheConfig {
         configurations.put(CacheNames.LEADERBOARD, defaults.entryTtl(properties.ttl().leaderboard()));
         configurations.put(CacheNames.TEACHER_PUBLIC, defaults.entryTtl(properties.ttl().teacherPublic()));
         configurations.put(CacheNames.COURSE_ACCESS, defaults.entryTtl(properties.ttl().courseAccess()));
+        configurations.put(CacheNames.PLAN_CATALOG, defaults.entryTtl(properties.ttl().planCatalog()));
 
         // CacheInvalidationService handles after-commit eviction explicitly; keep the manager non-transaction-aware
         // to avoid deferring invalidations twice.
@@ -92,7 +93,8 @@ public class CacheConfig {
                 CacheNames.ADMIN_DASHBOARD,
                 CacheNames.LEADERBOARD,
                 CacheNames.TEACHER_PUBLIC,
-                CacheNames.COURSE_ACCESS));
+                CacheNames.COURSE_ACCESS,
+                CacheNames.PLAN_CATALOG));
         return cacheManager;
     }
 
