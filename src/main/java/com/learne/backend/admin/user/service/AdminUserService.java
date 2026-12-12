@@ -6,6 +6,7 @@ import com.learne.backend.admin.user.dto.AdminStudentEnrollmentResponse;
 import com.learne.backend.admin.user.dto.AdminStudentGrammarCheckResponse;
 import com.learne.backend.admin.user.dto.AdminStudentQuizAttemptResponse;
 import com.learne.backend.admin.user.dto.AdminStudentSummaryResponse;
+import com.learne.backend.admin.user.dto.AdminStudentSummaryRow;
 import com.learne.backend.admin.user.dto.AdminTeacherResponse;
 import com.learne.backend.admin.user.dto.CreateTeacherRequest;
 import com.learne.backend.ai.grammar.repository.GrammarCheckRepository;
@@ -17,6 +18,11 @@ import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
 import com.learne.backend.domain.auth.UserRole;
+import com.learne.backend.monetization.dto.AdminStudentPlanHistoryResponse;
+import com.learne.backend.monetization.entity.Subscription;
+import com.learne.backend.monetization.repository.SubscriptionRepository;
+import com.learne.backend.monetization.service.AdminSubscriptionService;
+import com.learne.backend.monetization.service.PlanTimelineService;
 import com.learne.backend.shared.api.ApiException;
 import com.learne.backend.shared.pagination.NumberedPageResponse;
 import com.learne.backend.student.learning.dto.StudentStatsResponse;
@@ -26,8 +32,12 @@ import com.learne.backend.student.learning.repository.QuizAttemptRepository;
 import com.learne.backend.student.learning.repository.UserStatsRepository;
 import com.learne.backend.teacher.profile.repository.TeacherProfileRepository;
 import com.learne.backend.teacher.student.service.StudentInvitationCancellationService;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,6 +63,10 @@ public class AdminUserService {
     private final CacheInvalidationService cacheInvalidationService;
     private final TeacherInvitationService invitations;
     private final StudentInvitationCancellationService invitationCancellations;
+    private final SubscriptionRepository subscriptionRepository;
+    private final PlanTimelineService planTimelineService;
+    private final AdminSubscriptionService adminSubscriptionService;
+    private final Clock clock;
 
     public AdminUserService(
             UserRepository userRepository,
@@ -67,7 +81,11 @@ public class AdminUserService {
             GrammarCheckRepository grammarCheckRepository,
             AiConversationRepository aiConversationRepository,
             CacheInvalidationService cacheInvalidationService, TeacherInvitationService invitations,
-            StudentInvitationCancellationService invitationCancellations) {
+            StudentInvitationCancellationService invitationCancellations,
+            SubscriptionRepository subscriptionRepository,
+            PlanTimelineService planTimelineService,
+            AdminSubscriptionService adminSubscriptionService,
+            Clock clock) {
         this.invitations = invitations;
         this.invitationCancellations = invitationCancellations;
         this.userRepository = userRepository;
@@ -82,6 +100,10 @@ public class AdminUserService {
         this.grammarCheckRepository = grammarCheckRepository;
         this.aiConversationRepository = aiConversationRepository;
         this.cacheInvalidationService = cacheInvalidationService;
+        this.subscriptionRepository = subscriptionRepository;
+        this.planTimelineService = planTimelineService;
+        this.adminSubscriptionService = adminSubscriptionService;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -100,8 +122,42 @@ public class AdminUserService {
     public NumberedPageResponse<AdminStudentSummaryResponse> listStudents(int page, int size) {
         var result = userRepository.findStudentSummaries(
                 UserRole.STUDENT, LessonProgressStatus.COMPLETED, PageRequest.of(page, size));
-        return new NumberedPageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
+        List<AdminStudentSummaryRow> rows = result.getContent();
+        Instant now = Instant.now(clock);
+        Map<Long, List<Subscription>> subscriptionsByUser = rows.isEmpty()
+                ? Map.of()
+                : subscriptionRepository.findActiveOrUpcomingByUserIdIn(
+                                rows.stream().map(AdminStudentSummaryRow::userId).toList(), now)
+                        .stream()
+                        .collect(Collectors.groupingBy(subscription -> subscription.getUser().getId()));
+        List<AdminStudentSummaryResponse> content = rows.stream()
+                .map(row -> toSummaryResponse(row, subscriptionsByUser.getOrDefault(row.userId(), List.of()), now))
+                .toList();
+        return new NumberedPageResponse<>(content, result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
+    }
+
+    private AdminStudentSummaryResponse toSummaryResponse(AdminStudentSummaryRow row,
+                                                          List<Subscription> subscriptions,
+                                                          Instant now) {
+        Subscription currentPlan = planTimelineService.currentPlan(subscriptions, now).orElse(null);
+        Subscription nextPlan = planTimelineService.nextPlan(subscriptions, now).orElse(null);
+        return new AdminStudentSummaryResponse(
+                row.userId(),
+                row.fullName(),
+                row.email(),
+                row.locked(),
+                row.mustChangePassword(),
+                row.totalXp(),
+                row.currentStreakDays(),
+                row.longestStreakDays(),
+                row.lastActivityDate(),
+                row.enrollmentCount(),
+                row.completedLessonCount(),
+                currentPlan == null ? null : currentPlan.getPlanCode(),
+                currentPlan == null ? null : currentPlan.getEndsAt(),
+                nextPlan == null ? null : nextPlan.getPlanCode(),
+                nextPlan == null ? null : nextPlan.getStartsAt());
     }
 
     @Transactional(readOnly = true)
@@ -112,6 +168,7 @@ public class AdminUserService {
                 .map(StudentStatsResponse::from)
                 .orElseGet(this::emptyStats);
         PageRequest recentLimit = PageRequest.of(0, 5);
+        AdminStudentPlanHistoryResponse planHistory = adminSubscriptionService.history(userId);
 
         return new AdminStudentDetailResponse(
                 student.getId(),
@@ -151,7 +208,11 @@ public class AdminUserService {
                                 conversation.getTitle(),
                                 conversation.getPracticeType(),
                                 conversation.getUpdatedAt()))
-                        .toList());
+                        .toList(),
+                student.getAccountOrigin() == AccountOrigin.TEACHER_CREATED,
+                planHistory.currentPlan(),
+                planHistory.nextPlan(),
+                planHistory.subscriptions());
     }
 
     @Transactional

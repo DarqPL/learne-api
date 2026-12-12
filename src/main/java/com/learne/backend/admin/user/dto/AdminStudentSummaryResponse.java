@@ -1,5 +1,7 @@
 package com.learne.backend.admin.user.dto;
 
+import com.learne.backend.monetization.enums.PlanCode;
+import java.time.Instant;
 import java.time.LocalDate;
 
 public record AdminStudentSummaryResponse(
@@ -13,5 +15,9 @@ public record AdminStudentSummaryResponse(
         int longestStreakDays,
         LocalDate lastActivityDate,
         long enrollmentCount,
-        long completedLessonCount) {
+        long completedLessonCount,
+        PlanCode planCode,
+        Instant planEndsAt,
+        PlanCode nextPlanCode,
+        Instant nextPlanStartsAt) {
 }
