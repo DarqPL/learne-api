@@ -8,14 +8,16 @@ public record VipCourseSelectionResponse(
         Long courseId,
         String courseName,
         String level,
-        Instant selectedAt
+        Instant selectedAt,
+        boolean canChange
 ) {
-    public static VipCourseSelectionResponse from(VipCourseSelection selection) {
+    public static VipCourseSelectionResponse from(VipCourseSelection selection, boolean canChange) {
         return new VipCourseSelectionResponse(
                 selection.getId(),
                 selection.getCourse().getId(),
                 selection.getCourse().getName(),
                 selection.getLevel(),
-                selection.getSelectedAt());
+                selection.getSelectedAt(),
+                canChange);
     }
 }

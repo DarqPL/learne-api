@@ -1,5 +1,7 @@
 package com.learne.backend.monetization;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,6 +22,13 @@ import com.learne.backend.monetization.enums.PlanCode;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
 import com.learne.backend.monetization.repository.OrderRepository;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
+import com.learne.backend.student.learning.entity.CourseEnrollment;
+import com.learne.backend.student.learning.entity.QuizAttempt;
+import com.learne.backend.student.learning.enums.QuizAttemptStatus;
+import com.learne.backend.student.learning.repository.CourseEnrollmentRepository;
+import com.learne.backend.student.learning.repository.QuizAttemptRepository;
+import com.learne.backend.teacher.content.entity.Lesson;
+import com.learne.backend.teacher.content.repository.LessonRepository;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import com.learne.backend.teacher.content.enrichment.CourseKnowledgePointClient;
 import com.learne.backend.teacher.content.enrichment.CourseKnowledgePointRequest;
@@ -52,6 +61,9 @@ class VipSelectionApiTests extends com.learne.backend.testsupport.SubmissionHttp
     @Autowired private MockMvc mockMvc;
     @Autowired private OrderRepository orderRepository;
     @Autowired private SubscriptionRepository subscriptionRepository;
+    @Autowired private CourseEnrollmentRepository courseEnrollmentRepository;
+    @Autowired private LessonRepository lessonRepository;
+    @Autowired private QuizAttemptRepository quizAttemptRepository;
     @MockitoBean private CourseKnowledgePointClient courseKnowledgePointClient;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -174,6 +186,158 @@ class VipSelectionApiTests extends com.learne.backend.testsupport.SubmissionHttp
     }
 
     @Test
+    void vipSelectionCanBeRemovedBeforeLearningActivity() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        saveSubscription(student, PlanCode.VIP);
+        long courseId = createApprovedPaidCourse(teacherToken, adminToken, "English A2 Premium", "A2", 300000L);
+        long selectionId = selectVipCourse(studentToken, courseId);
+
+        mockMvc.perform(delete("/api/student/vip/selections/%d".formatted(selectionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("VIP selection removed."));
+
+        mockMvc.perform(get("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void vipSelectionCannotBeRemovedAfterLessonStarts() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        saveSubscription(student, PlanCode.VIP);
+        CourseFixture fixture = createCourseFixture(teacherToken, adminToken, "English A2 Premium", "A2", 300000L);
+        long selectionId = selectVipCourse(studentToken, fixture.courseId());
+        long enrollmentId = enroll(studentToken, fixture.courseId());
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/start"
+                        .formatted(enrollmentId, fixture.lessonId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/student/vip/selections/%d".formatted(selectionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "Selected course already has learning activity and cannot be changed."));
+
+        mockMvc.perform(get("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].canChange").value(false));
+    }
+
+    @Test
+    void vipSelectionReplacementFreesOldSlotAndOpensNewCourse() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        saveSubscription(student, PlanCode.VIP);
+        CourseFixture first = createCourseFixture(teacherToken, adminToken, "English A2 Premium 1", "A2", 300000L);
+        CourseFixture second = createCourseFixture(teacherToken, adminToken, "English A2 Premium 2", "A2", 300000L);
+        long firstSelectionId = selectVipCourse(studentToken, first.courseId());
+
+        mockMvc.perform(post("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"courseId":%d,"replaceSelectionId":%d}
+                                """.formatted(second.courseId(), firstSelectionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courseId").value(second.courseId()));
+
+        mockMvc.perform(get("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].courseId").value(second.courseId()));
+
+        mockMvc.perform(post("/api/student/courses/%d/enroll".formatted(first.courseId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/student/courses/%d/enroll".formatted(second.courseId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void vipSelectionReplacementRejectsAnotherUsersSelection() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User firstStudent = saveUser("first@example.com", UserRole.STUDENT);
+        User secondStudent = saveUser("second@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String firstToken = loginAndGetAccessToken(firstStudent.getEmail());
+        String secondToken = loginAndGetAccessToken(secondStudent.getEmail());
+        saveSubscription(firstStudent, PlanCode.VIP);
+        saveSubscription(secondStudent, PlanCode.VIP);
+        CourseFixture first = createCourseFixture(teacherToken, adminToken, "English A2 Premium 1", "A2", 300000L);
+        CourseFixture second = createCourseFixture(teacherToken, adminToken, "English A2 Premium 2", "A2", 300000L);
+        long firstSelectionId = selectVipCourse(firstToken, first.courseId());
+
+        mockMvc.perform(post("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + secondToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"courseId":%d,"replaceSelectionId":%d}
+                                """.formatted(second.courseId(), firstSelectionId)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void vipSelectionReplacementRejectsCourseWithQuizActivity() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        saveSubscription(student, PlanCode.VIP);
+        CourseFixture first = createCourseFixture(teacherToken, adminToken, "English A2 Premium 1", "A2", 300000L);
+        CourseFixture second = createCourseFixture(teacherToken, adminToken, "English A2 Premium 2", "A2", 300000L);
+        long firstSelectionId = selectVipCourse(studentToken, first.courseId());
+        long enrollmentId = enroll(studentToken, first.courseId());
+
+        CourseEnrollment enrollment = courseEnrollmentRepository.findById(enrollmentId).orElseThrow();
+        Lesson lesson = lessonRepository.findById(first.lessonId()).orElseThrow();
+        QuizAttempt attempt = new QuizAttempt();
+        attempt.setUser(student);
+        attempt.setCourseEnrollment(enrollment);
+        attempt.setLesson(lesson);
+        attempt.setStatus(QuizAttemptStatus.SUBMITTED);
+        attempt.setScorePercent(80);
+        attempt.setEarnedXp(10);
+        attempt.setPassed(true);
+        quizAttemptRepository.save(attempt);
+
+        mockMvc.perform(post("/api/student/vip/selections")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"courseId":%d,"replaceSelectionId":%d}
+                                """.formatted(second.courseId(), firstSelectionId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "Selected course already has learning activity and cannot be changed."));
+    }
+
+    @Test
     void vipSelectionRequiresCourseId() throws Exception {
         User student = saveUser("student@example.com", UserRole.STUDENT);
         String studentToken = loginAndGetAccessToken(student.getEmail());
@@ -194,23 +358,41 @@ class VipSelectionApiTests extends com.learne.backend.testsupport.SubmissionHttp
                 .andExpect(jsonPath("$.message").value("courseId is required."));
     }
 
-    private void selectVipCourse(String studentToken, long courseId) throws Exception {
-        mockMvc.perform(post("/api/student/vip/selections")
+    private long selectVipCourse(String studentToken, long courseId) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/student/vip/selections")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"courseId\":%d}".formatted(courseId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.courseId").value(courseId));
+                .andExpect(jsonPath("$.courseId").value(courseId))
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    private long enroll(String studentToken, long courseId) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/student/courses/%d/enroll".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
     }
 
     private long createApprovedPaidCourse(String teacherToken, String adminToken, String name, String level,
                                           long proposedPriceAmountVnd) throws Exception {
+        return createCourseFixture(teacherToken, adminToken, name, level, proposedPriceAmountVnd).courseId();
+    }
+
+    private CourseFixture createCourseFixture(String teacherToken, String adminToken, String name, String level,
+                                               long proposedPriceAmountVnd) throws Exception {
         long courseId = createCourse(teacherToken, name, level, proposedPriceAmountVnd);
         long topicId = createTopic(teacherToken, courseId);
         long lessonId = createLesson(teacherToken, topicId);
         createMultipleChoiceQuestion(teacherToken, lessonId);
         approveCourse(teacherToken, adminToken, courseId);
-        return courseId;
+        return new CourseFixture(courseId, lessonId);
+    }
+
+    private record CourseFixture(long courseId, long lessonId) {
     }
 
     private long createCourse(String teacherToken, String name, String level, long proposedPriceAmountVnd) throws Exception {

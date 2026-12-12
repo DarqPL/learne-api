@@ -3,6 +3,7 @@ package com.learne.backend.student.learning.repository;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.student.learning.entity.QuizAttempt;
 import com.learne.backend.student.learning.enums.QuizAttemptStatus;
+import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.entity.Lesson;
 import java.time.Instant;
 import java.util.List;
@@ -15,6 +16,13 @@ import org.springframework.data.repository.query.Param;
 public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> {
     boolean existsByUserAndLessonAndPassedTrue(User user, Lesson lesson);
     Optional<QuizAttempt> findByIdAndUser(Long id, User user);
+
+    @Query("""
+            select count(attempt) from QuizAttempt attempt
+            where attempt.user = :user
+              and attempt.courseEnrollment.course = :course
+            """)
+    long countByUserAndCourse(@Param("user") User user, @Param("course") Course course);
 
     @Query("""
             select max(attempt.scorePercent) from QuizAttempt attempt

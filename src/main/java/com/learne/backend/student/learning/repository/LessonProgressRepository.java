@@ -4,6 +4,7 @@ import com.learne.backend.domain.auth.User;
 import com.learne.backend.student.learning.entity.CourseEnrollment;
 import com.learne.backend.student.learning.entity.LessonProgress;
 import com.learne.backend.student.learning.enums.LessonProgressStatus;
+import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.entity.Lesson;
 import java.time.Instant;
 import java.util.List;
@@ -16,6 +17,14 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
     List<LessonProgress> findByCourseEnrollment(CourseEnrollment courseEnrollment);
     Optional<LessonProgress> findByCourseEnrollmentAndLesson(CourseEnrollment courseEnrollment, Lesson lesson);
     long countByUserAndStatus(User user, LessonProgressStatus status);
+
+    @Query("""
+            select count(progress) from LessonProgress progress
+            where progress.user = :user
+              and progress.courseEnrollment.course = :course
+              and (progress.startedAt is not null or progress.completedAt is not null)
+            """)
+    long countLearningActivityByUserAndCourse(@Param("user") User user, @Param("course") Course course);
 
     @Query("""
             select progress from LessonProgress progress
