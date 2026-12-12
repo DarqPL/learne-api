@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.learne.backend.cache.CacheKeySupport;
+import com.learne.backend.cache.CacheNames;
 import com.learne.backend.domain.auth.AccountOrigin;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
@@ -257,6 +259,188 @@ class AdminSubscriptionApiTests {
                 {"planCode": "VIP", "durationDays": 30}
                 """);
         assertThat(otherPlanPreview.get("pendingSamePlanOrderCount").asLong()).isZero();
+    }
+
+    @Test
+    void cancelOwnAdminGrant() throws Exception {
+        User student = saveUser("cancel-own@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Subscription pro = saveAdminGrantedSubscription(student, PlanCode.PRO,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        Subscription upcomingVip = saveAdminGrantedSubscription(student, PlanCode.VIP,
+                now.plus(10, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS));
+
+        cacheManager.getCache(CacheNames.COURSE_ACCESS)
+                .put(CacheKeySupport.courseAccess(student.getId()), "stale-access");
+        cacheManager.getCache(CacheNames.STUDENT_DASHBOARD)
+                .put(CacheKeySupport.studentDashboard(student.getId()), "stale-dashboard");
+        cacheManager.getCache(CacheNames.ADMIN_DASHBOARD)
+                .put(CacheKeySupport.adminDashboard(), "stale-admin-dashboard");
+
+        JsonNode history = cancel(student.getId(), pro.getId(), """
+                {"reason": "Student requested removal"}
+                """);
+
+        assertThat(history.get("currentPlan").isNull()).isTrue();
+        assertThat(history.get("nextPlan").get("planCode").asText()).isEqualTo("VIP");
+        assertThat(Instant.parse(history.get("nextPlan").get("startsAt").asText()))
+                .isEqualTo(upcomingVip.getStartsAt());
+
+        JsonNode cancelled = findSubscription(history, pro.getId());
+        assertThat(cancelled.get("state").asText()).isEqualTo("CANCELLED");
+        assertThat(cancelled.get("cancelledByName").asText()).isEqualTo("ADMIN User");
+        assertThat(cancelled.get("cancelledAt").isNull()).isFalse();
+        assertThat(cancelled.get("cancelReason").asText()).isEqualTo("Student requested removal");
+
+        Subscription persisted = subscriptionRepository.findById(pro.getId()).orElseThrow();
+        assertThat(persisted.getStatus()).isEqualTo(SubscriptionStatus.CANCELLED);
+        assertThat(persisted.getCancelledBy().getId()).isEqualTo(admin.getId());
+        assertThat(persisted.getCancelledAt()).isNotNull();
+        assertThat(persisted.getCancelReason()).isEqualTo("Student requested removal");
+
+        Subscription unchangedVip = subscriptionRepository.findById(upcomingVip.getId()).orElseThrow();
+        assertThat(unchangedVip.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedVip.getStartsAt()).isEqualTo(upcomingVip.getStartsAt());
+        assertThat(unchangedVip.getEndsAt()).isEqualTo(upcomingVip.getEndsAt());
+
+        assertThat(cacheManager.getCache(CacheNames.COURSE_ACCESS)
+                .get(CacheKeySupport.courseAccess(student.getId()))).isNull();
+        assertThat(cacheManager.getCache(CacheNames.STUDENT_DASHBOARD)
+                .get(CacheKeySupport.studentDashboard(student.getId()))).isNull();
+        assertThat(cacheManager.getCache(CacheNames.ADMIN_DASHBOARD)
+                .get(CacheKeySupport.adminDashboard())).isNull();
+    }
+
+    @Test
+    void cancelUpcomingAdminGrantLeavesEarlierAndLaterWindowsIntact() throws Exception {
+        User student = saveUser("cancel-upcoming@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Subscription activePro = saveAdminGrantedSubscription(student, PlanCode.PRO,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        Subscription upcomingVip = saveAdminGrantedSubscription(student, PlanCode.VIP,
+                now.plus(10, ChronoUnit.DAYS), now.plus(20, ChronoUnit.DAYS));
+        Subscription laterPro = saveAdminGrantedSubscription(student, PlanCode.PRO,
+                now.plus(20, ChronoUnit.DAYS), now.plus(30, ChronoUnit.DAYS));
+
+        JsonNode history = cancel(student.getId(), upcomingVip.getId(), """
+                {"reason": "Remove upcoming VIP window"}
+                """);
+
+        assertThat(history.get("currentPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(history.get("nextPlan").get("planCode").asText()).isEqualTo("PRO");
+        assertThat(Instant.parse(history.get("nextPlan").get("startsAt").asText()))
+                .isEqualTo(laterPro.getStartsAt());
+
+        Subscription cancelledVip = subscriptionRepository.findById(upcomingVip.getId()).orElseThrow();
+        assertThat(cancelledVip.getStatus()).isEqualTo(SubscriptionStatus.CANCELLED);
+
+        Subscription unchangedActive = subscriptionRepository.findById(activePro.getId()).orElseThrow();
+        assertThat(unchangedActive.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedActive.getStartsAt()).isEqualTo(activePro.getStartsAt());
+        assertThat(unchangedActive.getEndsAt()).isEqualTo(activePro.getEndsAt());
+
+        Subscription unchangedLater = subscriptionRepository.findById(laterPro.getId()).orElseThrow();
+        assertThat(unchangedLater.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(unchangedLater.getStartsAt()).isEqualTo(laterPro.getStartsAt());
+        assertThat(unchangedLater.getEndsAt()).isEqualTo(laterPro.getEndsAt());
+    }
+
+    @Test
+    void cancelWrongStudentReturnsNotFound() throws Exception {
+        User owner = saveUser("cancel-owner@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        User other = saveUser("cancel-other@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now();
+        Subscription grant = saveAdminGrantedSubscription(owner, PlanCode.PRO,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/{subscriptionId}/cancel",
+                                other.getId(), grant.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason": "Wrong student cancellation"}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Subscription not found."));
+
+        assertThat(subscriptionRepository.findById(grant.getId()).orElseThrow().getStatus())
+                .isEqualTo(SubscriptionStatus.ACTIVE);
+    }
+
+    @Test
+    void cancelPurchasedSubscriptionRejected() throws Exception {
+        User student = saveUser("cancel-purchased@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now();
+        Subscription purchased = savePurchasedSubscription(student, PlanCode.PRO,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+
+        mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/{subscriptionId}/cancel",
+                                student.getId(), purchased.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason": "Try cancelling a purchase"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Purchased plan subscriptions cannot be cancelled from Admin."));
+
+        assertThat(subscriptionRepository.findById(purchased.getId()).orElseThrow().getStatus())
+                .isEqualTo(SubscriptionStatus.ACTIVE);
+    }
+
+    @Test
+    void cancelExpiredOrCancelledRejected() throws Exception {
+        User student = saveUser("cancel-inactive@example.com", UserRole.STUDENT, AccountOrigin.SELF_REGISTERED);
+        Instant now = Instant.now();
+        Subscription expired = saveAdminGrantedSubscription(student, PlanCode.PRO,
+                now.minus(20, ChronoUnit.DAYS), now.minus(10, ChronoUnit.DAYS));
+        Subscription alreadyCancelled = saveAdminGrantedSubscription(student, PlanCode.VIP,
+                now.minus(1, ChronoUnit.DAYS), now.plus(10, ChronoUnit.DAYS));
+        alreadyCancelled.setStatus(SubscriptionStatus.CANCELLED);
+        alreadyCancelled.setCancelledBy(admin);
+        alreadyCancelled.setCancelledAt(now);
+        alreadyCancelled.setCancelReason("Prior cancellation");
+        subscriptionRepository.save(alreadyCancelled);
+
+        for (Subscription subscription : List.of(expired, alreadyCancelled)) {
+            mockMvc.perform(post("/api/admin/students/{userId}/subscriptions/{subscriptionId}/cancel",
+                                    student.getId(), subscription.getId())
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"reason": "Try cancelling inactive window"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message")
+                            .value("Only active Admin-granted subscriptions can be cancelled."));
+        }
+
+        assertThat(subscriptionRepository.findById(expired.getId()).orElseThrow().getStatus())
+                .isEqualTo(SubscriptionStatus.ACTIVE);
+        assertThat(subscriptionRepository.findById(alreadyCancelled.getId()).orElseThrow().getCancelReason())
+                .isEqualTo("Prior cancellation");
+    }
+
+    private JsonNode cancel(Long studentId, Long subscriptionId, String body) throws Exception {
+        MvcResult result = mockMvc.perform(post(
+                                "/api/admin/students/{userId}/subscriptions/{subscriptionId}/cancel",
+                                studentId, subscriptionId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private JsonNode findSubscription(JsonNode history, Long subscriptionId) {
+        for (JsonNode row : history.get("subscriptions")) {
+            if (row.get("id").asLong() == subscriptionId) {
+                return row;
+            }
+        }
+        throw new AssertionError("Subscription " + subscriptionId + " was not present in history.");
     }
 
     private JsonNode preview(Long studentId, String body) throws Exception {

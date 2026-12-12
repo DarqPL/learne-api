@@ -134,6 +134,42 @@ public class AdminSubscriptionService {
         return history(userId);
     }
 
+    @Transactional
+    public AdminStudentPlanHistoryResponse cancel(Long userId,
+                                                  Long subscriptionId,
+                                                  String reason,
+                                                  User admin) {
+        User student = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Student not found."));
+        requireStudentRole(student);
+
+        Subscription subscription = subscriptionRepository.findByIdAndUserForUpdate(subscriptionId, student)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Subscription not found."));
+        if (subscription.getSource() != SubscriptionSource.ADMIN_GRANT) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Purchased plan subscriptions cannot be cancelled from Admin.");
+        }
+
+        Instant now = Instant.now(clock);
+        if (subscription.getStatus() != SubscriptionStatus.ACTIVE
+                || !subscription.getEndsAt().isAfter(now)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Only active Admin-granted subscriptions can be cancelled.");
+        }
+
+        subscription.setStatus(SubscriptionStatus.CANCELLED);
+        subscription.setCancelledBy(admin);
+        subscription.setCancelledAt(now);
+        subscription.setCancelReason(normalizeReason(reason));
+        subscriptionRepository.save(subscription);
+
+        cacheInvalidationService.evictAccessForStudent(student.getId());
+        cacheInvalidationService.evictStudentLearning(student.getId());
+        cacheInvalidationService.evictAdminDashboard();
+
+        return history(userId);
+    }
+
     @Transactional(readOnly = true)
     public AdminStudentPlanHistoryResponse history(Long userId) {
         User student = requireStudent(userId);

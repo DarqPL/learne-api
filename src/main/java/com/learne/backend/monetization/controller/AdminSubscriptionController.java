@@ -1,6 +1,7 @@
 package com.learne.backend.monetization.controller;
 
 import com.learne.backend.domain.auth.User;
+import com.learne.backend.monetization.dto.AdminCancelSubscriptionRequest;
 import com.learne.backend.monetization.dto.AdminPlanAssignmentPreviewRequest;
 import com.learne.backend.monetization.dto.AdminPlanAssignmentPreviewResponse;
 import com.learne.backend.monetization.dto.AdminPlanAssignmentRequest;
@@ -35,5 +36,14 @@ public class AdminSubscriptionController {
             @RequestBody AdminPlanAssignmentRequest request,
             @AuthenticationPrincipal User admin) {
         return adminSubscriptionService.assign(userId, request, admin);
+    }
+
+    @PostMapping("/{subscriptionId}/cancel")
+    public AdminStudentPlanHistoryResponse cancel(
+            @PathVariable Long userId,
+            @PathVariable Long subscriptionId,
+            @RequestBody AdminCancelSubscriptionRequest request,
+            @AuthenticationPrincipal User admin) {
+        return adminSubscriptionService.cancel(userId, subscriptionId, request.reason(), admin);
     }
 }
