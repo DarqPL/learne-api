@@ -74,6 +74,9 @@ public class Order {
     @Column(name = "settlement_review_required", nullable = false)
     private boolean settlementReviewRequired = false;
 
+    @Column(name = "upgrade_now", nullable = false)
+    private boolean upgradeNow = false;
+
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
@@ -128,6 +131,8 @@ public class Order {
     public void setPaidAt(Instant paidAt) { this.paidAt = paidAt; }
     public boolean isSettlementReviewRequired() { return settlementReviewRequired; }
     public void setSettlementReviewRequired(boolean settlementReviewRequired) { this.settlementReviewRequired = settlementReviewRequired; }
+    public boolean isUpgradeNow() { return upgradeNow; }
+    public void setUpgradeNow(boolean upgradeNow) { this.upgradeNow = upgradeNow; }
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
     public Instant getCreatedAt() { return createdAt; }

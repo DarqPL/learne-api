@@ -71,6 +71,42 @@ class MonetizationMigrationTests {
     }
 
     @Test
+    void adminPlanCatalogAndSubscriptionGrantSchemaExists() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertTableExists(connection, "plan_catalog");
+            assertColumnExists(connection, "plan_catalog", "plan_code");
+            assertColumnExists(connection, "plan_catalog", "price_vnd");
+            assertColumnExists(connection, "plan_catalog", "updated_by");
+            assertColumnExists(connection, "plan_catalog", "updated_at");
+            assertColumnExists(connection, "plan_catalog", "created_at");
+
+            assertTableExists(connection, "plan_price_history");
+            assertColumnExists(connection, "plan_price_history", "plan_code");
+            assertColumnExists(connection, "plan_price_history", "old_price_vnd");
+            assertColumnExists(connection, "plan_price_history", "new_price_vnd");
+            assertColumnExists(connection, "plan_price_history", "reason");
+            assertColumnExists(connection, "plan_price_history", "changed_by");
+            assertColumnExists(connection, "plan_price_history", "changed_at");
+
+            assertColumnExists(connection, "orders", "upgrade_now");
+
+            assertColumnExists(connection, "subscriptions", "source");
+            assertColumnExists(connection, "subscriptions", "granted_by");
+            assertColumnExists(connection, "subscriptions", "grant_reason");
+            assertColumnExists(connection, "subscriptions", "cancelled_by");
+            assertColumnExists(connection, "subscriptions", "cancelled_at");
+            assertColumnExists(connection, "subscriptions", "cancel_reason");
+            assertColumnExists(connection, "subscriptions", "original_starts_at");
+            assertColumnExists(connection, "subscriptions", "original_ends_at");
+            assertColumnExists(connection, "subscriptions", "activated_early_at");
+            assertColumnExists(connection, "subscriptions", "activated_early_by");
+            assertColumnIsNullable(connection, "subscriptions", "order_id");
+
+            assertIndexExists(connection, "subscriptions", "idx_subscriptions_user_starts_at");
+        }
+    }
+
+    @Test
     void couponTablesAndIndexesExist() throws Exception {
         try (Connection connection = dataSource.getConnection()) {
             assertTableExists(connection, "coupons");
@@ -307,6 +343,16 @@ class MonetizationMigrationTests {
     private void assertColumnExists(Connection connection, String tableName, String columnName) throws Exception {
         try (ResultSet columns = connection.getMetaData().getColumns(null, null, tableName, columnName)) {
             assertThat(columns.next()).as("%s.%s exists", tableName, columnName).isTrue();
+        }
+    }
+
+    private void assertColumnIsNullable(Connection connection, String tableName, String columnName)
+            throws Exception {
+        try (ResultSet columns = connection.getMetaData().getColumns(null, null, tableName, columnName)) {
+            assertThat(columns.next()).as("%s.%s exists", tableName, columnName).isTrue();
+            assertThat(columns.getInt("NULLABLE"))
+                    .as("%s.%s is nullable", tableName, columnName)
+                    .isEqualTo(java.sql.DatabaseMetaData.columnNullable);
         }
     }
 
