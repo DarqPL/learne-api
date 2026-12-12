@@ -512,7 +512,7 @@ class JobRuntimeTests {
             assertThat(dispatcher.dispatch(QueueName.AI)).isFalse();
             verifyNoInteractions(store);
             for (var queue : QueueName.values()) if (queue != QueueName.AI) dispatcher.dispatch(queue);
-            verify(store).claim(eq(QueueName.MAIL_AUTH), argThat(types -> types.size() == 3), any());
+            verify(store).claim(eq(QueueName.MAIL_AUTH), argThat(types -> types.size() == 4), any());
             verify(store).claim(eq(QueueName.MAIL_NOTICE), argThat(types -> types.size() == 3), any());
             verify(store).claim(eq(QueueName.MEDIA), anyMap(), any());
         }

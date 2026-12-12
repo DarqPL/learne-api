@@ -17,7 +17,7 @@ class MailTemplateRendererTests {
     private final MailTemplateRenderer renderer = new MailTemplateRenderer("https://learne.test", "LearnE <mail@learne.test>");
 
     static MailPayload payload(MailTemplate template, Map<String, String> values) {
-        boolean auth = template.ordinal() < 3;
+        boolean auth = MailPayloadCodec.requiresSecret(template);
         if (template == MailTemplate.PAYMENT_CONFIRMATION) {
             values = new java.util.HashMap<>(values);
             values.put("orderPublicId", "11111111-1111-4111-8111-111111111111");
@@ -97,15 +97,36 @@ class MailTemplateRendererTests {
     }
 
     @Test void credentialsOnlyRenderInAuthMessages() {
-        for (var template : new MailTemplate[]{MailTemplate.REGISTRATION_OTP, MailTemplate.PASSWORD_RESET, MailTemplate.TEACHER_INVITATION}) {
+        for (var template : MailTemplate.values()) {
+            if (!MailPayloadCodec.requiresSecret(template)) continue;
             var message = renderer.render(payload(template, Map.of()), "private-marker".getBytes(StandardCharsets.UTF_8));
             assertThat(message.getText()).contains("private-marker");
-            if (template == MailTemplate.TEACHER_INVITATION) assertThat(message.getText()).contains("https://learne.test/login");
+            if (template != MailTemplate.REGISTRATION_OTP && template != MailTemplate.PASSWORD_RESET)
+                assertThat(message.getText()).contains("https://learne.test/login");
             assertThatThrownBy(() -> renderer.render(payload(template, Map.of()), null)).hasMessage("Invalid mail secret");
         }
         assertThatThrownBy(() -> renderer.render(payload(MailTemplate.PAYMENT_CONFIRMATION,
                 Map.of("amountVnd", "1", "itemDescription", "Item", "paidAt", "2026-10-18T01:00:00Z")), new byte[]{1}))
                 .hasMessage("Invalid mail secret");
+    }
+
+    @Test void studentInvitationSubjectAndBodyContainTempPasswordAndLoginUrl() {
+        var payload = new MailPayload(7, "student@example.test", "<b>Literal name</b>", MailTemplate.STUDENT_INVITATION,
+                UUID.randomUUID().toString(), Instant.parse("2030-01-01T00:00:00Z"), null, null, null, null, null, Map.of());
+        var message = renderer.render(payload, "Temp-Pass-123".getBytes(StandardCharsets.UTF_8));
+        assertThat(message.getSubject()).isEqualTo("LearnE student account invitation");
+        assertThat(message.getTo()).containsExactly("student@example.test");
+        assertThat(message.getFrom()).isEqualTo("LearnE <mail@learne.test>");
+        // Exact spec body: the recipient name stays literal and the only navigation is the configured login URL.
+        assertThat(message.getText()).isEqualTo("Hello <b>Literal name</b>,\n\n"
+                + "Your teacher created a LearnE student account for you.\n"
+                + "Your temporary password is Temp-Pass-123.\n"
+                + "Sign in at https://learne.test/login and change it after signing in.\n"
+                + "Expires at: 2030-01-01T00:00:00Z");
+        // Metadata without the secret never renders, and the secret is mandatory for this template.
+        assertThatThrownBy(() -> renderer.render(payload, null)).hasMessage("Invalid mail secret").hasNoCause();
+        assertThatThrownBy(() -> renderer.render(payload, " ".getBytes(StandardCharsets.UTF_8))).hasMessage("Invalid mail secret").hasNoCause();
+        assertThatThrownBy(() -> renderer.render(payload, "line\r\nInjected".getBytes(StandardCharsets.UTF_8))).hasMessage("Invalid mail secret").hasNoCause();
     }
 
     @ParameterizedTest

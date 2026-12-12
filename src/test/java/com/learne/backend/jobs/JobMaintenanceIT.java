@@ -17,7 +17,7 @@ class JobMaintenanceIT extends JobsPostgresTestSupport {
         UUID id = UUID.randomUUID();
         QueueName queue = type == JobType.MEDIA_CLEANUP ? QueueName.MEDIA : QueueName.MAIL_AUTH;
         new TransactionTemplate(manager).executeWithoutResult(s -> enqueuer.enqueue(new JobSpec(id, queue,
-                type, 1, type == JobType.TEACHER_INVITATION_MAIL ? 1 : 0, id.toString(), "{}", expiry,
+                type, 1, type == JobType.TEACHER_INVITATION_MAIL || type == JobType.STUDENT_INVITATION_MAIL ? 1 : 0, id.toString(), "{}", expiry,
                 new Ciphertext("test-v1", new byte[12], new byte[16]))));
         return id;
     }
@@ -27,12 +27,13 @@ class JobMaintenanceIT extends JobsPostgresTestSupport {
                 .containsEntry("secret_nonce", null).containsEntry("secret_ciphertext", null);
     }
     @Test void expiresOnlyKnownAuthMailAndNeverFutureOrNonmailOrUnknown() {
-        for (var type : List.of(JobType.REGISTRATION_OTP_MAIL, JobType.PASSWORD_RESET_MAIL, JobType.TEACHER_INVITATION_MAIL)) {
+        for (var type : List.of(JobType.REGISTRATION_OTP_MAIL, JobType.PASSWORD_RESET_MAIL, JobType.TEACHER_INVITATION_MAIL, JobType.STUDENT_INVITATION_MAIL)) {
             UUID id = insert(type, Instant.now().minusSeconds(60));
-            if (type == JobType.PASSWORD_RESET_MAIL) jdbc.update("update background_jobs set state='RETRY_WAIT' where id=?", id);
+            if (type == JobType.PASSWORD_RESET_MAIL || type == JobType.STUDENT_INVITATION_MAIL) jdbc.update("update background_jobs set state='RETRY_WAIT' where id=?", id);
             assertThat(maintenance.maintain().expired()).isOne();
-            purged(id, type == JobType.TEACHER_INVITATION_MAIL ? "DEAD" : "SKIPPED");
-            assertThat(row(id)).containsEntry("lease_token", null).containsEntry("lease_until", null);
+            purged(id, type == JobType.TEACHER_INVITATION_MAIL || type == JobType.STUDENT_INVITATION_MAIL ? "DEAD" : "SKIPPED");
+            assertThat(row(id)).containsEntry("lease_token", null).containsEntry("lease_until", null)
+                    .containsEntry("last_error_code", "JOB_EXPIRED");
             assertThat(row(id).get("completed_at")).isNotNull();
         }
         UUID future = insert(JobType.REGISTRATION_OTP_MAIL, Instant.now().plusSeconds(60));

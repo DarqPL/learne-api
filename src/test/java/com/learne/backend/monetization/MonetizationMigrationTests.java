@@ -41,6 +41,8 @@ class MonetizationMigrationTests {
             assertTableExists(connection, "orders");
             assertColumnExists(connection, "orders", "public_id");
             assertColumnExists(connection, "orders", "dedupe_key");
+            assertColumnExists(connection, "users", "lock_source");
+            assertColumnExists(connection, "orders", "settlement_review_required");
             assertTableExists(connection, "order_items");
             assertTableExists(connection, "course_entitlements");
         }

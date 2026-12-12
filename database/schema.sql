@@ -954,6 +954,7 @@ CREATE TABLE public.orders (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     dedupe_key character varying(120),
+    settlement_review_required boolean DEFAULT false NOT NULL,
     CONSTRAINT orders_amounts_non_negative_check CHECK (((original_amount_vnd >= 0) AND (discount_amount_vnd >= 0) AND (final_amount_vnd >= 0))),
     CONSTRAINT orders_order_type_check CHECK (((order_type)::text = ANY ((ARRAY['COURSE_PURCHASE'::character varying, 'PLAN_SUBSCRIPTION'::character varying])::text[]))),
     CONSTRAINT orders_payment_provider_check CHECK (((payment_provider)::text = ANY ((ARRAY['INTERNAL'::character varying, 'SEPAY'::character varying])::text[]))),
@@ -1712,6 +1713,8 @@ CREATE TABLE public.users (
     account_origin character varying(32) DEFAULT 'SELF_REGISTERED'::character varying NOT NULL,
     owner_teacher_id bigint,
     invitation_generation uuid,
+    lock_source character varying(16),
+    CONSTRAINT users_lock_source_check CHECK (((lock_source)::text = ANY ((ARRAY['ADMIN'::character varying, 'TEACHER'::character varying])::text[]))),
     CONSTRAINT users_account_origin_check CHECK (((account_origin)::text = ANY ((ARRAY['SELF_REGISTERED'::character varying, 'TEACHER_CREATED'::character varying, 'ADMIN_CREATED'::character varying])::text[]))),
     CONSTRAINT users_role_check CHECK (((role)::text = ANY ((ARRAY['STUDENT'::character varying, 'TEACHER'::character varying, 'ADMIN'::character varying])::text[])))
 );
@@ -2853,6 +2856,13 @@ CREATE INDEX idx_grammar_checks_user_created_at_id ON public.grammar_checks USIN
 --
 
 CREATE INDEX idx_invitation_mail_recipient_generation ON public.background_jobs USING btree (((payload ->> 'recipientUserId'::text)), ((payload ->> 'generation'::text)), created_at DESC, id DESC) WHERE ((type)::text = 'TEACHER_INVITATION_MAIL'::text);
+
+
+--
+-- Name: idx_student_invitation_mail_recipient_generation; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_student_invitation_mail_recipient_generation ON public.background_jobs USING btree (((payload ->> 'recipientUserId'::text)), ((payload ->> 'generation'::text)), created_at DESC, id DESC) WHERE ((type)::text = 'STUDENT_INVITATION_MAIL'::text);
 
 
 --

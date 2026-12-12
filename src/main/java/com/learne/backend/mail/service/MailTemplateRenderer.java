@@ -56,6 +56,11 @@ public final class MailTemplateRenderer {
                 subject = "LearnE teacher invitation";
                 body = "Your temporary password is " + credential + ".\nPlease change it after signing in: " + base + "/login\nExpires at: " + p.expiresAt();
             }
+            case STUDENT_INVITATION -> {
+                subject = "LearnE student account invitation";
+                body = "Your teacher created a LearnE student account for you.\nYour temporary password is " + credential
+                        + ".\nSign in at " + base + "/login and change it after signing in.\nExpires at: " + p.expiresAt();
+            }
             case PAYMENT_CONFIRMATION -> {
                 subject = "LearnE payment confirmation";
                 body = values.get("itemDescription") + "\nAmount: "

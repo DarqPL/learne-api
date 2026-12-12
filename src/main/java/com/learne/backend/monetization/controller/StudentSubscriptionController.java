@@ -1,5 +1,6 @@
 package com.learne.backend.monetization.controller;
 
+import com.learne.backend.domain.auth.AccountOrigin;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.monetization.dto.AiQuotaSnapshot;
 import com.learne.backend.monetization.dto.SubscriptionSummaryResponse;
@@ -46,7 +47,8 @@ class StudentSubscriptionController {
                 quotaSnapshot.dailyLimit(),
                 quotaSnapshot.usedToday(),
                 subscription == null ? null : subscription.getStartsAt(),
-                subscription == null ? null : subscription.getEndsAt());
+                subscription == null ? null : subscription.getEndsAt(),
+                student.getAccountOrigin() == AccountOrigin.TEACHER_CREATED);
     }
 
     private int planRank(PlanCode planCode) {

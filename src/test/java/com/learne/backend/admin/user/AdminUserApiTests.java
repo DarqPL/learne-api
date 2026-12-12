@@ -1,6 +1,8 @@
 package com.learne.backend.admin.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,6 +14,7 @@ import com.learne.backend.cache.CacheKeySupport;
 import com.learne.backend.cache.CacheNames;
 import com.learne.backend.admin.user.service.TeacherInvitationMailService;
 import com.learne.backend.admin.user.service.TemporaryPasswordGenerator;
+import com.learne.backend.domain.auth.LockSource;
 import com.learne.backend.domain.auth.RefreshTokenRepository;
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.domain.auth.UserRepository;
@@ -33,12 +36,15 @@ import com.learne.backend.teacher.content.repository.QuestionRepository;
 import com.learne.backend.teacher.content.repository.TopicRepository;
 import com.learne.backend.teacher.profile.entity.TeacherProfile;
 import com.learne.backend.teacher.profile.repository.TeacherProfileRepository;
+import com.learne.backend.teacher.student.service.StudentInvitationCancellationService;
 import jakarta.servlet.http.Cookie;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -51,6 +57,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -60,6 +67,9 @@ import org.springframework.test.web.servlet.MvcResult;
 class AdminUserApiTests {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private com.learne.backend.admin.user.service.TeacherInvitationService invitations;
+
+    @MockitoSpyBean
+    private StudentInvitationCancellationService invitationCancellations;
 
     @Autowired
     private MockMvc mockMvc;
@@ -164,6 +174,7 @@ class AdminUserApiTests {
         User lockedStudent = userRepository.findById(student.getId()).orElseThrow();
         assertThat(lockedStudent.isLocked()).isTrue();
         assertThat(lockedStudent.getLockedAt()).isNotNull();
+        assertThat(lockedStudent.getLockSource()).isEqualTo(LockSource.ADMIN);
         assertThat(refreshTokenRepository.findAllByUserAndRevokedFalse(lockedStudent)).isEmpty();
 
         mockMvc.perform(post("/api/auth/refresh").cookie(studentRefreshCookie))
@@ -180,6 +191,47 @@ class AdminUserApiTests {
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Account is not allowed to sign in."));
+    }
+
+    @Test
+    void adminLockStudentCancelsPendingInvitation() throws Exception {
+        saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        UUID generation = UUID.randomUUID();
+        student.setInvitationGeneration(generation);
+        userRepository.save(student);
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        mockMvc.perform(post("/api/admin/users/%d/lock".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("User locked successfully."));
+
+        ArgumentCaptor<User> cancelled = ArgumentCaptor.forClass(User.class);
+        verify(invitationCancellations).cancelPending(cancelled.capture());
+        assertThat(cancelled.getValue().getId()).isEqualTo(student.getId());
+        assertThat(cancelled.getValue().getInvitationGeneration()).isEqualTo(generation);
+
+        User locked = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(locked.getLockSource()).isEqualTo(LockSource.ADMIN);
+        assertThat(locked.isLocked()).isTrue();
+    }
+
+    @Test
+    void adminLockTeacherDoesNotCancelStudentInvitation() throws Exception {
+        saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", "Password123", UserRole.TEACHER);
+        teacher.setInvitationGeneration(UUID.randomUUID());
+        userRepository.save(teacher);
+        String adminToken = loginAndGetAccessToken("admin@example.com", "Password123");
+
+        mockMvc.perform(post("/api/admin/users/%d/lock".formatted(teacher.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        verifyNoInteractions(invitationCancellations);
+        assertThat(userRepository.findById(teacher.getId()).orElseThrow().getLockSource())
+                .isEqualTo(LockSource.ADMIN);
     }
 
     @Test
@@ -238,6 +290,7 @@ class AdminUserApiTests {
         User unlockedStudent = userRepository.findById(student.getId()).orElseThrow();
         assertThat(unlockedStudent.isLocked()).isFalse();
         assertThat(unlockedStudent.getLockedAt()).isNull();
+        assertThat(unlockedStudent.getLockSource()).isNull();
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -249,6 +302,35 @@ class AdminUserApiTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.id").value(student.getId()));
+    }
+
+    @Test
+    void legacyLockedUserWithoutLockSourceIsStillLocked() throws Exception {
+        User admin = saveUser("admin@example.com", "Password123", UserRole.ADMIN);
+        User student = saveUser("student@example.com", "Password123", UserRole.STUDENT);
+        jdbcTemplate.update("""
+                update users set is_locked = true, locked_at = ?, lock_source = null where id = ?
+                """, OffsetDateTime.now(), student.getId());
+
+        User legacyStudent = userRepository.findById(student.getId()).orElseThrow();
+        assertThat(legacyStudent.isLocked()).isTrue();
+        assertThat(legacyStudent.getLockSource()).isNull();
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "student@example.com",
+                                  "password": "Password123"
+                                }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Account is not allowed to sign in."));
+
+        mockMvc.perform(get("/api/admin/students/%d".formatted(student.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + loginAndGetAccessToken("admin@example.com", "Password123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.locked").value(true));
     }
 
     @Test

@@ -39,6 +39,9 @@ public class MailJobConfiguration {
     @Bean JobHandler teacherInvitationMailHandler(@Lazy JobStore store, JobPayloadCipher cipher, MailPayloadCodec codec, MailEligibilityService eligibility, MailTemplateRenderer renderer, MailTransport transport) {
         return new MailJobHandler(JobType.TEACHER_INVITATION_MAIL, store, cipher, codec, eligibility, renderer, transport);
     }
+    @Bean JobHandler studentInvitationMailHandler(@Lazy JobStore store, JobPayloadCipher cipher, MailPayloadCodec codec, MailEligibilityService eligibility, MailTemplateRenderer renderer, MailTransport transport) {
+        return new MailJobHandler(JobType.STUDENT_INVITATION_MAIL, store, cipher, codec, eligibility, renderer, transport);
+    }
     @Bean JobHandler paymentConfirmationMailHandler(@Lazy JobStore store, JobPayloadCipher cipher, MailPayloadCodec codec, MailEligibilityService eligibility, MailTemplateRenderer renderer, MailTransport transport) {
         return new MailJobHandler(JobType.PAYMENT_CONFIRMATION_MAIL, store, cipher, codec, eligibility, renderer, transport);
     }

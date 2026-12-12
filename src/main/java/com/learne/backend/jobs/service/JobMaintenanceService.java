@@ -15,7 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class JobMaintenanceService {
     public record Counts(int expired, int runningSecretsPurged, int terminalDeleted) {}
-    private static final String MAIL_TYPES = "'REGISTRATION_OTP_MAIL','PASSWORD_RESET_MAIL','TEACHER_INVITATION_MAIL'";
+    private static final String MAIL_TYPES = "'REGISTRATION_OTP_MAIL','PASSWORD_RESET_MAIL','TEACHER_INVITATION_MAIL','STUDENT_INVITATION_MAIL'";
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transaction;
     private final boolean enabled;
@@ -48,7 +48,7 @@ public class JobMaintenanceService {
                           AND expires_at<=clock_timestamp() AND state IN ('READY','RETRY_WAIT')
                         ORDER BY expires_at,id FOR UPDATE SKIP LOCKED LIMIT 500
                     )
-                    UPDATE background_jobs j SET state=CASE WHEN type='TEACHER_INVITATION_MAIL' THEN 'DEAD' ELSE 'SKIPPED' END,
+                    UPDATE background_jobs j SET state=CASE WHEN type IN ('TEACHER_INVITATION_MAIL','STUDENT_INVITATION_MAIL') THEN 'DEAD' ELSE 'SKIPPED' END,
                         completed_at=clock_timestamp(),lease_token=NULL,lease_until=NULL,
                         secret_key_id=NULL,secret_nonce=NULL,secret_ciphertext=NULL,
                         last_error_code='JOB_EXPIRED',updated_at=clock_timestamp()

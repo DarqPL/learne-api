@@ -3,6 +3,7 @@ package com.learne.backend.config;
 import com.learne.backend.auth.registration.security.RegistrationRateLimitFilter;
 import com.learne.backend.auth.session.security.JwtAuthenticationFilter;
 import com.learne.backend.auth.session.security.LoginRateLimitFilter;
+import com.learne.backend.auth.session.security.PasswordChangeRequiredFilter;
 import com.learne.backend.auth.session.security.PasswordResetRateLimitFilter;
 import com.learne.backend.auth.session.security.TrustedOriginFilter;
 import com.learne.backend.auth.session.service.AuthProperties;
@@ -44,6 +45,7 @@ public class SecurityConfig {
             LoginRateLimitFilter loginRateLimitFilter,
             RegistrationRateLimitFilter registrationRateLimitFilter,
             PasswordResetRateLimitFilter passwordResetRateLimitFilter,
+            PasswordChangeRequiredFilter passwordChangeRequiredFilter,
             CorsConfigurationSource corsConfigurationSource
     ) throws Exception {
         return http
@@ -78,7 +80,15 @@ public class SecurityConfig {
                 .addFilterBefore(loginRateLimitFilter, JwtAuthenticationFilter.class)
                 .addFilterBefore(registrationRateLimitFilter, JwtAuthenticationFilter.class)
                 .addFilterBefore(passwordResetRateLimitFilter, JwtAuthenticationFilter.class)
+                .addFilterAfter(passwordChangeRequiredFilter, JwtAuthenticationFilter.class)
                 .build();
+    }
+
+    @Bean
+    FilterRegistrationBean<PasswordChangeRequiredFilter> passwordChangeRequiredFilterRegistration(PasswordChangeRequiredFilter filter) {
+        var registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

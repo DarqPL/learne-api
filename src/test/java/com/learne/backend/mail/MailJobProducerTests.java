@@ -69,8 +69,15 @@ class MailJobProducerTests {
     }
     @Test void invitationUsesLowerPriorityAndNoticesHaveNoExpiryOrSecret() {
         var producer = producer();
-        producer.enqueue(JobType.TEACHER_INVITATION_MAIL, "invite", MailTemplateRendererTests.payload(MailTemplate.TEACHER_INVITATION, Map.of()), new byte[]{65});
-        assertThat(captured.get().priority()).isOne();
+        for (var invitation : List.of(MailTemplate.TEACHER_INVITATION, MailTemplate.STUDENT_INVITATION)) {
+            producer.enqueue(invitation.jobType(), "invite", MailTemplateRendererTests.payload(invitation, Map.of()), new byte[]{65});
+            assertThat(captured.get().queue()).isEqualTo(QueueName.MAIL_AUTH);
+            assertThat(captured.get().priority()).isOne();
+            assertThat(captured.get().type()).isEqualTo(invitation.jobType());
+            assertThat(captured.get().payloadVersion()).isOne();
+            assertThat(captured.get().payloadJson()).doesNotContainIgnoringCase("password");
+            assertThat(captured.get().secret()).isNotNull();
+        }
         producer.enqueue(JobType.PAYMENT_CONFIRMATION_MAIL, "paid", MailTemplateRendererTests.payload(MailTemplate.PAYMENT_CONFIRMATION,
                 Map.of("amountVnd", "100", "itemDescription", "Item", "paidAt", "2026-10-18T01:00:00Z")), null);
         assertThat(captured.get().queue()).isEqualTo(QueueName.MAIL_NOTICE);

@@ -3,11 +3,15 @@ package com.learne.backend.mail;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.learne.backend.jobs.model.JobType;
 import com.learne.backend.mail.model.MailPayload;
 import com.learne.backend.mail.model.MailTemplate;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -24,9 +28,60 @@ class MailPayloadTemplateTests {
     }
     @Test
     void templatesMapToExactJobTypes() {
-        assertThat(MailTemplate.values()).hasSize(6);
+        assertThat(MailTemplate.values()).hasSize(7);
         for (MailTemplate value : MailTemplate.values()) {
             assertThat(value.jobType().name()).isEqualTo(value.name() + "_MAIL");
+        }
+    }
+
+    private static MailPayload studentInvitation(String generation, Instant expiresAt, long recipientUserId, Map<String, String> values) {
+        return new MailPayload(recipientUserId, "student@example.test", "Student", MailTemplate.STUDENT_INVITATION,
+                generation, expiresAt, null, null, null, null, null, values);
+    }
+
+    @Test
+    void studentInvitationRequiresSecretAndEmptyValues() {
+        var codec = new com.learne.backend.mail.service.MailPayloadCodec(JsonMapper.builder().build());
+        assertThat(com.learne.backend.mail.service.MailPayloadCodec.requiresSecret(MailTemplate.STUDENT_INVITATION)).isTrue();
+        var payload = studentInvitation(UUID.randomUUID().toString(), Instant.parse("2030-01-01T00:00:00Z"), 7, Map.of());
+        String json = codec.encode(payload);
+        // Job metadata never carries the temporary password: only recipient, template, generation and expiry.
+        assertThat(json).doesNotContainIgnoringCase("password").doesNotContain("secret");
+        assertThat(codec.canonicalize(JobType.STUDENT_INVITATION_MAIL, payload)).isEqualTo(payload);
+        assertThat(codec.decode(JobType.STUDENT_INVITATION_MAIL, json)).isEqualTo(payload);
+        // Queued metadata must already be canonical; only the producer trims and lower-cases.
+        assertThatThrownBy(() -> codec.decode(JobType.STUDENT_INVITATION_MAIL,
+                json.replace("student@example.test", " STUDENT@Example.Test ")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload");
+        for (MailPayload invalid : List.of(
+                studentInvitation(UUID.randomUUID().toString(), Instant.parse("2030-01-01T00:00:00Z"), 7, Map.of("password", "private-marker")),
+                studentInvitation(UUID.randomUUID().toString(), Instant.parse("2030-01-01T00:00:00Z"), 0, Map.of()),
+                studentInvitation(UUID.randomUUID().toString(), null, 7, Map.of()),
+                studentInvitation(null, Instant.parse("2030-01-01T00:00:00Z"), 7, Map.of()))) {
+            assertThatThrownBy(() -> codec.canonicalize(JobType.STUDENT_INVITATION_MAIL, invalid))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload").hasNoCause();
+            assertThatThrownBy(() -> codec.decode(JobType.STUDENT_INVITATION_MAIL, codec.encode(invalid)))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload").hasNoCause();
+        }
+        // The same metadata is not valid under the teacher invitation job type, or with an extra value.
+        assertThatThrownBy(() -> codec.canonicalize(JobType.TEACHER_INVITATION_MAIL, payload))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload");
+        assertThatThrownBy(() -> codec.decode(JobType.STUDENT_INVITATION_MAIL,
+                json.replace("\"values\":{}", "\"values\":{\"password\":\"private-marker\"}")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload");
+    }
+
+    @Test
+    void studentInvitationRejectsNonUuidGeneration() {
+        var codec = new com.learne.backend.mail.service.MailPayloadCodec(JsonMapper.builder().build());
+        String canonical = UUID.randomUUID().toString();
+        assertThat(codec.canonicalize(JobType.STUDENT_INVITATION_MAIL,
+                studentInvitation(canonical, Instant.parse("2030-01-01T00:00:00Z"), 7, Map.of())).generation()).isEqualTo(canonical);
+        for (String generation : List.of("", "42", "teacher-generation", canonical.toUpperCase(Locale.ROOT),
+                "{" + canonical + "}", "urn:uuid:" + canonical, canonical + " ", " " + canonical, canonical.replaceFirst("-", ""))) {
+            assertThatThrownBy(() -> codec.canonicalize(JobType.STUDENT_INVITATION_MAIL,
+                    studentInvitation(generation, Instant.parse("2030-01-01T00:00:00Z"), 7, Map.of())))
+                    .as("generation=[" + generation + "]").isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid mail payload").hasNoCause();
         }
     }
 

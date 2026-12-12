@@ -125,6 +125,32 @@ class MailEligibilityIT extends MailPostgresTestSupport {
         assertThat(eligibility.check(p)).isEqualTo(Result.RECIPIENT_UNAVAILABLE);
     }
 
+    @Test void studentInvitationRequiresCurrentGenerationPasswordAndEligibleStudent() {
+        user(7, "STUDENT");
+        jdbc.update("update users set invitation_generation=?,must_change_password=true where id=7", UUID.fromString(GEN));
+        var p = auth(MailTemplate.STUDENT_INVITATION);
+        assertThat(eligibility.check(p)).isEqualTo(Result.ALLOW);
+        byte[] password = "temporary-password".getBytes(StandardCharsets.UTF_8);
+        assertThat(eligibility.checkInvitationPassword(p, password)).isEqualTo(Result.ALLOW);
+        assertThat(eligibility.checkInvitationPassword(p, "wrong".getBytes(StandardCharsets.UTF_8))).isEqualTo(Result.GENERATION_STALE);
+        jdbc.update("update users set password_hash=? where id=7", encoder.encode("rotated-password"));
+        assertThat(eligibility.checkInvitationPassword(p, password)).isEqualTo(Result.GENERATION_STALE);
+        jdbc.update("update users set invitation_generation=? where id=7", UUID.randomUUID());
+        assertThat(eligibility.checkInvitationPassword(p, password)).isEqualTo(Result.GENERATION_STALE);
+        jdbc.update("update users set invitation_generation=?,must_change_password=false where id=7", UUID.fromString(GEN));
+        assertThat(eligibility.check(p)).isEqualTo(Result.GENERATION_STALE);
+        jdbc.update("update users set must_change_password=true,is_locked=true where id=7");
+        assertThat(eligibility.check(p)).isEqualTo(Result.RECIPIENT_UNAVAILABLE);
+        // The role rule follows the template: this row is now a teacher, not an invited student.
+        jdbc.update("update users set is_locked=false,role='TEACHER' where id=7");
+        assertThat(eligibility.check(p)).isEqualTo(Result.RECIPIENT_UNAVAILABLE);
+        assertThat(eligibility.checkInvitationPassword(p, password)).isEqualTo(Result.RECIPIENT_UNAVAILABLE);
+        assertThat(eligibility.check(auth(MailTemplate.TEACHER_INVITATION))).isEqualTo(Result.ALLOW);
+        jdbc.update("update users set role='STUDENT' where id=7");
+        assertThat(eligibility.check(auth(MailTemplate.TEACHER_INVITATION))).isEqualTo(Result.RECIPIENT_UNAVAILABLE);
+        assertThat(eligibility.check(MailEligibilityTests.auth(MailTemplate.STUDENT_INVITATION, 29))).isEqualTo(Result.CODE_EXPIRED);
+    }
+
     @Test void paymentRequiresStableRecipientAndPaidOrderOwnerWithoutChangingOrder() {
         var p = notice(MailTemplate.PAYMENT_CONFIRMATION);
         assertThat(eligibility.check(p)).isEqualTo(Result.RECIPIENT_UNAVAILABLE);

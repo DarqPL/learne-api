@@ -5,6 +5,9 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -25,10 +28,13 @@ import com.learne.backend.monetization.enums.OrderType;
 import com.learne.backend.monetization.enums.PaymentProvider;
 import com.learne.backend.monetization.enums.PlanCode;
 import com.learne.backend.monetization.enums.SubscriptionStatus;
+import com.learne.backend.monetization.repository.CouponRedemptionRepository;
 import com.learne.backend.monetization.repository.OrderRepository;
 import com.learne.backend.monetization.repository.SubscriptionRepository;
+import com.learne.backend.monetization.service.PaymentConfirmationMailService;
 import com.learne.backend.testsupport.TestDatabaseCleaner;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -56,6 +62,8 @@ class PlanSubscriptionApiTests {
     @Autowired private UserRepository userRepository;
     @Autowired private OrderRepository orderRepository;
     @Autowired private SubscriptionRepository subscriptionRepository;
+    @Autowired private CouponRedemptionRepository couponRedemptionRepository;
+    @Autowired private PaymentConfirmationMailService paymentConfirmationMailService;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private MockMvc mockMvc;
@@ -308,6 +316,34 @@ class PlanSubscriptionApiTests {
     }
 
     @Test
+    void subscriptionSummaryReportsProPlusEligibility() throws Exception {
+        User selfRegistered = saveUser("self-registered@example.com", UserRole.STUDENT);
+        String selfRegisteredToken = loginAndGetAccessToken(selfRegistered.getEmail());
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + selfRegisteredToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(false));
+
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User teacherCreated = new User();
+        teacherCreated.setEmail("teacher-created@example.com");
+        teacherCreated.setFullName("Teacher Created Student");
+        teacherCreated.setPasswordHash(passwordEncoder.encode("Password123!"));
+        teacherCreated.setRole(UserRole.STUDENT);
+        teacherCreated.setActive(true);
+        teacherCreated.setAccountOrigin(AccountOrigin.TEACHER_CREATED);
+        teacherCreated.setOwnerTeacher(teacher);
+        teacherCreated = userRepository.save(teacherCreated);
+        String teacherCreatedToken = loginAndGetAccessToken(teacherCreated.getEmail());
+
+        mockMvc.perform(get("/api/student/subscription")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherCreatedToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proPlusEligible").value(true));
+    }
+
+    @Test
     void selfRegisteredStudentCannotCheckoutProPlus() throws Exception {
         User student = saveUser("student@example.com", UserRole.STUDENT);
         String studentToken = loginAndGetAccessToken(student.getEmail());
@@ -356,6 +392,71 @@ class PlanSubscriptionApiTests {
                 .andExpect(jsonPath("$.finalAmountVnd").value(350000))
                 .andExpect(jsonPath("$.items[0].productType").value("PLAN"))
                 .andExpect(jsonPath("$.items[0].planCode").value("PRO_PLUS"));
+    }
+
+    @Test
+    void ineligibleProPlusSettlementFailsClosedAndFlagsForReview() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        student.setAccountOrigin(AccountOrigin.SELF_REGISTERED);
+        student = userRepository.save(student);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        long couponId = createCoupon(adminToken, couponRequest("PLUS20", "PRO_PLUS"));
+
+        Order order = savePendingProPlusOrder(student, couponId);
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(order.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select settlement_review_required from orders where id = ?",
+                Boolean.class,
+                order.getId())).isTrue();
+        assertThat(jdbcTemplate.queryForObject(
+                "select paid_at is not null from orders where id = ?",
+                Boolean.class,
+                order.getId())).isTrue();
+        assertThat(subscriptionRepository.count()).isZero();
+        assertThat(couponRedemptionRepository.count()).isZero();
+        verify(paymentConfirmationMailService, never()).enqueue(any());
+    }
+
+    @Test
+    void eligibleTeacherCreatedProPlusSettlementCreatesSubscription() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = new User();
+        student.setEmail("student@example.com");
+        student.setFullName("Teacher Created Student");
+        student.setPasswordHash(passwordEncoder.encode("Password123!"));
+        student.setRole(UserRole.STUDENT);
+        student.setActive(true);
+        student.setAccountOrigin(AccountOrigin.TEACHER_CREATED);
+        student.setOwnerTeacher(teacher);
+        student = userRepository.save(student);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+
+        Order order = savePendingProPlusOrder(student, null);
+
+        mockMvc.perform(post("/api/admin/orders/%d/mark-paid".formatted(order.getId()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select settlement_review_required from orders where id = ?",
+                Boolean.class,
+                order.getId())).isFalse();
+        List<Subscription> subscriptions = subscriptionRepository.findByUserAndStatusAndEndsAtAfter(
+                student,
+                SubscriptionStatus.ACTIVE,
+                Instant.now());
+        assertThat(subscriptions).hasSize(1);
+        assertThat(subscriptions.get(0).getPlanCode()).isEqualTo(PlanCode.PRO_PLUS);
+        assertThat(subscriptions.get(0).getOrder().getId()).isEqualTo(order.getId());
+        verify(paymentConfirmationMailService).enqueue(any(Order.class));
     }
 
     @Test
@@ -486,6 +587,31 @@ class PlanSubscriptionApiTests {
         }
     }
 
+    private Order savePendingProPlusOrder(User student, Long couponId) {
+        long discountAmountVnd = couponId == null ? 0L : 70000L;
+        Order order = new Order();
+        order.setUser(student);
+        order.setOrderType(OrderType.PLAN_SUBSCRIPTION);
+        order.setStatus(OrderStatus.PENDING_PAYMENT);
+        order.setOriginalAmountVnd(350000L);
+        order.setDiscountAmountVnd(discountAmountVnd);
+        order.setFinalAmountVnd(350000L - discountAmountVnd);
+        order.setCouponId(couponId);
+        order.setPaymentProvider(PaymentProvider.INTERNAL);
+        order.setExpiresAt(Instant.now().plusSeconds(900));
+
+        OrderItem item = new OrderItem();
+        item.setProductType(OrderItemProductType.PLAN);
+        item.setPlanCode(PlanCode.PRO_PLUS);
+        item.setItemNameSnapshot("PRO_PLUS Plan");
+        item.setUnitAmountVnd(350000L);
+        item.setQuantity(1);
+        item.setTotalAmountVnd(350000L);
+        order.addItem(item);
+
+        return orderRepository.save(order);
+    }
+
     private Order savePaidPlanOrder(User student, PlanCode planCode) {
         Order order = new Order();
         order.setUser(student);
@@ -533,6 +659,10 @@ class PlanSubscriptionApiTests {
     }
 
     private String planCouponRequest(String code) {
+        return couponRequest(code, "VIP");
+    }
+
+    private String couponRequest(String code, String productScope) {
         Instant now = Instant.now();
         return """
                 {
@@ -546,11 +676,11 @@ class PlanSubscriptionApiTests {
                   "usageLimitPerUser": 1,
                   "validFrom": "%s",
                   "validUntil": "%s",
-                  "productScopes": ["VIP"],
+                  "productScopes": ["%s"],
                   "courseIds": [],
                   "teacherIds": []
                 }
-                """.formatted(code, now.minusSeconds(86_400), now.plusSeconds(86_400));
+                """.formatted(code, now.minusSeconds(86_400), now.plusSeconds(86_400), productScope);
     }
 
     private User saveUser(String email, UserRole role) {

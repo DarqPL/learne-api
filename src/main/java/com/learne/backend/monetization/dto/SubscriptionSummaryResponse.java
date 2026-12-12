@@ -8,6 +8,7 @@ public record SubscriptionSummaryResponse(
         int aiDailyLimit,
         int aiUsedToday,
         Instant startsAt,
-        Instant endsAt
+        Instant endsAt,
+        boolean proPlusEligible
 ) {
 }

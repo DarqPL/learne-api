@@ -3,6 +3,7 @@ package com.learne.backend.mail.service;
 import com.learne.backend.jobs.crypto.JobPayloadCipher;
 import com.learne.backend.jobs.model.*;
 import com.learne.backend.jobs.service.JobEnqueuer;
+import com.learne.backend.jobs.service.JobRegistry;
 import com.learne.backend.mail.model.MailPayload;
 import java.util.Arrays;
 import java.util.UUID;
@@ -34,7 +35,7 @@ public class MailJobProducer {
         try {
             var encrypted = auth ? cipher.encrypt(id, type, metadata.generation(), owned) : null;
             return enqueuer.enqueue(new JobSpec(id, auth ? QueueName.MAIL_AUTH : QueueName.MAIL_NOTICE, type,
-                    1, type == JobType.TEACHER_INVITATION_MAIL ? 1 : 0, dedupeKey, codec.encode(metadata),
+                    1, JobRegistry.invitationMail(type) ? 1 : 0, dedupeKey, codec.encode(metadata),
                     metadata.expiresAt(), encrypted));
         } finally { if (owned != null) Arrays.fill(owned, (byte) 0); }
     }
