@@ -17,8 +17,12 @@ import com.learne.backend.teacher.content.enums.ContentStatus;
 import com.learne.backend.teacher.content.enums.CoursePricingType;
 import com.learne.backend.teacher.content.repository.CourseRepository;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -97,14 +101,81 @@ public class VipSelectionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VIP quota exceeded for " + level + ".");
         }
 
+        VipCourseSelection selection = vipCourseSelectionRepository
+                .findBySubscriptionAndCourse(subscription, course)
+                .orElseGet(() -> newSelection(student, subscription, course));
+        selection.setLevel(level);
+        selection.setReplacedAt(null);
+        VipCourseSelectionResponse response = toResponse(student, vipCourseSelectionRepository.save(selection));
+        syncContiguousSuccessors(student, subscription);
+        evictAccessCaches(student);
+        return response;
+    }
+
+    @Transactional
+    public void initializeSelectionsForNewWindow(User student, Subscription newSubscription) {
+        if (student == null || newSubscription == null
+                || newSubscription.getPlanCode() != PlanCode.VIP) {
+            return;
+        }
+        subscriptionRepository.findFirstByUserAndPlanCodeAndStatusAndEndsAtOrderByIdDesc(
+                        student, PlanCode.VIP, SubscriptionStatus.ACTIVE, newSubscription.getStartsAt())
+                .filter(predecessor -> !predecessor.getId().equals(newSubscription.getId()))
+                .ifPresent(predecessor -> copyActiveSelections(student, predecessor, newSubscription));
+    }
+
+    @Transactional
+    public void syncContiguousSuccessors(User student, Subscription currentSubscription) {
+        if (student == null || currentSubscription == null || currentSubscription.getId() == null
+                || currentSubscription.getPlanCode() != PlanCode.VIP) {
+            return;
+        }
+        Set<Long> visited = new HashSet<>();
+        visited.add(currentSubscription.getId());
+        Deque<Subscription> pending = new ArrayDeque<>();
+        pending.add(currentSubscription);
+        while (!pending.isEmpty()) {
+            Subscription window = pending.removeFirst();
+            List<Subscription> successors = subscriptionRepository
+                    .findByUserAndPlanCodeAndStatusAndStartsAtOrderByIdAsc(
+                            student, PlanCode.VIP, SubscriptionStatus.ACTIVE, window.getEndsAt());
+            for (Subscription successor : successors) {
+                if (!visited.add(successor.getId())) {
+                    continue;
+                }
+                copyActiveSelections(student, window, successor);
+                pending.addLast(successor);
+            }
+        }
+    }
+
+    private void copyActiveSelections(User student, Subscription source, Subscription target) {
+        List<VipCourseSelection> sourceSelections = activeSelections(source);
+        Set<Long> inheritedCourseIds = new HashSet<>();
+        for (VipCourseSelection sourceSelection : sourceSelections) {
+            Course course = sourceSelection.getCourse();
+            inheritedCourseIds.add(course.getId());
+            VipCourseSelection targetSelection = vipCourseSelectionRepository
+                    .findBySubscriptionAndCourse(target, course)
+                    .orElseGet(() -> newSelection(student, target, course));
+            targetSelection.setLevel(sourceSelection.getLevel());
+            targetSelection.setReplacedAt(null);
+            vipCourseSelectionRepository.save(targetSelection);
+        }
+        for (VipCourseSelection targetSelection : activeSelections(target)) {
+            if (!inheritedCourseIds.contains(targetSelection.getCourse().getId())) {
+                targetSelection.setReplacedAt(Instant.now());
+                vipCourseSelectionRepository.save(targetSelection);
+            }
+        }
+    }
+
+    private VipCourseSelection newSelection(User student, Subscription subscription, Course course) {
         VipCourseSelection selection = new VipCourseSelection();
         selection.setSubscription(subscription);
         selection.setUser(student);
         selection.setCourse(course);
-        selection.setLevel(level);
-        VipCourseSelectionResponse response = toResponse(student, vipCourseSelectionRepository.save(selection));
-        evictAccessCaches(student);
-        return response;
+        return selection;
     }
 
     @Transactional
@@ -119,6 +190,7 @@ public class VipSelectionService {
         }
         selection.setReplacedAt(Instant.now());
         vipCourseSelectionRepository.save(selection);
+        syncContiguousSuccessors(student, subscription);
         evictAccessCaches(student);
     }
 
@@ -149,6 +221,7 @@ public class VipSelectionService {
         return subscriptionRepository.findByUserAndStatusAndEndsAtAfter(student, SubscriptionStatus.ACTIVE, now)
                 .stream()
                 .filter(subscription -> subscription.getPlanCode() == PlanCode.VIP)
+                .filter(subscription -> !subscription.getStartsAt().isAfter(now))
                 .max(Comparator.comparing(Subscription::getEndsAt))
                 .orElse(null);
     }
