@@ -98,6 +98,20 @@ class ClientIpResolverTests {
     }
 
     @Test
+    void productionCaddyProxyYieldsTheRealClientIp() {
+        // Production trusts only Caddy (172.18.0.6/32); Cloudflare appends the
+        // real client to any client-supplied chain before Caddy sees it.
+        var production = new ClientIpResolver(List.of("172.18.0.6/32"));
+        assertThat(production.resolve(request("172.18.0.6", "203.0.113.99, 198.51.100.7")))
+                .isEqualTo("198.51.100.7");
+        assertThat(production.resolve(request("172.18.0.6", "198.51.100.7")))
+                .isNotEqualTo(production.resolve(request("172.18.0.6", "198.51.100.8")));
+        // A peer outside the trust list stays authoritative, even with a header.
+        assertThat(production.resolve(request("203.0.113.50", "198.51.100.7")))
+                .isEqualTo("203.0.113.50");
+    }
+
+    @Test
     void invalidPeerAndNullRequestFailClosedWithoutSensitiveErrors() {
         for (String peer : new String[] {null, "", "private-hostname", "192.0.2.1:80", "fe80::1%eth0"}) {
             assertThatThrownBy(() -> resolver.resolve(request(peer, "192.0.2.1")))
