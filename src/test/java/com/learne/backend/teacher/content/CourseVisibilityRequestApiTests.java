@@ -185,6 +185,24 @@ class CourseVisibilityRequestApiTests extends SubmissionHttpPostgresSupport {
     }
 
     @Test
+    void rejectsCancelForNonPendingRequest() throws Exception {
+        User teacher = saveUser("visibility-cancel-decided@example.com", UserRole.TEACHER);
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        long courseId = insertCourse(teacher, "APPROVED", true);
+        long requestId = createRequest(teacherToken, courseId, "HIDE", "Retired course");
+        jdbc.update("update course_visibility_requests set status='APPROVED' where id=?", requestId);
+
+        mockMvc.perform(delete("/api/teacher/content/courses/{id}/visibility-requests/{requestId}",
+                        courseId, requestId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken))
+                .andExpect(status().isBadRequest());
+
+        assertThat(jdbc.queryForObject(
+                "select status from course_visibility_requests where id=?", String.class, requestId))
+                .isEqualTo("APPROVED");
+    }
+
+    @Test
     void otherTeacherCannotCancelOrCreateForOwnedCourse() throws Exception {
         User owner = saveUser("visibility-owner@example.com", UserRole.TEACHER);
         User other = saveUser("visibility-other@example.com", UserRole.TEACHER);

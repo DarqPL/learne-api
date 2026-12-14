@@ -47,7 +47,7 @@ public class CourseVisibilityRequestService {
     @Transactional
     public TeacherCourseVisibilityRequestResponse cancel(User teacher, Long courseId, Long requestId) {
         locks.teacherCourse(courseId, teacher);
-        CourseVisibilityRequest request = requests.findById(requestId)
+        CourseVisibilityRequest request = requests.findLockedById(requestId)
                 .filter(candidate -> candidate.getCourse().getId().equals(courseId))
                 .filter(candidate -> candidate.getTeacher().getId().equals(teacher.getId()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Visibility request not found."));
