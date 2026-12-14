@@ -32,8 +32,12 @@ public class NotificationService {
         args.add(size+1);
         // All resource checks are joins in this single page query, under the count's snapshot.
         var rows=jdbc.query("""
-                select n.*, (c.id is not null and c.teacher_id=n.user_id and r.id is not null
-                    and r.teacher_id=n.user_id and s.id is not null) as available
+                select n.*, (c.id is not null and c.teacher_id = n.user_id
+                    and (
+                      (n.revision_id is null and n.submission_id is null)
+                      or (n.revision_id is not null and r.id is not null and r.teacher_id = n.user_id
+                          and (n.submission_id is null or s.id is not null))
+                    )) as available
                 from user_notifications n
                 left join courses c on c.id=n.course_id
                 left join course_revisions r on r.id=n.revision_id and r.course_id=c.id

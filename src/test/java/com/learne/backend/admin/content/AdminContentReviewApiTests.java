@@ -1,10 +1,12 @@
 package com.learne.backend.admin.content;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,6 +34,7 @@ import com.learne.backend.teacher.content.repository.QuestionRepository;
 import com.learne.backend.teacher.content.repository.TopicRepository;
 import java.io.ByteArrayOutputStream;
 import java.io.ByteArrayInputStream;
+import java.sql.Timestamp;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -243,6 +246,58 @@ class AdminContentReviewApiTests extends com.learne.backend.testsupport.Submissi
                 .andExpect(jsonPath("$.topics[0].lessons[0].status").value("APPROVED"))
                 .andExpect(jsonPath("$.topics[0].lessons[0].publishedAt", notNullValue()))
                 .andExpect(jsonPath("$.topics[0].lessons[0].questions[0].status").value("APPROVED"));
+    }
+
+    @Test
+    void approvingRevisionOfHiddenCourseKeepsCourseHiddenAndPublishedAtUnchanged() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        long courseId = createSubmittedCourse(teacherToken);
+
+        mockMvc.perform(post("/api/admin/content/courses/%d/approve".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        jdbcTemplate.update("update courses set status = 'HIDDEN' where id = ?", courseId);
+        Timestamp publishedAtBefore = jdbcTemplate.queryForObject(
+                "select published_at from courses where id = ?", Timestamp.class, courseId);
+        assertThat(publishedAtBefore).isNotNull();
+
+        mockMvc.perform(post("/api/teacher/content/courses/%d/edit-revision".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.latestRevisionStatus").value("DRAFT"));
+
+        mockMvc.perform(put("/api/teacher/content/courses/%d".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Revised English A1 Foundation",
+                                  "description": "Revised starter English course",
+                                  "type": "COMPREHENSIVE",
+                                  "level": "A1",
+                                  "orderIndex": 1
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        submitAndProcess(mockMvc, teacherToken, courseId);
+
+        mockMvc.perform(post("/api/admin/content/courses/%d/approve".formatted(courseId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("HIDDEN"))
+                .andExpect(jsonPath("$.publishedAt", notNullValue()));
+
+        assertThat(jdbcTemplate.queryForObject("select status from courses where id = ?", String.class, courseId))
+                .isEqualTo("HIDDEN");
+        assertThat(jdbcTemplate.queryForObject(
+                "select published_at from courses where id = ?", Timestamp.class, courseId))
+                .isEqualTo(publishedAtBefore);
     }
 
     @Test
