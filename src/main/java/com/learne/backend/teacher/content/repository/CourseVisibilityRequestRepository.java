@@ -22,6 +22,8 @@ public interface CourseVisibilityRequestRepository extends JpaRepository<CourseV
 
     boolean existsByCourse_IdAndStatus(Long courseId, CourseVisibilityRequestStatus status);
 
+    long countByStatus(CourseVisibilityRequestStatus status);
+
     @Query("select request.course.id from CourseVisibilityRequest request where request.id = :id")
     Optional<Long> findCourseIdById(@Param("id") Long id);
 

@@ -208,6 +208,22 @@ class AdminContentReviewApiTests extends com.learne.backend.testsupport.Submissi
     }
 
     @Test
+    void pendingCountsIncludesPendingCourseReview() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        createSubmittedCourse(teacherToken);
+
+        mockMvc.perform(get("/api/admin/content/pending-counts")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courses").value(1))
+                .andExpect(jsonPath("$.covers").value(0))
+                .andExpect(jsonPath("$.visibilityRequests").value(0));
+    }
+
+    @Test
     void adminCanGetReviewCourseDetail() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);

@@ -53,6 +53,22 @@ class AdminCourseVisibilityRequestApiTests extends SubmissionHttpPostgresSupport
     }
 
     @Test
+    void pendingCountsIncludesPendingVisibilityRequest() throws Exception {
+        User admin = saveUser("counts-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("counts-teacher@example.com", UserRole.TEACHER);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        long courseId = insertCourse(teacher, "Counts Course", "APPROVED", Instant.now());
+        insertRequest(courseId, teacher.getId(), "HIDE", "PENDING", "Retire", Instant.now());
+
+        mockMvc.perform(get("/api/admin/content/pending-counts")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courses").value(0))
+                .andExpect(jsonPath("$.covers").value(0))
+                .andExpect(jsonPath("$.visibilityRequests").value(1));
+    }
+
+    @Test
     void listsOnlyPendingRequests() throws Exception {
         User teacher = saveUser("admin-visibility-list@example.com", UserRole.TEACHER);
         User admin = saveUser("admin-visibility-list-admin@example.com", UserRole.ADMIN);
