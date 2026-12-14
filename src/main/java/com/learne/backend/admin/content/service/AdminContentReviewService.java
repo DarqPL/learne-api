@@ -228,6 +228,8 @@ public class AdminContentReviewService {
     private MaterializedSources publishRevisionToLive(Course course, CourseRevision revision, User admin, Instant now) {
         MaterializedSources materializedSources = new MaterializedSources(
                 new IdentityHashMap<>(), new IdentityHashMap<>(), new IdentityHashMap<>(), new IdentityHashMap<>());
+        boolean keepHidden = course.getStatus() == ContentStatus.HIDDEN;
+        Instant livePublishedAt = course.getPublishedAt();
         course.setName(revision.getName());
         course.setDescription(revision.getDescription());
         course.setType(revision.getType());
@@ -243,10 +245,10 @@ public class AdminContentReviewService {
             course.setPriceStatus(CoursePriceStatus.NONE);
         }
         course.setOrderIndex(revision.getOrderIndex());
-        course.setStatus(ContentStatus.APPROVED);
+        course.setStatus(keepHidden ? ContentStatus.HIDDEN : ContentStatus.APPROVED);
         course.setReviewedBy(admin);
         course.setReviewedAt(now);
-        course.setPublishedAt(now);
+        course.setPublishedAt(keepHidden ? livePublishedAt : now);
         course.setRejectionReason(null);
 
         Set<Topic> materializedTopics = new HashSet<>();

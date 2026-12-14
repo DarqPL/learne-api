@@ -153,6 +153,36 @@ class AdminCourseCoverReviewApiTests {
     }
 
     @Test
+    void pendingCountsIncludesPendingCoverReview() throws Exception {
+        User teacher = createUser("cover-counts-teacher@example.com", UserRole.TEACHER);
+        User admin = createUser("cover-counts-admin@example.com", UserRole.ADMIN);
+        jdbc.update("""
+                insert into courses(teacher_id, name, type, level, status)
+                values (?, 'Cover Counts Course', 'GRAMMAR', 'A1', 'DRAFT')
+                """, teacher.getId());
+        long courseId = jdbc.queryForObject(
+                "select id from courses where name = 'Cover Counts Course'", Long.class);
+        jdbc.update("""
+                insert into course_cover_reviews
+                    (course_id, teacher_id, image_url, image_public_id, status)
+                values (?, ?, 'https://example.test/proposed.jpg', 'proposed-cover', 'PENDING_REVIEW')
+                """, courseId, teacher.getId());
+        long reviewId = jdbc.queryForObject(
+                "select max(id) from course_cover_reviews where course_id = ?", Long.class, courseId);
+        jdbc.update("""
+                insert into course_pending_review_snapshots(course_id, snapshot_kind, cover_review_id)
+                values (?, 'COVER_ONLY', ?)
+                """, courseId, reviewId);
+
+        mockMvc.perform(get("/api/admin/content/pending-counts")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(admin.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courses").value(0))
+                .andExpect(jsonPath("$.covers").value(1))
+                .andExpect(jsonPath("$.visibilityRequests").value(0));
+    }
+
+    @Test
     void teacherCanReloadApprovedPendingAndRevisionCoverState() throws Exception {
         User teacher = createUser("cover-state-teacher@example.com", UserRole.TEACHER);
         jdbc.update("""

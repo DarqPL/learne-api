@@ -74,6 +74,16 @@ public class CacheInvalidationService {
         });
     }
 
+    public void evictGlobalCourseVisibilityChange() {
+        afterCommit(() -> {
+            clear(CacheNames.STUDENT_CATALOG);
+            clear(CacheNames.STUDENT_COURSE_DETAIL);
+            clear(CacheNames.STUDENT_DASHBOARD);
+            long nextVersion = catalogCacheVersionService.bumpVersion();
+            log.info("Bumped course catalog cache version to {} after course visibility change", nextVersion);
+        });
+    }
+
     public void evictGlobalCourseCatalogCaches() {
         afterCommit(() -> {
             clear(CacheNames.STUDENT_CATALOG);

@@ -116,7 +116,8 @@ class CourseWriteProtocolTests {
                 new RevisionAudioRebuildGuard(), submissionGuard,
                 org.mockito.Mockito.mock(com.learne.backend.teacher.content.submission.SubmissionRepository.class),
                 cleanup,
-                coverReviews, pendingSnapshots);
+                coverReviews, pendingSnapshots,
+                org.mockito.Mockito.mock(com.learne.backend.teacher.content.service.CourseVisibilityRequestService.class));
         adminService = new AdminContentReviewService(courses, revisions, entityManager, caches, locks,
                 org.mockito.Mockito.mock(com.learne.backend.admin.content.service.ReviewDecisionService.class),
                 cleanup,

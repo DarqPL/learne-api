@@ -88,6 +88,13 @@ public class Course {
     @Column(name = "image_public_id", length = 255)
     private String imagePublicId;
 
+    @Column(name = "hidden_at")
+    private Instant hiddenAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hidden_by")
+    private User hiddenBy;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -152,6 +159,10 @@ public class Course {
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public String getImagePublicId() { return imagePublicId; }
     public void setImagePublicId(String imagePublicId) { this.imagePublicId = imagePublicId; }
+    public Instant getHiddenAt() { return hiddenAt; }
+    public void setHiddenAt(Instant hiddenAt) { this.hiddenAt = hiddenAt; }
+    public User getHiddenBy() { return hiddenBy; }
+    public void setHiddenBy(User hiddenBy) { this.hiddenBy = hiddenBy; }
     public Instant getUpdatedAt() { return updatedAt; }
     public List<Topic> getTopics() { return topics; }
 }

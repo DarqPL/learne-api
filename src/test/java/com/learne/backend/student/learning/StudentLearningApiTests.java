@@ -1,6 +1,8 @@
 package com.learne.backend.student.learning;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -238,6 +240,107 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 """.formatted(questionId, wrongOptionId)))
                 .andExpect(status().isConflict());
         assertEquals(xpBeforeReview, userStatsRepository.findByUser(student).orElseThrow().getTotalXp());
+    }
+
+    @Test
+    void mistakeReviewSessionReturnsNotFoundWhenSourceCourseIsHidden() throws Exception {
+        User admin = saveUser("hidden-review-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("hidden-review-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("hidden-review-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk());
+
+        MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andReturn();
+        long sessionId = objectMapper.readTree(createResult.getResponse().getContentAsString())
+                .get("sessionId").asLong();
+
+        hideCourse(courseId);
+
+        mockMvc.perform(get("/api/student/mistake-review/sessions/%d".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions/%d/submit".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, correctOptionId)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+    }
+
+    @Test
+    void mistakeReviewSessionReturnsNotFoundWhenSourceQuestionIsDeleted() throws Exception {
+        User admin = saveUser("deleted-review-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("deleted-review-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("deleted-review-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk());
+
+        MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andReturn();
+        long sessionId = objectMapper.readTree(createResult.getResponse().getContentAsString())
+                .get("sessionId").asLong();
+
+        // Simulate the ON DELETE SET NULL effect of a hard-deleted source question.
+        jdbcTemplate.update("""
+                UPDATE mistake_review_session_questions
+                SET question_id = NULL
+                WHERE session_id = ?
+                """, sessionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/sessions/%d".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions/%d/submit".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, correctOptionId)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
     }
 
     @Test
@@ -939,6 +1042,83 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Enrollment not found."));
+    }
+
+    @Test
+    void enrollmentListExcludesHiddenCourses() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long visibleCourseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long hiddenCourseId = createApprovedCourse(teacherToken, adminToken, "English A2 Hidden", "A2");
+        enrollAndGetId(studentToken, visibleCourseId);
+        enrollAndGetId(studentToken, hiddenCourseId);
+
+        hideCourse(hiddenCourseId);
+
+        mockMvc.perform(get("/api/student/enrollments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].courseId").value(visibleCourseId))
+                .andExpect(jsonPath("$.content[*].courseId", not(hasItem((int) hiddenCourseId))))
+                .andExpect(jsonPath("$.content[*].courseName", not(hasItem("English A2 Hidden"))));
+    }
+
+    @Test
+    void enrollmentProgressReturnsNotFoundForHiddenCourse() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+
+        hideCourse(courseId);
+
+        mockMvc.perform(get("/api/student/enrollments/%d/progress".formatted(enrollmentId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Course not found."));
+    }
+
+    @Test
+    void quizAttemptDetailReturnsNotFoundForHiddenCourse() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        MvcResult attemptResult = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "answers": [
+                                    { "questionId": %d, "selectedOptionId": %d }
+                                  ]
+                                }
+                                """.formatted(questionId, wrongOptionId(questionId))))
+                .andExpect(status().isOk())
+                .andReturn();
+        long attemptId = objectMapper.readTree(attemptResult.getResponse().getContentAsString()).get("attemptId").asLong();
+
+        hideCourse(courseId);
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Course not found."));
     }
 
     @Test
@@ -1902,6 +2082,14 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    private void hideCourse(long courseId) {
+        jdbcTemplate.update("""
+                UPDATE courses
+                SET status = 'HIDDEN', hidden_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """, courseId);
     }
 
     private ResultActions submitCorrectAnswer(String studentToken, long enrollmentId, long lessonId, long questionId, long correctOptionId) throws Exception {

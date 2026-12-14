@@ -126,6 +126,20 @@ public class AdminCourseCoverReviewService {
         return new CursorPageResponse<>(content, nextCursor, hasNext, size);
     }
 
+    @Transactional(readOnly = true)
+    public long countPending() {
+        Long count = jdbc.queryForObject("""
+                SELECT COUNT(*)
+                FROM course_pending_review_snapshots snapshot
+                JOIN course_cover_reviews review ON review.id = snapshot.cover_review_id
+                JOIN courses course ON course.id = snapshot.course_id
+                JOIN users teacher ON teacher.id = review.teacher_id
+                WHERE snapshot.snapshot_kind = 'COVER_ONLY'
+                    AND review.status = 'PENDING_REVIEW'
+                """, Long.class);
+        return count == null ? 0 : count;
+    }
+
     @Transactional
     public AdminCourseCoverReviewDetailResponse getDetail(Long reviewId) {
         Course course = lockCourse(reviewId);

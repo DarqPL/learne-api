@@ -24,6 +24,18 @@ class NotificationApiIT extends JobsPostgresTestSupport {
         mvc.perform(patch("/api/notifications/"+UUID.randomUUID()+"/read")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void courseLevelNotificationsLinkToTheCourse() {
+        long teacherId=jdbc.queryForObject("insert into users(email,password_hash,full_name,role) values ('course-notification@test.test','test','Teacher','TEACHER') returning id",Long.class);
+        long courseId=jdbc.queryForObject("insert into courses(teacher_id,name,type,level,status) values (?,'Course','COMPREHENSIVE','A1','APPROVED') returning id",Long.class,teacherId);
+        jdbc.update("insert into user_notifications(id,user_id,type,course_id,dedupe_key,message) values (?,?,'COURSE_COVER_REVIEW_APPROVED',?,'course-level','Course approved')",UUID.randomUUID(),teacherId,courseId);
+
+        NotificationService.Page page=notifications.list(teacherId,20,false,null);
+
+        org.assertj.core.api.Assertions.assertThat(page.content().getFirst().resourceAvailable()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(page.content().getFirst().actionUrl()).isEqualTo("/teacher/content/courses/"+courseId);
+    }
+
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings={"insert","read","delete"})
     void pageAndGlobalCountShareSnapshotDuringConcurrentCommit(String mutation) throws Exception {

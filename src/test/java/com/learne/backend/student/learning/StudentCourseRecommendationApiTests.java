@@ -2,7 +2,9 @@ package com.learne.backend.student.learning;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -384,6 +386,41 @@ class StudentCourseRecommendationApiTests {
     }
 
     @Test
+    void currentCourseRecommendationsOmitHiddenCourses() throws Exception {
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        StudentScenario scenario = createStudentScenario();
+        long visibleCourseId = createApprovedCourse(teacher, "Visible Course", CourseType.GRAMMAR, false);
+        long hiddenCourseId = createApprovedCourse(teacher, "Hidden Course", CourseType.VOCABULARY, false);
+        createSubmittedPlacement(scenario.student(), teacher);
+        mockAiCourseRecommendations(List.of(
+                recommendation(visibleCourseId, "Visible fit"),
+                recommendation(hiddenCourseId, "Hidden fit")));
+
+        mockMvc.perform(post("/api/student/course-recommendations/generate")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"maxItems\":8}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(2)));
+
+        hideCourse(hiddenCourseId);
+
+        mockMvc.perform(get("/api/student/course-recommendations/current")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].courseId").value(visibleCourseId))
+                .andExpect(jsonPath("$.items[*].courseId", not(hasItem((int) hiddenCourseId))));
+
+        hideCourse(visibleCourseId);
+
+        mockMvc.perform(get("/api/student/course-recommendations/current")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Course recommendation path not found."));
+    }
+
+    @Test
     void generateCourseRecommendationsReturnsNoMatchGuidanceWhenNoEligibleCourseExists() throws Exception {
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
         StudentScenario scenario = createStudentScenario();
@@ -590,6 +627,14 @@ class StudentCourseRecommendationApiTests {
         Topic topic = topicRepository.save(topic(course, name + " Topic"));
         lessonRepository.save(lesson(topic, teacher, name + " Lesson", placementOnly));
         return course.getId();
+    }
+
+    private void hideCourse(long courseId) {
+        jdbcTemplate.update("""
+                UPDATE courses
+                SET status = 'HIDDEN', hidden_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """, courseId);
     }
 
     private CourseEnrollment createEnrollment(User student, long courseId, EnrollmentStatus status) {
