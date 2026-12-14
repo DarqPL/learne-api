@@ -9,6 +9,7 @@ import com.learne.backend.teacher.content.enums.CoursePriceStatus;
 import com.learne.backend.teacher.content.enums.CoursePricingType;
 import com.learne.backend.teacher.content.enums.CourseRevisionStatus;
 import com.learne.backend.teacher.content.enums.CourseType;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 
@@ -31,7 +32,9 @@ public record CourseResponse(
         boolean hasEditableRevision,
         List<TopicResponse> topics,
         com.learne.backend.teacher.content.submission.SubmissionResponse submission,
-        boolean editingLocked
+        boolean editingLocked,
+        TeacherCourseVisibilityRequestResponse latestVisibilityRequest,
+        Instant hiddenAt
 ) {
     public static CourseResponse from(Course course) {
         return from(course, null);
@@ -58,7 +61,7 @@ public record CourseResponse(
                 course.getTopics().stream()
                         .sorted(Comparator.comparingInt(Topic::getOrderIndex).thenComparing(Topic::getId))
                         .map(TopicResponse::from)
-                        .toList(), null, false
+                        .toList(), null, false, null, course.getHiddenAt()
                 );
     }
 
@@ -85,14 +88,21 @@ public record CourseResponse(
                         .sorted(Comparator.comparingInt(TopicRevision::getOrderIndex)
                                 .thenComparing(TopicRevision::getId))
                         .map(topic -> TopicResponse.from(topic, revisionContentStatus))
-                        .toList(), null, false
+                        .toList(), null, false, null, course.getHiddenAt()
         );
     }
 
     public CourseResponse withSubmission(com.learne.backend.teacher.content.submission.SubmissionResponse summary) {
         return new CourseResponse(id,name,description,type,level,orderIndex,status,pricingType,priceAmountVnd,
                 proposedPriceAmountVnd,priceStatus,imageUrl,rejectionReason,latestRevisionId,latestRevisionStatus,
-                hasEditableRevision,topics,summary,summary != null && summary.editingLocked());
+                hasEditableRevision,topics,summary,summary != null && summary.editingLocked(),
+                latestVisibilityRequest,hiddenAt);
+    }
+
+    public CourseResponse withVisibilityRequest(TeacherCourseVisibilityRequestResponse request) {
+        return new CourseResponse(id,name,description,type,level,orderIndex,status,pricingType,priceAmountVnd,
+                proposedPriceAmountVnd,priceStatus,imageUrl,rejectionReason,latestRevisionId,latestRevisionStatus,
+                hasEditableRevision,topics,submission,editingLocked,request,hiddenAt);
     }
 
     private static ContentStatus toContentStatus(CourseRevisionStatus status) {
