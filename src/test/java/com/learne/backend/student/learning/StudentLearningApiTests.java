@@ -243,6 +243,54 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void mistakeReviewSessionReturnsNotFoundWhenSourceCourseIsHidden() throws Exception {
+        User admin = saveUser("hidden-review-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("hidden-review-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("hidden-review-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk());
+
+        MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andReturn();
+        long sessionId = objectMapper.readTree(createResult.getResponse().getContentAsString())
+                .get("sessionId").asLong();
+
+        hideCourse(courseId);
+
+        mockMvc.perform(get("/api/student/mistake-review/sessions/%d".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions/%d/submit".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, correctOptionId)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+    }
+
+    @Test
     void regularQuizAnswersExposeSharedAnswerEventOrder() {
         Integer columns = jdbcTemplate.queryForObject(
                 """

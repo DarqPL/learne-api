@@ -19,6 +19,7 @@ import com.learne.backend.teacher.content.repository.QuestionRepository;
 import com.learne.backend.shared.api.ApiException;
 import com.learne.backend.teacher.content.entity.Question;
 import com.learne.backend.teacher.content.entity.QuestionOption;
+import com.learne.backend.teacher.content.enums.ContentStatus;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -115,6 +116,7 @@ public class StudentMistakeReviewService {
     @Transactional
     public MistakeReviewDtos.SessionResponse getSession(User student, Long sessionId) {
         MistakeReviewSession session = ownedSession(student, sessionId);
+        ensureSourceCoursesVisible(sessionId);
         List<MistakeReviewSessionQuestion> questions =
                 session.getQuestions().stream().sorted(Comparator.comparingInt(MistakeReviewSessionQuestion::getQuestionOrder)).toList();
         List<MistakeReviewDtos.Question> safeQuestions = questions.stream().map(this::safeQuestion).toList();
@@ -129,6 +131,7 @@ public class StudentMistakeReviewService {
                                            MistakeReviewDtos.SubmitRequest request) {
         MistakeReviewSession session = sessionRepository.findByIdAndUserForUpdate(sessionId, student)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review session not found."));
+        ensureSourceCoursesVisible(sessionId);
         List<MistakeReviewSessionQuestion> questions =
                 session.getQuestions().stream().sorted(Comparator.comparingInt(MistakeReviewSessionQuestion::getQuestionOrder)).toList();
         List<SubmitQuestionAnswerRequest> answers = request == null || request.answers() == null
@@ -206,6 +209,16 @@ public class StudentMistakeReviewService {
     private MistakeReviewSession ownedSession(User student, Long id) {
         return sessionRepository.findByIdAndUser(id, student)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review session not found."));
+    }
+
+    /**
+     * Stored session snapshots stay readable only while every live source question still belongs to
+     * an approved course. A course hidden after session creation hides the whole session.
+     */
+    private void ensureSourceCoursesVisible(Long sessionId) {
+        if (sessionRepository.countQuestionsOutsideCourseStatus(sessionId, ContentStatus.APPROVED) > 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Review session not found.");
+        }
     }
 
     private void validateMembership(List<MistakeReviewSessionQuestion> questions,

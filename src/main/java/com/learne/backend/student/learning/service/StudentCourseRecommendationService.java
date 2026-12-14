@@ -117,7 +117,17 @@ public class StudentCourseRecommendationService {
                 .findFirstByUserAndStatusOrderByGeneratedAtDesc(student, LearningPathStatus.ACTIVE)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Course recommendation path not found."));
         Map<Long, CourseEnrollment> enrollments = enrollmentsByCourseId(student);
-        return toResponse(path, courseRecommendationItemRepository.findByPathOrderBySequenceOrderAsc(path), enrollments);
+        List<CourseRecommendationItem> persistedItems =
+                courseRecommendationItemRepository.findByPathOrderBySequenceOrderAsc(path);
+        List<CourseRecommendationItem> visibleItems = persistedItems.stream()
+                .filter(item -> item.getCourse().getStatus() == ContentStatus.APPROVED)
+                .toList();
+        // A historical path that never had items keeps its empty response; a path whose every item
+        // has since been hidden or unapproved must not reveal its existence.
+        if (!persistedItems.isEmpty() && visibleItems.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Course recommendation path not found.");
+        }
+        return toResponse(path, visibleItems, enrollments);
     }
 
     private GenerateContext generateContext(User student, int maxItems) {
