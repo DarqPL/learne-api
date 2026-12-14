@@ -291,6 +291,59 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void mistakeReviewSessionReturnsNotFoundWhenSourceQuestionIsDeleted() throws Exception {
+        User admin = saveUser("deleted-review-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("deleted-review-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("deleted-review-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk());
+
+        MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andReturn();
+        long sessionId = objectMapper.readTree(createResult.getResponse().getContentAsString())
+                .get("sessionId").asLong();
+
+        // Simulate the ON DELETE SET NULL effect of a hard-deleted source question.
+        jdbcTemplate.update("""
+                UPDATE mistake_review_session_questions
+                SET question_id = NULL
+                WHERE session_id = ?
+                """, sessionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/sessions/%d".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions/%d/submit".formatted(sessionId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, correctOptionId)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Review session not found."));
+    }
+
+    @Test
     void regularQuizAnswersExposeSharedAnswerEventOrder() {
         Integer columns = jdbcTemplate.queryForObject(
                 """

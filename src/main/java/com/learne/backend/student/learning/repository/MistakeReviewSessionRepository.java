@@ -21,15 +21,18 @@ public interface MistakeReviewSessionRepository extends JpaRepository<MistakeRev
      * Counts stored session questions whose live source question now resolves to a course outside the
      * given status. Session rows keep snapshots, so a course hidden after the session was created must
      * be detected through the live question graph before the snapshot is returned.
+     *
+     * <p>Joins are left joins on purpose: {@code question_id} is {@code ON DELETE SET NULL}, so a hard
+     * deleted source question must count as outside rather than disappearing from the count.</p>
      */
     @Query("""
             select count(sessionQuestion) from MistakeReviewSessionQuestion sessionQuestion
-            join sessionQuestion.question question
-            join question.lesson lesson
-            join lesson.topic topic
-            join topic.course course
+            left join sessionQuestion.question question
+            left join question.lesson lesson
+            left join lesson.topic topic
+            left join topic.course course
             where sessionQuestion.session.id = :sessionId
-              and course.status <> :approved
+              and (course is null or course.status <> :approved)
             """)
     long countQuestionsOutsideCourseStatus(
             @Param("sessionId") Long sessionId,
