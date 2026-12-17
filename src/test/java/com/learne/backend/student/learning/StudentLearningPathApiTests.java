@@ -172,7 +172,9 @@ class StudentLearningPathApiTests extends com.learne.backend.testsupport.Submiss
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + scenario.studentToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"maxItems\":8}"))
-                .andExpect(status().isTooManyRequests());
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("AI daily quota reached."))
+                .andExpect(jsonPath("$.code").value("AI_QUOTA_EXCEEDED"));
 
         verify(aiLearningPathClient, never()).generateLearningPath(any(AiLearningPathRequest.class));
     }

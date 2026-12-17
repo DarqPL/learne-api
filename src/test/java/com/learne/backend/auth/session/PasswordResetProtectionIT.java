@@ -302,8 +302,8 @@ class PasswordResetProtectionIT extends RedisTestSupport {
     void malformedJsonSpendsIpOnlyAndPreservesLegacyErrorDispatch(String route) throws Exception {
         var before = snapshot();
         clearObservations();
-        // Real servlet ERROR dispatch to the existing authenticated /error route yields 401.
-        assertThat(http(route, "{invalid", null).statusCode()).isEqualTo(401);
+        // The permitted servlet ERROR dispatch keeps the framework's 400 for malformed JSON.
+        assertThat(http(route, "{invalid", null).statusCode()).isEqualTo(400);
         String policy = route.equals("request") ? REQUEST : CONFIRM;
         assertSpent(policy, "127.0.0.1");
         mvc.perform(post("/api/auth/password-reset/" + route).contentType(MediaType.APPLICATION_JSON)

@@ -97,22 +97,27 @@ class LessonAudioMultipartHttpTests {
     @ValueSource(strings = {"/api/teacher/profile/avatar", "/api/teacher/content/import"})
     void unrelatedMediaErrorsKeepFrameworkBody(String uri) throws Exception {
         var response = send(uri, "application/json", "{}", true);
-        // The framework sends an error; the existing secured ERROR dispatch returns an empty 401.
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(401);
-        assertThat(response.body()).isEmpty();
+        // The framework error dispatch is permitted and keeps its original status/body.
+        assertFrameworkError(response, 415, uri);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/api/teacher/profile/avatar", "/api/teacher/content/import"})
-    void unrelatedMissingFileAndPreHandlerSizeErrorsKeepExistingHttpContract(String uri) throws Exception {
-        for (String body : new String[]{multipart("other", "small"), multipart("file", "x".repeat(3072))}) {
-            var response = send(uri, "multipart/form-data; boundary=AudioBoundary", body, true);
-            assertThat(response.statusCode()).as(response.body()).isEqualTo(401);
-            assertThat(response.body()).isEmpty();
-        }
+    void unrelatedMissingFileAndPreHandlerSizeErrorsReturnFrameworkErrors(String uri) throws Exception {
+        assertFrameworkError(send(uri, "multipart/form-data; boundary=AudioBoundary", multipart("other", "small"), true),
+                400, uri);
+        var oversized = send(uri, "multipart/form-data; boundary=AudioBoundary", multipart("file", "x".repeat(3072)), true);
+        assertThat(oversized.statusCode()).as(oversized.body()).isEqualTo(413);
         var unauthenticated = send(uri, "multipart/form-data; boundary=AudioBoundary", multipart("file", "small"), false);
         assertThat(unauthenticated.statusCode()).isEqualTo(401);
         assertThat(unauthenticated.body()).isEmpty();
+    }
+
+    private void assertFrameworkError(HttpResponse<String> response, int status, String uri) throws Exception {
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
+        var body = json.readTree(response.body());
+        assertThat(body.path("status").asInt()).as(response.body()).isEqualTo(status);
+        assertThat(body.path("path").asText()).endsWith(uri);
     }
 
     private String audio(String namespace) { return "/api/teacher/content/" + namespace + "/1/audio"; }
