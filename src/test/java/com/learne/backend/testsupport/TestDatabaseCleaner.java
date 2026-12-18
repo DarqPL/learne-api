@@ -31,6 +31,7 @@ public final class TestDatabaseCleaner {
             "delete from mistake_review_answers",
             "delete from mistake_review_session_questions",
             "delete from mistake_review_sessions",
+            "delete from quiz_attempt_sessions",
             "delete from question_answers",
             "delete from quiz_attempts",
             "delete from learning_activities",

@@ -473,16 +473,23 @@ class StudentLearningPathApiTests extends com.learne.backend.testsupport.Submiss
     }
 
     private void submitCorrectAnswer(String studentToken, long enrollmentId, long lessonId, long questionId, long correctOptionId) throws Exception {
+        MvcResult startResult = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        long attemptSessionId = objectMapper.readTree(startResult.getResponse().getContentAsString())
+                .get("attemptSession").get("id").asLong();
         mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
+                                  "attemptSessionId": %d,
                                   "answers": [
                                     { "questionId": %d, "selectedOptionId": %d }
                                   ]
                                 }
-                                """.formatted(questionId, correctOptionId)))
+                                """.formatted(attemptSessionId, questionId, correctOptionId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.passed").value(true));
     }

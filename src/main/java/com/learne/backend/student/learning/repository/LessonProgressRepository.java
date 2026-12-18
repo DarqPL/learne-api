@@ -6,10 +6,12 @@ import com.learne.backend.student.learning.entity.LessonProgress;
 import com.learne.backend.student.learning.enums.LessonProgressStatus;
 import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.entity.Lesson;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +19,13 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
     List<LessonProgress> findByCourseEnrollment(CourseEnrollment courseEnrollment);
     Optional<LessonProgress> findByCourseEnrollmentAndLesson(CourseEnrollment courseEnrollment, Lesson lesson);
     long countByUserAndStatus(User user, LessonProgressStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select progress from LessonProgress progress
+            where progress.courseEnrollment.id = :enrollmentId and progress.lesson.id = :lessonId
+            """)
+    Optional<LessonProgress> findForUpdate(@Param("enrollmentId") Long enrollmentId, @Param("lessonId") Long lessonId);
 
     @Query("""
             select count(progress) from LessonProgress progress

@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> {
     boolean existsByUserAndLessonAndPassedTrue(User user, Lesson lesson);
+    long countByUserAndLessonAndPassedFalse(User user, Lesson lesson);
     Optional<QuizAttempt> findByIdAndUser(Long id, User user);
 
     @Query("""

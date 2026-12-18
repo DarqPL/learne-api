@@ -13,7 +13,8 @@ public class MistakeReviewPoolRepository {
     }
 
     public List<LatestEvent> findPageByUser(Long userId, Long cursorEventOrder,
-                                            Long cursorQuestionId, int limit) {
+                                            Long cursorQuestionId, int limit,
+                                            int failedAttemptsForFullReview) {
         return jdbcTemplate.query(
                 """
                 with answer_events as (
@@ -49,6 +50,21 @@ public class MistakeReviewPoolRepository {
                   and question.status = 'APPROVED'
                   and lesson.status = 'APPROVED'
                   and lesson.is_placement_test = false
+                  and (
+                      exists (
+                          select 1 from quiz_attempts passed_attempt
+                          where passed_attempt.user_id = ?
+                            and passed_attempt.lesson_id = lesson.id
+                            and passed_attempt.passed = true
+                      )
+                      or (
+                          select count(*)
+                          from quiz_attempts failed_attempt
+                          where failed_attempt.user_id = ?
+                            and failed_attempt.lesson_id = lesson.id
+                            and failed_attempt.passed = false
+                      ) >= ?
+                  )
                   and course.status = 'APPROVED'
                   and (
                       course.level = 'A1'
@@ -114,6 +130,7 @@ public class MistakeReviewPoolRepository {
                         resultSet.getLong("answer_event_order"),
                         resultSet.getBoolean("correct")),
                 userId, userId,
+                userId, userId, failedAttemptsForFullReview,
                 userId, userId, userId, userId, userId,
                 cursorEventOrder, cursorEventOrder, cursorEventOrder, cursorQuestionId,
                 limit);

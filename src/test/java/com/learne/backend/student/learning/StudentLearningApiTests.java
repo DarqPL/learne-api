@@ -4,7 +4,9 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -26,6 +28,7 @@ import com.learne.backend.student.learning.dto.SubmitQuestionAnswerRequest;
 import com.learne.backend.student.learning.dto.SubmitQuizRequest;
 import com.learne.backend.student.learning.entity.CourseEnrollment;
 import com.learne.backend.student.learning.entity.LearningActivity;
+import com.learne.backend.student.learning.entity.QuizAttemptSession;
 import com.learne.backend.student.learning.entity.UserStats;
 import com.learne.backend.student.learning.enums.LearningActivitySourceType;
 import com.learne.backend.student.learning.enums.LessonProgressStatus;
@@ -36,6 +39,7 @@ import com.learne.backend.student.learning.repository.LearningPathRepository;
 import com.learne.backend.student.learning.repository.LessonProgressRepository;
 import com.learne.backend.student.learning.repository.QuestionAnswerRepository;
 import com.learne.backend.student.learning.repository.QuizAttemptRepository;
+import com.learne.backend.student.learning.repository.QuizAttemptSessionRepository;
 import com.learne.backend.student.learning.repository.UserStatsRepository;
 import com.learne.backend.student.learning.service.StudentQuizGradingService;
 import com.learne.backend.teacher.content.entity.Course;
@@ -65,10 +69,18 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -84,6 +96,7 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     @Autowired private CourseEnrollmentRepository courseEnrollmentRepository;
     @Autowired private LessonProgressRepository lessonProgressRepository;
     @Autowired private QuizAttemptRepository quizAttemptRepository;
+    @Autowired private QuizAttemptSessionRepository quizAttemptSessionRepository;
     @Autowired private QuestionAnswerRepository questionAnswerRepository;
     @Autowired private UserStatsRepository userStatsRepository;
     @Autowired private LearningActivityRepository learningActivityRepository;
@@ -129,6 +142,20 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void quizAttemptSessionSchemaAndDurationColumnExist() {
+        Integer sessionTables = jdbcTemplate.queryForObject("""
+                select count(*) from information_schema.tables
+                where lower(table_name) = 'quiz_attempt_sessions'
+                """, Integer.class);
+        Integer durationColumns = jdbcTemplate.queryForObject("""
+                select count(*) from information_schema.columns
+                where lower(table_name) = 'quiz_attempts' and lower(column_name) = 'duration_seconds'
+                """, Integer.class);
+        assertEquals(1, sessionTables);
+        assertEquals(1, durationColumns);
+    }
+
+    @Test
     void mistakeReviewPoolExcludesPlacementLessonQuestions() throws Exception {
         User admin = saveUser("pool-admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("pool-teacher@example.com", UserRole.TEACHER);
@@ -142,13 +169,13 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long questionId = firstQuestionId(lessonId);
         long wrongOptionId = wrongOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
-                                """.formatted(questionId, wrongOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [{"questionId":%d,"selectedOptionId":%d}]
+                """.formatted(questionId, wrongOptionId))
                 .andExpect(status().isOk());
+        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
 
         mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -183,13 +210,13 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long correctOptionId = correctOptionId(questionId);
         long otherQuestionOptionId = wrongOptionId(firstQuestionId(secondLessonId(enrollmentId)));
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
-                                """.formatted(questionId, wrongOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [{"questionId":%d,"selectedOptionId":%d}]
+                """.formatted(questionId, wrongOptionId))
                 .andExpect(status().isOk());
+        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
         int xpBeforeReview = userStatsRepository.findByUser(student).map(UserStats::getTotalXp).orElse(0);
 
         MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
@@ -243,6 +270,87 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void mistakeReviewPoolAndNewSessionsAreGatedUntilLessonUnlocks() throws Exception {
+        User admin = saveUser("gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").doesNotExist())
+                .andExpect(jsonPath("$.questionCount").value(0))
+                .andExpect(jsonPath("$.questions", hasSize(0)));
+
+        for (int failedAttempt = 2; failedAttempt <= 4; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5));
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].questionId").value(questionId));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").isNumber())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andExpect(jsonPath("$.questions", hasSize(1)))
+                .andExpect(jsonPath("$.questions[0].questionId").value(questionId));
+    }
+
+    @Test
+    void passingAttemptUnlocksMistakeReviewForLaterIncorrectAnswer() throws Exception {
+        User admin = saveUser("pass-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("pass-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("pass-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId);
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].questionId").value(questionId));
+    }
+
+    @Test
     void mistakeReviewSessionReturnsNotFoundWhenSourceCourseIsHidden() throws Exception {
         User admin = saveUser("hidden-review-admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("hidden-review-teacher@example.com", UserRole.TEACHER);
@@ -257,13 +365,8 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long wrongOptionId = wrongOptionId(questionId);
         long correctOptionId = correctOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
-                                """.formatted(questionId, wrongOptionId)))
-                .andExpect(status().isOk());
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId);
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
 
         MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -305,13 +408,8 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long wrongOptionId = wrongOptionId(questionId);
         long correctOptionId = correctOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
-                                """.formatted(questionId, wrongOptionId)))
-                .andExpect(status().isOk());
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId);
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
 
         MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -721,12 +819,9 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Lesson not found."));
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
-                                """.formatted(questionId, optionId)))
+        submitQuiz(studentToken, enrollmentId, lessonId, 1L, """
+                [{"questionId":%d,"selectedOptionId":%d}]
+                """.formatted(questionId, optionId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Lesson not found."));
 
@@ -920,16 +1015,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long firstLessonId = firstLessonId(enrollmentId);
         long questionId = firstQuestionId(firstLessonId);
         long wrongOptionId = wrongOptionId(questionId);
-        MvcResult attemptResult = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, wrongOptionId)))
+        MvcResult attemptResult = submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, wrongOptionId))
                 .andExpect(status().isOk())
                 .andReturn();
         long attemptId = objectMapper.readTree(attemptResult.getResponse().getContentAsString()).get("attemptId").asLong();
@@ -960,16 +1050,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Course access is required."));
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, wrongOptionId)))
+        submitQuiz(studentToken, enrollmentId, firstLessonId, 1L, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, wrongOptionId))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Course access is required."));
 
@@ -1099,16 +1184,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long enrollmentId = enrollAndGetId(studentToken, courseId);
         long firstLessonId = firstLessonId(enrollmentId);
         long questionId = firstQuestionId(firstLessonId);
-        MvcResult attemptResult = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, wrongOptionId(questionId))))
+        MvcResult attemptResult = submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, wrongOptionId(questionId)))
                 .andExpect(status().isOk())
                 .andReturn();
         long attemptId = objectMapper.readTree(attemptResult.getResponse().getContentAsString()).get("attemptId").asLong();
@@ -1292,6 +1372,442 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void startLessonQuizCreatesAndResumesActiveSessionWithoutAttemptSideEffects() throws Exception {
+        User admin = saveUser("quiz-start-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-start-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-start-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        mockMvc.perform(get("/api/student/enrollments/%d/lessons/%d/quiz".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions", hasSize(1)));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions"));
+
+        MvcResult first = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quiz.enrollmentId").value(enrollmentId))
+                .andExpect(jsonPath("$.quiz.lessonId").value(lessonId))
+                .andExpect(jsonPath("$.quiz.questions", hasSize(1)))
+                .andExpect(jsonPath("$.quiz.questions[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.attemptSession.id").isNumber())
+                .andExpect(jsonPath("$.attemptSession.startedAt").isNotEmpty())
+                .andExpect(jsonPath("$.attemptSession.expiresAt").isNotEmpty())
+                .andReturn();
+        JsonNode firstSession = objectMapper.readTree(first.getResponse().getContentAsString()).get("attemptSession");
+        long sessionId = firstSession.get("id").asLong();
+        Instant startedAt = Instant.parse(firstSession.get("startedAt").asText());
+        Instant expiresAt = Instant.parse(firstSession.get("expiresAt").asText());
+        assertEquals(Duration.ofHours(2), Duration.between(startedAt, expiresAt));
+
+        MvcResult second = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptSession.id").value(sessionId))
+                .andExpect(jsonPath("$.attemptSession.startedAt").value(firstSession.get("startedAt").asText()))
+                .andExpect(jsonPath("$.attemptSession.expiresAt").value(firstSession.get("expiresAt").asText()))
+                .andExpect(jsonPath("$.quiz.questions", hasSize(1)))
+                .andReturn();
+        assertEquals(sessionId, objectMapper.readTree(second.getResponse().getContentAsString()).get("attemptSession").get("id").asLong());
+
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(0, count("select count(*) from quiz_attempts"));
+        assertEquals(0, count("select count(*) from question_answers"));
+        assertEquals(0, count("select count(*) from user_stats"));
+        assertEquals(0, count("select count(*) from learning_activities"));
+        assertEquals("UNLOCKED", jdbcTemplate.queryForObject("""
+                select status from lesson_progress where course_enrollment_id = ? and lesson_id = ?
+                """, String.class, enrollmentId, lessonId));
+        assertEquals(0, count("""
+                select count(*) from lesson_progress
+                where course_enrollment_id = ? and lesson_id = ? and started_at is not null
+                """, enrollmentId, lessonId));
+    }
+
+    @Test
+    void startLessonQuizAfterExpiryCreatesNewSessionAndAppliesGraceCleanup() throws Exception {
+        User admin = saveUser("quiz-expiry-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-expiry-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-expiry-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        long expiredSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        Instant now = Instant.now();
+        updateSessionWindow(expiredSessionId, now.minus(Duration.ofHours(3)), now.minus(Duration.ofHours(1)));
+        long beyondGraceSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofHours(27)), now.minus(Duration.ofHours(25)));
+
+        long newSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        assertNotEquals(expiredSessionId, newSessionId);
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions where id = ?", expiredSessionId));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", beyondGraceSessionId));
+        assertEquals(2, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(newSessionId, startQuizSession(studentToken, enrollmentId, lessonId));
+        assertEquals(2, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(0, count("select count(*) from quiz_attempts"));
+    }
+
+    @Test
+    void startLessonQuizCollapsesDuplicateActiveSessionsToEarliest() throws Exception {
+        User admin = saveUser("quiz-duplicate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-duplicate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-duplicate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        Instant now = Instant.now();
+        long earliestSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofMinutes(30)), now.plus(Duration.ofMinutes(90)));
+        long duplicateSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofMinutes(10)), now.plus(Duration.ofMinutes(110)));
+
+        long resumedSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        assertEquals(earliestSessionId, resumedSessionId);
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions where id = ?", earliestSessionId));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", duplicateSessionId));
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
+    void concurrentStartRequestsReuseSingleActiveSession() throws Exception {
+        User admin = saveUser("quiz-concurrent-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-concurrent-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-concurrent-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<Long>> futures = List.of(
+                    executor.submit(() -> startConcurrentQuizSession(studentToken, enrollmentId, lessonId, ready, start)),
+                    executor.submit(() -> startConcurrentQuizSession(studentToken, enrollmentId, lessonId, ready, start)));
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            long firstSessionId = futures.get(0).get(20, TimeUnit.SECONDS);
+            long secondSessionId = futures.get(1).get(20, TimeUnit.SECONDS);
+
+            assertEquals(firstSessionId, secondSessionId);
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions where submitted_attempt_id is null"));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void startLessonQuizRequiresOwnedAccess() throws Exception {
+        User admin = saveUser("quiz-access-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-access-teacher@example.com", UserRole.TEACHER);
+        User owner = saveUser("quiz-access-owner@example.com", UserRole.STUDENT);
+        User other = saveUser("quiz-access-other@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String ownerToken = loginAndGetAccessToken(owner.getEmail());
+        String otherToken = loginAndGetAccessToken(other.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(ownerToken, courseId);
+        long lockedLessonId = secondLessonId(enrollmentId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lockedLessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Enrollment not found."));
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lockedLessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Lesson is locked."));
+
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
+    void submitRequiresQuizAttemptSession() throws Exception {
+        User admin = saveUser("submit-require-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("submit-require-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("submit-require-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                """.formatted(questionId, correctOptionId(questionId))))
+                .andExpect(status().isBadRequest());
+
+        for (long invalidSessionId : List.of(0L, -1L)) {
+            mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"attemptSessionId":%d,"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                    """.formatted(invalidSessionId, questionId, correctOptionId(questionId))))
+                    .andExpect(status().isBadRequest());
+        }
+
+        assertEquals(0, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+    }
+
+    @Test
+    void submitUsesServerSessionDurationAndRejectsReuse() throws Exception {
+        User admin = saveUser("duration-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("duration-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("duration-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long correctOptionId = correctOptionId(questionId);
+        long sessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        jdbcTemplate.update("update quiz_attempt_sessions set started_at = ? where id = ?",
+                LocalDateTime.ofInstant(Instant.now().minusSeconds(125), ZoneOffset.UTC), sessionId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId);
+
+        MvcResult result = submitQuiz(studentToken, enrollmentId, lessonId, sessionId, answers)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(true))
+                .andReturn();
+        long attemptId = objectMapper.readTree(result.getResponse().getContentAsString()).get("attemptId").asLong();
+
+        Integer repositoryDuration = quizAttemptRepository.findById(attemptId).orElseThrow().getDurationSeconds();
+        Integer jdbcDuration = jdbcTemplate.queryForObject(
+                "select duration_seconds from quiz_attempts where id = ?", Integer.class, attemptId);
+        assertTrue(repositoryDuration != null && repositoryDuration >= 124 && repositoryDuration <= 132,
+                "Expected duration between 124 and 132 but was " + repositoryDuration);
+        assertEquals(repositoryDuration, jdbcDuration);
+
+        submitQuiz(studentToken, enrollmentId, lessonId, sessionId, answers)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Quiz session has already been submitted."));
+
+        assertEquals(1, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+    }
+
+    @Test
+    void concurrentSubmitRequestsAcceptSingleAttemptForSameSession() throws Exception {
+        User admin = saveUser("quiz-submit-concurrent-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-submit-concurrent-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-submit-concurrent-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId(questionId));
+        long sessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<ConcurrentSubmitOutcome>> futures = List.of(
+                    executor.submit(() -> submitConcurrentQuiz(
+                            studentToken, enrollmentId, lessonId, sessionId, answers, ready, start)),
+                    executor.submit(() -> submitConcurrentQuiz(
+                            studentToken, enrollmentId, lessonId, sessionId, answers, ready, start)));
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            ConcurrentSubmitOutcome first = futures.get(0).get(30, TimeUnit.SECONDS);
+            ConcurrentSubmitOutcome second = futures.get(1).get(30, TimeUnit.SECONDS);
+
+            List<ConcurrentSubmitOutcome> outcomes = List.of(first, second);
+            List<ConcurrentSubmitOutcome> successes = outcomes.stream()
+                    .filter(outcome -> outcome.status() == HttpStatus.OK.value())
+                    .toList();
+            List<ConcurrentSubmitOutcome> conflicts = outcomes.stream()
+                    .filter(outcome -> outcome.status() == HttpStatus.CONFLICT.value())
+                    .toList();
+            assertEquals(1, successes.size(), "Expected one successful submit but got: " + outcomes);
+            assertEquals(1, conflicts.size(), "Expected one conflicting submit but got: " + outcomes);
+            assertEquals("Quiz session has already been submitted.",
+                    objectMapper.readTree(conflicts.get(0).body()).get("message").asText());
+
+            long attemptId = objectMapper.readTree(successes.get(0).body()).get("attemptId").asLong();
+            assertEquals(1, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+            assertEquals(1, count("""
+                    select count(*) from quiz_attempt_sessions
+                    where id = ? and submitted_attempt_id = ?
+                    """, sessionId, attemptId));
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+            assertEquals(1, count("select count(*) from question_answers"));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void foreignOrMismatchedSessionReturnsNotFound() throws Exception {
+        User admin = saveUser("session-mismatch-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("session-mismatch-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("session-mismatch-student@example.com", UserRole.STUDENT);
+        User otherStudent = saveUser("session-mismatch-other@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        String otherStudentToken = loginAndGetAccessToken(otherStudent.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long otherEnrollmentId = enrollAndGetId(otherStudentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long secondLessonId = secondLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId(questionId));
+
+        long otherStudentsSessionId = startQuizSession(otherStudentToken, otherEnrollmentId, lessonId);
+        submitQuiz(studentToken, enrollmentId, lessonId, otherStudentsSessionId, answers)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz session not found."));
+
+        jdbcTemplate.update("""
+                update lesson_progress set status = 'UNLOCKED'
+                where course_enrollment_id = ? and lesson_id = ?
+                """, enrollmentId, secondLessonId);
+        long otherLessonSessionId = startQuizSession(studentToken, enrollmentId, secondLessonId);
+        submitQuiz(studentToken, enrollmentId, lessonId, otherLessonSessionId, answers)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz session not found."));
+
+        long secondCourseId = createApprovedCourse(teacherToken, adminToken, "English A2 Foundation", "A2");
+        long sameUserOtherEnrollmentId = enrollAndGetId(studentToken, secondCourseId);
+        long otherCourseLessonId = firstLessonId(sameUserOtherEnrollmentId);
+        long otherEnrollmentSessionId = startQuizSession(
+                studentToken, sameUserOtherEnrollmentId, otherCourseLessonId);
+        submitQuiz(studentToken, enrollmentId, lessonId, otherEnrollmentSessionId, answers)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz session not found."));
+
+        assertEquals(0, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+    }
+
+    @Test
+    void expiredSessionSubmissionIsCappedAndCleansNewerSessions() throws Exception {
+        User admin = saveUser("expired-submit-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("expired-submit-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("expired-submit-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId(questionId));
+
+        long firstSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        Instant now = Instant.now();
+        updateSessionWindow(firstSessionId, now.minus(Duration.ofHours(3)), now.minus(Duration.ofHours(1)));
+        long secondSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        assertNotEquals(firstSessionId, secondSessionId);
+        assertEquals(2, count("select count(*) from quiz_attempt_sessions"));
+
+        MvcResult result = submitQuiz(studentToken, enrollmentId, lessonId, firstSessionId, answers)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(true))
+                .andReturn();
+        long attemptId = objectMapper.readTree(result.getResponse().getContentAsString()).get("attemptId").asLong();
+
+        assertEquals(7200, quizAttemptRepository.findById(attemptId).orElseThrow().getDurationSeconds().intValue());
+        Long linkedAttemptId = jdbcTemplate.queryForObject(
+                "select submitted_attempt_id from quiz_attempt_sessions where id = ?", Long.class, firstSessionId);
+        assertEquals(attemptId, linkedAttemptId == null ? null : linkedAttemptId.longValue());
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", secondSessionId));
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
+    void submitDeletesOtherUnsubmittedSessions() throws Exception {
+        User admin = saveUser("other-session-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("other-session-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("other-session-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId(questionId));
+
+        long firstSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        Instant now = Instant.now();
+        QuizAttemptSession otherSession = new QuizAttemptSession();
+        otherSession.setUser(student);
+        otherSession.setCourseEnrollment(courseEnrollmentRepository.findById(enrollmentId).orElseThrow());
+        otherSession.setLesson(lessonRepository.findById(lessonId).orElseThrow());
+        otherSession.setStartedAt(now.minus(Duration.ofSeconds(10)));
+        otherSession.setExpiresAt(now.plus(Duration.ofHours(2)));
+        long otherSessionId = quizAttemptSessionRepository.save(otherSession).getId();
+        assertNotEquals(firstSessionId, otherSessionId);
+
+        MvcResult result = submitQuiz(studentToken, enrollmentId, lessonId, firstSessionId, answers)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(true))
+                .andReturn();
+        long attemptId = objectMapper.readTree(result.getResponse().getContentAsString()).get("attemptId").asLong();
+
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", otherSessionId));
+        Long linkedAttemptId = jdbcTemplate.queryForObject(
+                "select submitted_attempt_id from quiz_attempt_sessions where id = ?", Long.class, firstSessionId);
+        assertEquals(attemptId, linkedAttemptId == null ? null : linkedAttemptId.longValue());
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
     void quizEndpointReturnsQuestionsAndOptionsWithoutAnswerLeakage() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
@@ -1339,16 +1855,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.questions[0].options", hasSize(1)))
                 .andExpect(jsonPath("$.questions[0].options[0].id").value(correctOptionId(questionId)));
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, inactiveOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, inactiveOptionId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Option does not belong to this question."));
     }
@@ -1367,19 +1878,19 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long questionId = firstQuestionId(firstLessonId);
         long correctOptionId = correctOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d },
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, correctOptionId, questionId, correctOptionId)))
+        long sessionId = startQuizSession(studentToken, enrollmentId, firstLessonId);
+        submitQuiz(studentToken, enrollmentId, firstLessonId, sessionId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d },
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId, questionId, correctOptionId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Answer is required for every question."));
+        assertEquals(1, count("""
+                select count(*) from quiz_attempt_sessions
+                where id = ? and submitted_attempt_id is null
+                """, sessionId));
     }
 
     @Test
@@ -1398,16 +1909,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long secondQuestionId = firstQuestionId(secondLessonId);
         long otherQuestionOptionId = correctOptionId(secondQuestionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(firstQuestionId, otherQuestionOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(firstQuestionId, otherQuestionOptionId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Option does not belong to this question."));
     }
@@ -1431,16 +1937,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Lesson is locked."));
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, secondLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, correctOptionId)))
+        submitQuiz(studentToken, enrollmentId, secondLessonId, 1L, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Lesson is locked."));
     }
@@ -1486,7 +1987,7 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         mockMvc.perform(post("/api/student/enrollments/1/lessons/1/quiz/submit")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"answers\":[]}"))
+                        .content("{\"attemptSessionId\":1,\"answers\":[]}"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/student/enrollments/1/lessons/1/quiz")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -1510,16 +2011,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         approveCourse(teacherToken, adminToken, courseId);
         long enrollmentId = enrollAndGetId(studentToken, courseId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "answerText": "Hello world" }
-                                  ]
-                                }
-                                """.formatted(pronunciationQuestionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [
+                  { "questionId": %d, "answerText": "Hello world" }
+                ]
+                """.formatted(pronunciationQuestionId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Quiz has no gradable questions."));
     }
@@ -1538,16 +2034,11 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         approveCourse(teacherToken, adminToken, courseId);
         long enrollmentId = enrollAndGetId(studentToken, courseId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "answerText": "  hello   WORLD  " }
-                                  ]
-                                }
-                                """.formatted(questionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [
+                  { "questionId": %d, "answerText": "  hello   WORLD  " }
+                ]
+                """.formatted(questionId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scorePercent").value(100))
                 .andExpect(jsonPath("$.passed").value(true))
@@ -1579,17 +2070,12 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.questions[1].targetText").value("Hello world"))
                 .andExpect(jsonPath("$.questions[1].correctAnswer").doesNotExist());
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "answerText": "Hello world" },
-                                    { "questionId": %d, "answerText": "audio-placeholder" }
-                                  ]
-                                }
-                                """.formatted(textQuestionId, pronunciationQuestionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [
+                  { "questionId": %d, "answerText": "Hello world" },
+                  { "questionId": %d, "answerText": "audio-placeholder" }
+                ]
+                """.formatted(textQuestionId, pronunciationQuestionId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scorePercent").value(100))
                 .andExpect(jsonPath("$.passed").value(true))
@@ -1615,22 +2101,20 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long questionId = firstQuestionId(firstLessonId);
         long wrongOptionId = wrongOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, wrongOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, wrongOptionId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId").exists())
                 .andExpect(jsonPath("$.enrollmentId").value(enrollmentId))
                 .andExpect(jsonPath("$.lessonId").value(firstLessonId))
                 .andExpect(jsonPath("$.scorePercent").value(0))
                 .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
                 .andExpect(jsonPath("$.earnedXp").value(0))
                 .andExpect(jsonPath("$.xpAwarded").value(false))
                 .andExpect(jsonPath("$.progress.lessonStatus").value("IN_PROGRESS"))
@@ -1644,19 +2128,286 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
                 .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
                 .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        assertEquals(1, quizAttemptRepository.findAll().size());
+        assertEquals(1, questionAnswerRepository.findAll().size());
+        assertEquals(0, learningActivityRepository.findAll().size());
+    }
+
+    @Test
+    void failedAttemptsOneThroughFourAreRestrictedAndFifthUnlocksFullReview() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        MvcResult firstSubmit = submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andReturn();
+        long firstAttemptId = objectMapper.readTree(firstSubmit.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        for (int failedAttempt = 2; failedAttempt <= 4; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                    .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                    .andExpect(jsonPath("$.failedAttemptCount").value(failedAttempt))
+                    .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5));
+        }
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(firstAttemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(4))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].correct").value(false))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(firstAttemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
                 .andExpect(jsonPath("$.answers[0].correct").value(false))
                 .andExpect(jsonPath("$.answers[0].scorePercent").value(0))
                 .andExpect(jsonPath("$.answers[0].earnedXp").value(0))
                 .andExpect(jsonPath("$.answers[0].gradingMethod").value("OPTION_MATCH"))
                 .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
                 .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
-                .andExpect(jsonPath("$.answers[0].correctOptionId").exists())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").value(correctOptionId))
                 .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
                 .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
 
-        assertEquals(1, quizAttemptRepository.findAll().size());
-        assertEquals(1, questionAnswerRepository.findAll().size());
-        assertEquals(0, learningActivityRepository.findAll().size());
+    @Test
+    void anotherStudentsFailedAttemptsDoNotUnlockResultOrMistakeReviewPool() throws Exception {
+        User admin = saveUser("other-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("other-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("other-gate-student@example.com", UserRole.STUDENT);
+        User otherStudent = saveUser("other-gate-other@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        String otherStudentToken = loginAndGetAccessToken(otherStudent.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long otherEnrollmentId = enrollAndGetId(otherStudentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        MvcResult ownAttempt = submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andReturn();
+        long attemptId = objectMapper.readTree(ownAttempt.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            submitWrongAnswer(otherStudentToken, otherEnrollmentId, lessonId, questionId, wrongOptionId);
+        }
+        submitWrongAnswer(otherStudentToken, otherEnrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5));
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
+
+    @Test
+    void failedAttemptsInAnotherLessonDoNotCountTowardLessonUnlockOrCount() throws Exception {
+        User admin = saveUser("lesson-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("lesson-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("lesson-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long secondLessonId = secondLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            seedFailedAttempt(student, enrollmentId, secondLessonId);
+        }
+
+        submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1));
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
+
+    @Test
+    void preExistingFailedAttemptsCountTowardFullReviewUnlock() throws Exception {
+        User admin = saveUser("history-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("history-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("history-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            seedFailedAttempt(student, enrollmentId, lessonId);
+        }
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.answers[0].correct").value(false))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(0))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
+
+    @Test
+    void passingAttemptAfterFewFailuresUnlocksFullReviewWithRecordedFailedCount() throws Exception {
+        User admin = saveUser("pass-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("pass-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("pass-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false));
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(2));
+
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(2))
+                .andExpect(jsonPath("$.answers[0].correct").value(true))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(100))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Correct."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
+
+    @Test
+    void gettingRestrictedAttemptReturnsNeutralAnswerFields() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        MvcResult submitResult = submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andReturn();
+        long attemptId = objectMapper.readTree(submitResult.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId").value(attemptId))
+                .andExpect(jsonPath("$.enrollmentId").value(enrollmentId))
+                .andExpect(jsonPath("$.lessonId").value(firstLessonId))
+                .andExpect(jsonPath("$.scorePercent").value(0))
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.earnedXp").value(0))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
     }
 
     @Test
@@ -1674,19 +2425,17 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         long questionId = firstQuestionId(firstLessonId);
         long correctOptionId = correctOptionId(questionId);
 
-        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, firstLessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, correctOptionId)))
+        submitQuizWithNewSession(studentToken, enrollmentId, firstLessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scorePercent").value(100))
                 .andExpect(jsonPath("$.passed").value(true))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(0))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
                 .andExpect(jsonPath("$.earnedXp").value(30))
                 .andExpect(jsonPath("$.xpAwarded").value(true))
                 .andExpect(jsonPath("$.progress.lessonStatus").value("COMPLETED"))
@@ -1694,7 +2443,22 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.progress.unlockedNextLessonId").value(secondLessonId))
                 .andExpect(jsonPath("$.stats.totalXp").value(30))
                 .andExpect(jsonPath("$.stats.currentStreakDays").value(1))
-                .andExpect(jsonPath("$.stats.longestStreakDays").value(1));
+                .andExpect(jsonPath("$.stats.longestStreakDays").value(1))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(correctOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].correct").value(true))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(100))
+                .andExpect(jsonPath("$.answers[0].earnedXp").value(10))
+                .andExpect(jsonPath("$.answers[0].gradingMethod").value("OPTION_MATCH"))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Correct."))
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").value(correctOptionId))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
 
         assertEquals(1, learningActivityRepository.findAll().size());
     }
@@ -1876,7 +2640,7 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     @Test
     void gradingRejectsNullAnswerElementAsBadRequest() {
         StudentQuizGradingService gradingService = new StudentQuizGradingService();
-        SubmitQuizRequest request = new SubmitQuizRequest(Arrays.asList((SubmitQuestionAnswerRequest) null));
+        SubmitQuizRequest request = new SubmitQuizRequest(Arrays.asList((SubmitQuestionAnswerRequest) null), 1L);
 
         ApiException exception = assertThrows(ApiException.class,
                 () -> gradingService.grade(new Lesson(), List.of(), request));
@@ -2084,27 +2848,116 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
     }
 
+    private long startQuizSession(String token, long enrollmentId, long lessonId) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("attemptSession").get("id").asLong();
+    }
+
+    private long startConcurrentQuizSession(String token, long enrollmentId, long lessonId,
+                                            CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent quiz start.");
+        }
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("attemptSession").get("id").asLong();
+    }
+
+    private record ConcurrentSubmitOutcome(int status, String body) {
+    }
+
+    private ConcurrentSubmitOutcome submitConcurrentQuiz(String token, long enrollmentId, long lessonId,
+                                                         long attemptSessionId, String answersJson,
+                                                         CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent quiz submit.");
+        }
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "attemptSessionId": %d,
+                                  "answers": %s
+                                }
+                                """.formatted(attemptSessionId, answersJson)))
+                .andReturn();
+        return new ConcurrentSubmitOutcome(
+                result.getResponse().getStatus(),
+                result.getResponse().getContentAsString());
+    }
+
+    private long seedSession(long userId, long enrollmentId, long lessonId, Instant startedAt, Instant expiresAt) {
+        return jdbcTemplate.queryForObject("""
+                insert into quiz_attempt_sessions (user_id, course_enrollment_id, lesson_id, started_at, expires_at)
+                values (?, ?, ?, ?, ?)
+                returning id
+                """, Long.class, userId, enrollmentId, lessonId,
+                LocalDateTime.ofInstant(startedAt, ZoneOffset.UTC),
+                LocalDateTime.ofInstant(expiresAt, ZoneOffset.UTC));
+    }
+
+    private void updateSessionWindow(long sessionId, Instant startedAt, Instant expiresAt) {
+        jdbcTemplate.update("""
+                update quiz_attempt_sessions set started_at = ?, expires_at = ? where id = ?
+                """, LocalDateTime.ofInstant(startedAt, ZoneOffset.UTC),
+                LocalDateTime.ofInstant(expiresAt, ZoneOffset.UTC), sessionId);
+    }
+
+    private ResultActions submitQuiz(String token, long enrollmentId, long lessonId, long attemptSessionId,
+                                     String answersJson) throws Exception {
+        return mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "attemptSessionId": %d,
+                          "answers": %s
+                        }
+                        """.formatted(attemptSessionId, answersJson)));
+    }
+
+    private ResultActions submitQuizWithNewSession(String token, long enrollmentId, long lessonId,
+                                                   String answersJson) throws Exception {
+        long attemptSessionId = startQuizSession(token, enrollmentId, lessonId);
+        return submitQuiz(token, enrollmentId, lessonId, attemptSessionId, answersJson);
+    }
+
+    private ResultActions submitCorrectAnswer(String studentToken, long enrollmentId, long lessonId, long questionId, long correctOptionId) throws Exception {
+        return submitQuizWithNewSession(studentToken, enrollmentId, lessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(true));
+    }
+
+    private ResultActions submitWrongAnswer(String token, long enrollmentId, long lessonId, long questionId, long wrongOptionId) throws Exception {
+        return submitQuizWithNewSession(token, enrollmentId, lessonId, """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, wrongOptionId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false));
+    }
+
     private void hideCourse(long courseId) {
         jdbcTemplate.update("""
                 UPDATE courses
                 SET status = 'HIDDEN', hidden_at = CURRENT_TIMESTAMP
                 WHERE id = ?
                 """, courseId);
-    }
-
-    private ResultActions submitCorrectAnswer(String studentToken, long enrollmentId, long lessonId, long questionId, long correctOptionId) throws Exception {
-        return mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "answers": [
-                                    { "questionId": %d, "selectedOptionId": %d }
-                                  ]
-                                }
-                                """.formatted(questionId, correctOptionId)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.passed").value(true));
     }
 
     private long firstLessonId(long enrollmentId) {
@@ -2127,6 +2980,13 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .findFirst()
                 .orElseThrow()
                 .getId();
+    }
+
+    private void seedFailedAttempt(User student, long enrollmentId, long lessonId) {
+        jdbcTemplate.update("""
+                insert into quiz_attempts (user_id, course_enrollment_id, lesson_id, status, score_percent, earned_xp, passed)
+                values (?, ?, ?, 'SUBMITTED', 0, 0, false)
+                """, student.getId(), enrollmentId, lessonId);
     }
 
     private void seedStats(User student, LocalDate lastActivityDate, int currentStreakDays, int longestStreakDays) {
