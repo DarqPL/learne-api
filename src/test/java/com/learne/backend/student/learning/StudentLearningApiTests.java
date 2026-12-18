@@ -274,9 +274,18 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.questionCount").value(0))
                 .andExpect(jsonPath("$.questions", hasSize(0)));
 
-        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+        for (int failedAttempt = 2; failedAttempt <= 4; failedAttempt++) {
             submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
         }
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5));
 
         mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -1644,6 +1653,142 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void anotherStudentsFailedAttemptsDoNotUnlockResultOrMistakeReviewPool() throws Exception {
+        User admin = saveUser("other-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("other-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("other-gate-student@example.com", UserRole.STUDENT);
+        User otherStudent = saveUser("other-gate-other@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        String otherStudentToken = loginAndGetAccessToken(otherStudent.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long otherEnrollmentId = enrollAndGetId(otherStudentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        MvcResult ownAttempt = submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andReturn();
+        long attemptId = objectMapper.readTree(ownAttempt.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            submitWrongAnswer(otherStudentToken, otherEnrollmentId, lessonId, questionId, wrongOptionId);
+        }
+        submitWrongAnswer(otherStudentToken, otherEnrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5));
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
+
+    @Test
+    void failedAttemptsInAnotherLessonDoNotCountTowardLessonUnlockOrCount() throws Exception {
+        User admin = saveUser("lesson-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("lesson-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("lesson-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long secondLessonId = secondLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            seedFailedAttempt(student, enrollmentId, secondLessonId);
+        }
+
+        submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1));
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
+
+    @Test
+    void preExistingFailedAttemptsCountTowardFullReviewUnlock() throws Exception {
+        User admin = saveUser("history-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("history-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("history-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        for (int failedAttempt = 1; failedAttempt <= 4; failedAttempt++) {
+            seedFailedAttempt(student, enrollmentId, lessonId);
+        }
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.answers[0].correct").value(false))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(0))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
+
+    @Test
+    void passingAttemptAfterFewFailuresUnlocksFullReviewWithRecordedFailedCount() throws Exception {
+        User admin = saveUser("pass-gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("pass-gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("pass-gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false));
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(2));
+
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(2))
+                .andExpect(jsonPath("$.answers[0].correct").value(true))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(100))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Correct."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
+
+    @Test
     void gettingRestrictedAttemptReturnsNeutralAnswerFields() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
@@ -2184,6 +2329,13 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .findFirst()
                 .orElseThrow()
                 .getId();
+    }
+
+    private void seedFailedAttempt(User student, long enrollmentId, long lessonId) {
+        jdbcTemplate.update("""
+                insert into quiz_attempts (user_id, course_enrollment_id, lesson_id, status, score_percent, earned_xp, passed)
+                values (?, ?, ?, 'SUBMITTED', 0, 0, false)
+                """, student.getId(), enrollmentId, lessonId);
     }
 
     private void seedStats(User student, LocalDate lastActivityDate, int currentStreakDays, int longestStreakDays) {
