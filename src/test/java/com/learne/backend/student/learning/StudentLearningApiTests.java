@@ -1400,6 +1400,16 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 """.formatted(questionId, correctOptionId(questionId))))
                 .andExpect(status().isBadRequest());
 
+        for (long invalidSessionId : List.of(0L, -1L)) {
+            mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"attemptSessionId":%d,"answers":[{"questionId":%d,"selectedOptionId":%d}]}
+                                    """.formatted(invalidSessionId, questionId, correctOptionId(questionId))))
+                    .andExpect(status().isBadRequest());
+        }
+
         assertEquals(0, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
     }
 
@@ -1446,6 +1456,64 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void concurrentSubmitRequestsAcceptSingleAttemptForSameSession() throws Exception {
+        User admin = saveUser("quiz-submit-concurrent-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-submit-concurrent-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-submit-concurrent-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        String answers = """
+                [
+                  { "questionId": %d, "selectedOptionId": %d }
+                ]
+                """.formatted(questionId, correctOptionId(questionId));
+        long sessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<ConcurrentSubmitOutcome>> futures = List.of(
+                    executor.submit(() -> submitConcurrentQuiz(
+                            studentToken, enrollmentId, lessonId, sessionId, answers, ready, start)),
+                    executor.submit(() -> submitConcurrentQuiz(
+                            studentToken, enrollmentId, lessonId, sessionId, answers, ready, start)));
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            ConcurrentSubmitOutcome first = futures.get(0).get(30, TimeUnit.SECONDS);
+            ConcurrentSubmitOutcome second = futures.get(1).get(30, TimeUnit.SECONDS);
+
+            List<ConcurrentSubmitOutcome> outcomes = List.of(first, second);
+            List<ConcurrentSubmitOutcome> successes = outcomes.stream()
+                    .filter(outcome -> outcome.status() == HttpStatus.OK.value())
+                    .toList();
+            List<ConcurrentSubmitOutcome> conflicts = outcomes.stream()
+                    .filter(outcome -> outcome.status() == HttpStatus.CONFLICT.value())
+                    .toList();
+            assertEquals(1, successes.size(), "Expected one successful submit but got: " + outcomes);
+            assertEquals(1, conflicts.size(), "Expected one conflicting submit but got: " + outcomes);
+            assertEquals("Quiz session has already been submitted.",
+                    objectMapper.readTree(conflicts.get(0).body()).get("message").asText());
+
+            long attemptId = objectMapper.readTree(successes.get(0).body()).get("attemptId").asLong();
+            assertEquals(1, count("select count(*) from quiz_attempts where user_id = ?", student.getId()));
+            assertEquals(1, count("""
+                    select count(*) from quiz_attempt_sessions
+                    where id = ? and submitted_attempt_id = ?
+                    """, sessionId, attemptId));
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+            assertEquals(1, count("select count(*) from question_answers"));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
     void foreignOrMismatchedSessionReturnsNotFound() throws Exception {
         User admin = saveUser("session-mismatch-admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("session-mismatch-teacher@example.com", UserRole.TEACHER);
@@ -1478,6 +1546,15 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 """, enrollmentId, secondLessonId);
         long otherLessonSessionId = startQuizSession(studentToken, enrollmentId, secondLessonId);
         submitQuiz(studentToken, enrollmentId, lessonId, otherLessonSessionId, answers)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz session not found."));
+
+        long secondCourseId = createApprovedCourse(teacherToken, adminToken, "English A2 Foundation", "A2");
+        long sameUserOtherEnrollmentId = enrollAndGetId(studentToken, secondCourseId);
+        long otherCourseLessonId = firstLessonId(sameUserOtherEnrollmentId);
+        long otherEnrollmentSessionId = startQuizSession(
+                studentToken, sameUserOtherEnrollmentId, otherCourseLessonId);
+        submitQuiz(studentToken, enrollmentId, lessonId, otherEnrollmentSessionId, answers)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Quiz session not found."));
 
@@ -2627,6 +2704,31 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("attemptSession").get("id").asLong();
+    }
+
+    private record ConcurrentSubmitOutcome(int status, String body) {
+    }
+
+    private ConcurrentSubmitOutcome submitConcurrentQuiz(String token, long enrollmentId, long lessonId,
+                                                         long attemptSessionId, String answersJson,
+                                                         CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent quiz submit.");
+        }
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "attemptSessionId": %d,
+                                  "answers": %s
+                                }
+                                """.formatted(attemptSessionId, answersJson)))
+                .andReturn();
+        return new ConcurrentSubmitOutcome(
+                result.getResponse().getStatus(),
+                result.getResponse().getContentAsString());
     }
 
     private long seedSession(long userId, long enrollmentId, long lessonId, Instant startedAt, Instant expiresAt) {

@@ -323,7 +323,8 @@ public class StudentLearningService {
     public SubmitQuizResponse submitLessonQuiz(User student, Long enrollmentId, Long lessonId, SubmitQuizRequest request) {
         CourseEnrollment enrollment = findEnrollment(student, enrollmentId);
         ensureCourseAccess(student, enrollment);
-        LessonProgress progress = findLessonProgress(enrollment, lessonId);
+        LessonProgress progress = lessonProgressRepository.findForUpdate(enrollment.getId(), lessonId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Lesson not found."));
         ensureLessonStillApproved(progress);
         if (progress.getStatus() == LessonProgressStatus.LOCKED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Lesson is locked.");
@@ -356,6 +357,13 @@ public class StudentLearningService {
         if (gradingResult.passed() && !alreadyPassed) {
             // Stats creation recovery clears the persistence context, so do it before pending quiz changes exist.
             studentStatsService.getOrCreateStats(student);
+            if (!entityManager.contains(progress)) {
+                progress = lessonProgressRepository.findForUpdate(enrollment.getId(), lessonId)
+                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Lesson not found."));
+                lesson = progress.getLesson();
+                enrollment = courseEnrollmentRepository.findById(enrollment.getId())
+                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Enrollment not found."));
+            }
         }
 
         QuizAttempt attempt = new QuizAttempt();

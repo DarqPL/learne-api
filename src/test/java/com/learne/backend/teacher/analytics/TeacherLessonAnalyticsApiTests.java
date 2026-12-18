@@ -346,6 +346,41 @@ class TeacherLessonAnalyticsApiTests extends SubmissionHttpPostgresSupport {
                 .andExpect(jsonPath("$.content[0].studentId").value(secondStudent.getId()));
 
         mockMvc.perform(attemptsRequest(courseId, lessonId)
+                        .param("result", "passed")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAttempts").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.content[0].studentId").value(firstStudent.getId()))
+                .andExpect(jsonPath("$.content[1].studentId").value(thirdStudent.getId()));
+
+        mockMvc.perform(attemptsRequest(courseId, lessonId)
+                        .param("result", "failed")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAttempts").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].studentId").value(secondStudent.getId()));
+
+        mockMvc.perform(attemptsRequest(courseId, lessonId)
+                        .param("result", "all")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAttempts").value(3))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.content", hasSize(3)));
+
+        mockMvc.perform(attemptsRequest(courseId, lessonId)
+                        .param("result", "   ")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAttempts").value(3))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.content", hasSize(3)));
+
+        mockMvc.perform(attemptsRequest(courseId, lessonId)
                         .param("result", "MAYBE")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isBadRequest())
