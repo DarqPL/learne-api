@@ -127,6 +127,20 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void quizAttemptSessionSchemaAndDurationColumnExist() {
+        Integer sessionTables = jdbcTemplate.queryForObject("""
+                select count(*) from information_schema.tables
+                where lower(table_name) = 'quiz_attempt_sessions'
+                """, Integer.class);
+        Integer durationColumns = jdbcTemplate.queryForObject("""
+                select count(*) from information_schema.columns
+                where lower(table_name) = 'quiz_attempts' and lower(column_name) = 'duration_seconds'
+                """, Integer.class);
+        assertEquals(1, sessionTables);
+        assertEquals(1, durationColumns);
+    }
+
+    @Test
     void mistakeReviewPoolExcludesPlacementLessonQuestions() throws Exception {
         User admin = saveUser("pool-admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("pool-teacher@example.com", UserRole.TEACHER);
