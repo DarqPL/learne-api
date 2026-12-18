@@ -7,6 +7,7 @@ import com.learne.backend.student.learning.dto.GenerateLearningPathRequest;
 import com.learne.backend.student.learning.dto.NextLessonRecommendationResponse;
 import com.learne.backend.student.learning.dto.PlacementAttemptResponse;
 import com.learne.backend.student.learning.dto.PlacementStatusResponse;
+import com.learne.backend.student.learning.dto.StartStudentQuizResponse;
 import com.learne.backend.student.learning.dto.SubmitPlacementRequest;
 import com.learne.backend.student.learning.dto.SubmitPlacementResponse;
 import com.learne.backend.student.learning.dto.SubmitQuizRequest;
@@ -115,6 +116,13 @@ class StudentLearningController {
                                        @PathVariable Long lessonId,
                                        Authentication authentication) {
         return studentLearningService.getLessonQuiz(currentUser(authentication), enrollmentId, lessonId);
+    }
+
+    @PostMapping("/enrollments/{enrollmentId}/lessons/{lessonId}/quiz/start")
+    StartStudentQuizResponse startLessonQuiz(@PathVariable Long enrollmentId,
+                                             @PathVariable Long lessonId,
+                                             Authentication authentication) {
+        return studentLearningService.startLessonQuiz(currentUser(authentication), enrollmentId, lessonId);
     }
 
     @PostMapping("/enrollments/{enrollmentId}/lessons/{lessonId}/quiz/submit")

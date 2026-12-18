@@ -17,6 +17,7 @@ import com.learne.backend.student.learning.repository.LearningActivityRepository
 import com.learne.backend.student.learning.repository.LessonProgressRepository;
 import com.learne.backend.student.learning.repository.QuestionAnswerRepository;
 import com.learne.backend.student.learning.repository.QuizAttemptRepository;
+import com.learne.backend.student.learning.repository.QuizAttemptSessionRepository;
 import com.learne.backend.student.learning.service.CourseAccessContextService;
 import com.learne.backend.student.learning.service.StudentLearningService;
 import com.learne.backend.student.learning.service.StudentQuizGradingService;
@@ -44,6 +45,7 @@ class StudentLearningServiceTests {
                 mock(LessonProgressRepository.class),
                 mock(QuestionRepository.class),
                 mock(QuizAttemptRepository.class),
+                mock(QuizAttemptSessionRepository.class),
                 mock(QuestionAnswerRepository.class),
                 mock(LearningActivityRepository.class),
                 mock(StudentQuizGradingService.class),

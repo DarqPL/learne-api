@@ -2,7 +2,9 @@ package com.learne.backend.student.learning;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -63,10 +65,18 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -1213,6 +1223,179 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
     }
 
     @Test
+    void startLessonQuizCreatesAndResumesActiveSessionWithoutAttemptSideEffects() throws Exception {
+        User admin = saveUser("quiz-start-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-start-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-start-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        mockMvc.perform(get("/api/student/enrollments/%d/lessons/%d/quiz".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions", hasSize(1)));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions"));
+
+        MvcResult first = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quiz.enrollmentId").value(enrollmentId))
+                .andExpect(jsonPath("$.quiz.lessonId").value(lessonId))
+                .andExpect(jsonPath("$.quiz.questions", hasSize(1)))
+                .andExpect(jsonPath("$.quiz.questions[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.attemptSession.id").isNumber())
+                .andExpect(jsonPath("$.attemptSession.startedAt").isNotEmpty())
+                .andExpect(jsonPath("$.attemptSession.expiresAt").isNotEmpty())
+                .andReturn();
+        JsonNode firstSession = objectMapper.readTree(first.getResponse().getContentAsString()).get("attemptSession");
+        long sessionId = firstSession.get("id").asLong();
+        Instant startedAt = Instant.parse(firstSession.get("startedAt").asText());
+        Instant expiresAt = Instant.parse(firstSession.get("expiresAt").asText());
+        assertEquals(Duration.ofHours(2), Duration.between(startedAt, expiresAt));
+
+        MvcResult second = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptSession.id").value(sessionId))
+                .andExpect(jsonPath("$.attemptSession.startedAt").value(firstSession.get("startedAt").asText()))
+                .andExpect(jsonPath("$.attemptSession.expiresAt").value(firstSession.get("expiresAt").asText()))
+                .andExpect(jsonPath("$.quiz.questions", hasSize(1)))
+                .andReturn();
+        assertEquals(sessionId, objectMapper.readTree(second.getResponse().getContentAsString()).get("attemptSession").get("id").asLong());
+
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(0, count("select count(*) from quiz_attempts"));
+        assertEquals(0, count("select count(*) from question_answers"));
+        assertEquals(0, count("select count(*) from user_stats"));
+        assertEquals(0, count("select count(*) from learning_activities"));
+        assertEquals("UNLOCKED", jdbcTemplate.queryForObject("""
+                select status from lesson_progress where course_enrollment_id = ? and lesson_id = ?
+                """, String.class, enrollmentId, lessonId));
+        assertEquals(0, count("""
+                select count(*) from lesson_progress
+                where course_enrollment_id = ? and lesson_id = ? and started_at is not null
+                """, enrollmentId, lessonId));
+    }
+
+    @Test
+    void startLessonQuizAfterExpiryCreatesNewSessionAndAppliesGraceCleanup() throws Exception {
+        User admin = saveUser("quiz-expiry-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-expiry-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-expiry-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        long expiredSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+        Instant now = Instant.now();
+        updateSessionWindow(expiredSessionId, now.minus(Duration.ofHours(3)), now.minus(Duration.ofHours(1)));
+        long beyondGraceSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofHours(27)), now.minus(Duration.ofHours(25)));
+
+        long newSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        assertNotEquals(expiredSessionId, newSessionId);
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions where id = ?", expiredSessionId));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", beyondGraceSessionId));
+        assertEquals(2, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(newSessionId, startQuizSession(studentToken, enrollmentId, lessonId));
+        assertEquals(2, count("select count(*) from quiz_attempt_sessions"));
+        assertEquals(0, count("select count(*) from quiz_attempts"));
+    }
+
+    @Test
+    void startLessonQuizCollapsesDuplicateActiveSessionsToEarliest() throws Exception {
+        User admin = saveUser("quiz-duplicate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-duplicate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-duplicate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        Instant now = Instant.now();
+        long earliestSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofMinutes(30)), now.plus(Duration.ofMinutes(90)));
+        long duplicateSessionId = seedSession(student.getId(), enrollmentId, lessonId,
+                now.minus(Duration.ofMinutes(10)), now.plus(Duration.ofMinutes(110)));
+
+        long resumedSessionId = startQuizSession(studentToken, enrollmentId, lessonId);
+
+        assertEquals(earliestSessionId, resumedSessionId);
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions where id = ?", earliestSessionId));
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions where id = ?", duplicateSessionId));
+        assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
+    void concurrentStartRequestsReuseSingleActiveSession() throws Exception {
+        User admin = saveUser("quiz-concurrent-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-concurrent-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("quiz-concurrent-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<Long>> futures = List.of(
+                    executor.submit(() -> startConcurrentQuizSession(studentToken, enrollmentId, lessonId, ready, start)),
+                    executor.submit(() -> startConcurrentQuizSession(studentToken, enrollmentId, lessonId, ready, start)));
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            long firstSessionId = futures.get(0).get(20, TimeUnit.SECONDS);
+            long secondSessionId = futures.get(1).get(20, TimeUnit.SECONDS);
+
+            assertEquals(firstSessionId, secondSessionId);
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions"));
+            assertEquals(1, count("select count(*) from quiz_attempt_sessions where submitted_attempt_id is null"));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void startLessonQuizRequiresOwnedAccess() throws Exception {
+        User admin = saveUser("quiz-access-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("quiz-access-teacher@example.com", UserRole.TEACHER);
+        User owner = saveUser("quiz-access-owner@example.com", UserRole.STUDENT);
+        User other = saveUser("quiz-access-other@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String ownerToken = loginAndGetAccessToken(owner.getEmail());
+        String otherToken = loginAndGetAccessToken(other.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(ownerToken, courseId);
+        long lockedLessonId = secondLessonId(enrollmentId);
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lockedLessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Enrollment not found."));
+
+        mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lockedLessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Lesson is locked."));
+
+        assertEquals(0, count("select count(*) from quiz_attempt_sessions"));
+    }
+
+    @Test
     void quizEndpointReturnsQuestionsAndOptionsWithoutAnswerLeakage() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
@@ -2291,6 +2474,46 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    private long startQuizSession(String token, long enrollmentId, long lessonId) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("attemptSession").get("id").asLong();
+    }
+
+    private long startConcurrentQuizSession(String token, long enrollmentId, long lessonId,
+                                            CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent quiz start.");
+        }
+        MvcResult result = mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/start".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("attemptSession").get("id").asLong();
+    }
+
+    private long seedSession(long userId, long enrollmentId, long lessonId, Instant startedAt, Instant expiresAt) {
+        return jdbcTemplate.queryForObject("""
+                insert into quiz_attempt_sessions (user_id, course_enrollment_id, lesson_id, started_at, expires_at)
+                values (?, ?, ?, ?, ?)
+                returning id
+                """, Long.class, userId, enrollmentId, lessonId,
+                LocalDateTime.ofInstant(startedAt, ZoneOffset.UTC),
+                LocalDateTime.ofInstant(expiresAt, ZoneOffset.UTC));
+    }
+
+    private void updateSessionWindow(long sessionId, Instant startedAt, Instant expiresAt) {
+        jdbcTemplate.update("""
+                update quiz_attempt_sessions set started_at = ?, expires_at = ? where id = ?
+                """, LocalDateTime.ofInstant(startedAt, ZoneOffset.UTC),
+                LocalDateTime.ofInstant(expiresAt, ZoneOffset.UTC), sessionId);
     }
 
     private ResultActions submitCorrectAnswer(String studentToken, long enrollmentId, long lessonId, long questionId, long correctOptionId) throws Exception {

@@ -7,7 +7,9 @@ import com.learne.backend.shared.dashboard.service.LeaderboardReadCacheService;
 import com.learne.backend.shared.api.ApiException;
 import com.learne.backend.shared.pagination.CursorPageResponse;
 import com.learne.backend.shared.pagination.CursorTokenService;
+import com.learne.backend.student.learning.dto.QuizAttemptSessionResponse;
 import com.learne.backend.student.learning.dto.SharedStudentCourseDetailResponse;
+import com.learne.backend.student.learning.dto.StartStudentQuizResponse;
 import com.learne.backend.student.learning.dto.SubmitQuizRequest;
 import com.learne.backend.student.learning.dto.SubmitQuizResponse;
 import com.learne.backend.student.learning.dto.StudentActiveCourseResponse;
@@ -28,6 +30,7 @@ import com.learne.backend.student.learning.entity.CourseEnrollment;
 import com.learne.backend.student.learning.entity.LessonProgress;
 import com.learne.backend.student.learning.entity.QuestionAnswer;
 import com.learne.backend.student.learning.entity.QuizAttempt;
+import com.learne.backend.student.learning.entity.QuizAttemptSession;
 import com.learne.backend.student.learning.enums.EnrollmentStatus;
 import com.learne.backend.student.learning.enums.CourseAccessStatus;
 import com.learne.backend.student.learning.enums.LessonProgressStatus;
@@ -38,6 +41,7 @@ import com.learne.backend.student.learning.repository.LearningActivityRepository
 import com.learne.backend.student.learning.repository.LessonProgressRepository;
 import com.learne.backend.student.learning.repository.QuestionAnswerRepository;
 import com.learne.backend.student.learning.repository.QuizAttemptRepository;
+import com.learne.backend.student.learning.repository.QuizAttemptSessionRepository;
 import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.entity.Lesson;
 import com.learne.backend.teacher.content.entity.Question;
@@ -48,7 +52,9 @@ import com.learne.backend.teacher.content.enums.QuestionType;
 import com.learne.backend.teacher.content.repository.CourseRepository;
 import com.learne.backend.teacher.content.repository.QuestionRepository;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.List;
@@ -65,12 +71,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class StudentLearningService {
     private static final Instant FIRST_PAGE_DESC_CURSOR_INSTANT = Instant.parse("9999-12-31T23:59:59Z");
     private static final Long FIRST_PAGE_DESC_CURSOR_ID = Long.MAX_VALUE;
+    private static final Duration SESSION_TTL = Duration.ofHours(2);
+    private static final Duration SESSION_GRACE = Duration.ofHours(24);
 
     private final CourseRepository courseRepository;
     private final CourseEnrollmentRepository courseEnrollmentRepository;
     private final LessonProgressRepository lessonProgressRepository;
     private final QuestionRepository questionRepository;
     private final QuizAttemptRepository quizAttemptRepository;
+    private final QuizAttemptSessionRepository quizAttemptSessionRepository;
     private final QuestionAnswerRepository questionAnswerRepository;
     private final LearningActivityRepository learningActivityRepository;
     private final StudentQuizGradingService studentQuizGradingService;
@@ -88,6 +97,7 @@ public class StudentLearningService {
                                       LessonProgressRepository lessonProgressRepository,
                                        QuestionRepository questionRepository,
                                        QuizAttemptRepository quizAttemptRepository,
+                                       QuizAttemptSessionRepository quizAttemptSessionRepository,
                                        QuestionAnswerRepository questionAnswerRepository,
                                        LearningActivityRepository learningActivityRepository,
                                        StudentQuizGradingService studentQuizGradingService,
@@ -104,6 +114,7 @@ public class StudentLearningService {
         this.lessonProgressRepository = lessonProgressRepository;
         this.questionRepository = questionRepository;
         this.quizAttemptRepository = quizAttemptRepository;
+        this.quizAttemptSessionRepository = quizAttemptSessionRepository;
         this.questionAnswerRepository = questionAnswerRepository;
         this.learningActivityRepository = learningActivityRepository;
         this.studentQuizGradingService = studentQuizGradingService;
@@ -258,6 +269,54 @@ public class StudentLearningService {
         Integer bestScorePercent = quizAttemptRepository.findBestScorePercent(student, lesson);
         boolean alreadyPassed = quizAttemptRepository.existsByUserAndLessonAndPassedTrue(student, lesson);
         return StudentQuizResponse.from(enrollment.getId(), lesson, bestScorePercent, alreadyPassed, questions);
+    }
+
+    @Transactional
+    public StartStudentQuizResponse startLessonQuiz(User student, Long enrollmentId, Long lessonId) {
+        CourseEnrollment enrollment = findEnrollment(student, enrollmentId);
+        ensureCourseAccess(student, enrollment);
+        LessonProgress progress = lessonProgressRepository.findForUpdate(enrollment.getId(), lessonId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Lesson not found."));
+        ensureLessonStillApproved(progress);
+        if (progress.getStatus() == LessonProgressStatus.LOCKED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Lesson is locked.");
+        }
+
+        Lesson lesson = progress.getLesson();
+        List<StudentQuizQuestionResponse> questions = questionRepository.findByLessonAndStatusForStudentQuiz(lesson, ContentStatus.APPROVED).stream()
+                .map(StudentQuizQuestionResponse::from)
+                .toList();
+        Integer bestScorePercent = quizAttemptRepository.findBestScorePercent(student, lesson);
+        boolean alreadyPassed = quizAttemptRepository.existsByUserAndLessonAndPassedTrue(student, lesson);
+
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant graceBoundary = now.minus(SESSION_GRACE);
+        QuizAttemptSession activeSession = null;
+        for (QuizAttemptSession session : quizAttemptSessionRepository.findUnsubmittedOrdered(student, enrollment, lesson)) {
+            if (!session.getExpiresAt().isAfter(graceBoundary)) {
+                quizAttemptSessionRepository.delete(session);
+            } else if (session.getExpiresAt().isAfter(now)) {
+                if (activeSession == null) {
+                    activeSession = session;
+                } else {
+                    quizAttemptSessionRepository.delete(session);
+                }
+            }
+        }
+        if (activeSession == null) {
+            activeSession = new QuizAttemptSession();
+            activeSession.setUser(student);
+            activeSession.setCourseEnrollment(enrollment);
+            activeSession.setLesson(lesson);
+            activeSession.setStartedAt(now);
+            activeSession.setExpiresAt(now.plus(SESSION_TTL));
+            activeSession = quizAttemptSessionRepository.save(activeSession);
+        }
+
+        return new StartStudentQuizResponse(
+                StudentQuizResponse.from(enrollment.getId(), lesson, bestScorePercent, alreadyPassed, questions),
+                QuizAttemptSessionResponse.from(activeSession)
+        );
     }
 
     @Transactional
