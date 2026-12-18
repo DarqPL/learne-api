@@ -496,8 +496,144 @@ class TeacherLessonAnalyticsApiTests extends SubmissionHttpPostgresSupport {
                 .andExpect(jsonPath("$.message").value("Lesson not found."));
     }
 
+    @Test
+    void attemptDetailReturnsFullOrderedAnswersForOwnerOnly() throws Exception {
+        User teacher = saveUser("detail-teacher@example.com", "Detail Teacher", UserRole.TEACHER);
+        User otherTeacher = saveUser("detail-other@example.com", "Detail Other", UserRole.TEACHER);
+        User student = saveUser("detail-student@example.com", "Detail Student", UserRole.STUDENT);
+        User otherStudent = saveUser("detail-other-student@example.com", "Other Detail Student", UserRole.STUDENT);
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String otherTeacherToken = loginAndGetAccessToken(otherTeacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = seedCourse(teacher.getId(), "Detail Course");
+        long topicId = seedTopic(courseId);
+        long lessonId = seedLesson(topicId, teacher.getId(), false);
+        long enrollmentId = seedEnrollment(student.getId(), courseId);
+        long otherEnrollmentId = seedEnrollment(otherStudent.getId(), courseId);
+
+        seedAttempt(student.getId(), enrollmentId, lessonId,
+                Instant.parse("2026-12-01T10:00:00Z"), 20, 30, false, 0);
+        seedAttempt(otherStudent.getId(), otherEnrollmentId, lessonId,
+                Instant.parse("2026-12-02T09:00:00Z"), 25, 90, true, 10);
+        long attemptId = seedAttempt(student.getId(), enrollmentId, lessonId,
+                Instant.parse("2026-12-02T10:00:00Z"), 42, 40, false, 0);
+
+        long textQuestionId = seedQuestion(lessonId, teacher.getId(), "FILL_BLANK",
+                "Type hello", 1, "hello", "Text explanation");
+        long optionQuestionId = seedQuestion(lessonId, teacher.getId(), "MULTIPLE_CHOICE",
+                "Pick the correct option", 2, "stale answer key", "Option explanation");
+        long wrongOptionId = seedOption(optionQuestionId, "Wrong option", false, 1);
+        long correctOptionId = seedOption(optionQuestionId, "Correct option", true, 2);
+        long trueFalseQuestionId = seedQuestion(lessonId, teacher.getId(), "TRUE_FALSE",
+                "The sky is blue", 3, "stale true false key", "True false explanation");
+        seedOption(trueFalseQuestionId, "False", false, 1);
+        long trueOptionId = seedOption(trueFalseQuestionId, "True", true, 2);
+
+        seedAnswer(attemptId, textQuestionId, "helo", null, false, 0, 0,
+                "EXACT_MATCH", "Try again");
+        seedAnswer(attemptId, optionQuestionId, null, wrongOptionId, false, 25, 5,
+                "OPTION_MATCH", "Review options");
+        seedAnswer(attemptId, trueFalseQuestionId, null, trueOptionId, true, 100, 10,
+                "OPTION_MATCH", "Well done");
+
+        mockMvc.perform(attemptDetailRequest(attemptId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId").value(attemptId))
+                .andExpect(jsonPath("$.lessonId").value(lessonId))
+                .andExpect(jsonPath("$.studentId").value(student.getId()))
+                .andExpect(jsonPath("$.studentFullName").value("Detail Student"))
+                .andExpect(jsonPath("$.studentEmail").value("detail-student@example.com"))
+                .andExpect(jsonPath("$.attemptNumber").value(2))
+                .andExpect(jsonPath("$.submittedAt").value("2026-12-02T10:00:00Z"))
+                .andExpect(jsonPath("$.durationSeconds").value(42))
+                .andExpect(jsonPath("$.scorePercent").value(40))
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.earnedXp").value(0))
+                .andExpect(jsonPath("$.answers", hasSize(3)))
+                .andExpect(jsonPath("$.answers[0].questionId").value(textQuestionId))
+                .andExpect(jsonPath("$.answers[0].type").value("FILL_BLANK"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Type hello"))
+                .andExpect(jsonPath("$.answers[0].answerText").value("helo"))
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(nullValue()))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value(nullValue()))
+                .andExpect(jsonPath("$.answers[0].correct").value(false))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(0))
+                .andExpect(jsonPath("$.answers[0].earnedXp").value(0))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Try again"))
+                .andExpect(jsonPath("$.answers[0].correctAnswer").value("hello"))
+                .andExpect(jsonPath("$.answers[0].correctOptionId").value(nullValue()))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value(nullValue()))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Text explanation"))
+                .andExpect(jsonPath("$.answers[1].questionId").value(optionQuestionId))
+                .andExpect(jsonPath("$.answers[1].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[1].questionText").value("Pick the correct option"))
+                .andExpect(jsonPath("$.answers[1].answerText").value(nullValue()))
+                .andExpect(jsonPath("$.answers[1].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[1].selectedOptionText").value("Wrong option"))
+                .andExpect(jsonPath("$.answers[1].correct").value(false))
+                .andExpect(jsonPath("$.answers[1].scorePercent").value(25))
+                .andExpect(jsonPath("$.answers[1].earnedXp").value(5))
+                .andExpect(jsonPath("$.answers[1].feedback").value("Review options"))
+                .andExpect(jsonPath("$.answers[1].correctAnswer").value(nullValue()))
+                .andExpect(jsonPath("$.answers[1].correctOptionId").value(correctOptionId))
+                .andExpect(jsonPath("$.answers[1].correctOptionText").value("Correct option"))
+                .andExpect(jsonPath("$.answers[1].explanation").value("Option explanation"))
+                .andExpect(jsonPath("$.answers[2].questionId").value(trueFalseQuestionId))
+                .andExpect(jsonPath("$.answers[2].type").value("TRUE_FALSE"))
+                .andExpect(jsonPath("$.answers[2].selectedOptionId").value(trueOptionId))
+                .andExpect(jsonPath("$.answers[2].selectedOptionText").value("True"))
+                .andExpect(jsonPath("$.answers[2].correct").value(true))
+                .andExpect(jsonPath("$.answers[2].scorePercent").value(100))
+                .andExpect(jsonPath("$.answers[2].earnedXp").value(10))
+                .andExpect(jsonPath("$.answers[2].feedback").value("Well done"))
+                .andExpect(jsonPath("$.answers[2].correctAnswer").value(nullValue()))
+                .andExpect(jsonPath("$.answers[2].correctOptionId").value(trueOptionId))
+                .andExpect(jsonPath("$.answers[2].correctOptionText").value("True"))
+                .andExpect(jsonPath("$.answers[2].explanation").value("True false explanation"));
+
+        mockMvc.perform(attemptDetailRequest(attemptId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherTeacherToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz attempt not found."));
+
+        mockMvc.perform(attemptDetailRequest(attemptId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(attemptDetailRequest(attemptId))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void attemptDetailRejectsPlacementAttemptAndMissingAttempt() throws Exception {
+        User teacher = saveUser("detail-placement@example.com", "Placement Teacher", UserRole.TEACHER);
+        User student = saveUser("detail-placement-student@example.com", "Placement Student", UserRole.STUDENT);
+        String token = loginAndGetAccessToken(teacher.getEmail());
+        long courseId = seedCourse(teacher.getId(), "Placement Detail Course");
+        long topicId = seedTopic(courseId);
+        long placementLessonId = seedLesson(topicId, teacher.getId(), true);
+        long enrollmentId = seedEnrollment(student.getId(), courseId);
+        long placementAttemptId = seedAttempt(student.getId(), enrollmentId, placementLessonId,
+                Instant.parse("2026-12-01T10:00:00Z"), 10, 0, false, 0);
+
+        mockMvc.perform(attemptDetailRequest(placementAttemptId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz attempt not found."));
+
+        mockMvc.perform(attemptDetailRequest(999999999L)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Quiz attempt not found."));
+    }
+
     private MockHttpServletRequestBuilder attemptsRequest(long courseId, long lessonId) {
         return get("/api/teacher/courses/%d/lessons/%d/attempts".formatted(courseId, lessonId));
+    }
+
+    private MockHttpServletRequestBuilder attemptDetailRequest(long attemptId) {
+        return get("/api/teacher/quiz-attempts/%d".formatted(attemptId));
     }
 
     private void seedStudentWithAttempt(long courseId, long lessonId, String fullName, String email,
@@ -563,6 +699,37 @@ class TeacherLessonAnalyticsApiTests extends SubmissionHttpPostgresSupport {
                 returning id
                 """, Long.class, studentId, enrollmentId, lessonId, scorePercent, earnedXp, passed,
                 LocalDateTime.ofInstant(submittedAt, ZoneOffset.UTC), durationSeconds);
+    }
+
+    private long seedQuestion(long lessonId, long teacherId, String type, String questionText,
+                              int orderIndex, String correctAnswer, String explanation) {
+        return jdbcTemplate.queryForObject("""
+                insert into questions (lesson_id, teacher_id, type, question_text, correct_answer,
+                                       explanation, order_index, xp_reward, status)
+                values (?, ?, ?, ?, ?, ?, ?, 10, 'APPROVED')
+                returning id
+                """, Long.class, lessonId, teacherId, type, questionText, correctAnswer,
+                explanation, orderIndex);
+    }
+
+    private long seedOption(long questionId, String optionText, boolean correct, int orderIndex) {
+        return jdbcTemplate.queryForObject("""
+                insert into question_options (question_id, option_text, is_correct, order_index, is_active)
+                values (?, ?, ?, ?, true)
+                returning id
+                """, Long.class, questionId, optionText, correct, orderIndex);
+    }
+
+    private long seedAnswer(long attemptId, long questionId, String answerText, Long selectedOptionId,
+                            boolean correct, int scorePercent, int earnedXp, String gradingMethod,
+                            String feedback) {
+        return jdbcTemplate.queryForObject("""
+                insert into question_answers (quiz_attempt_id, question_id, answer_text, selected_option_id,
+                                              correct, score_percent, earned_xp, grading_method, feedback)
+                values (?, ?, cast(? as text), cast(? as bigint), ?, ?, ?, ?, ?)
+                returning id
+                """, Long.class, attemptId, questionId, answerText, selectedOptionId, correct,
+                scorePercent, earnedXp, gradingMethod, feedback);
     }
 
     private long seedCourseRevision(long courseId, long teacherId, int revisionNumber, String status) {

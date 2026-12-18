@@ -2,6 +2,7 @@ package com.learne.backend.teacher.analytics.controller;
 
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.teacher.analytics.dto.TeacherLessonAttemptsPageResponse;
+import com.learne.backend.teacher.analytics.dto.TeacherQuizAttemptDetailResponse;
 import com.learne.backend.teacher.analytics.service.TeacherLessonAnalyticsService;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -44,5 +45,14 @@ class TeacherLessonAnalyticsController {
                 result,
                 page,
                 size);
+    }
+
+    @GetMapping("/quiz-attempts/{attemptId}")
+    TeacherQuizAttemptDetailResponse getAttemptDetail(
+            @PathVariable Long attemptId,
+            Authentication authentication) {
+        return teacherLessonAnalyticsService.getAttemptDetail(
+                (User) authentication.getPrincipal(),
+                attemptId);
     }
 }

@@ -77,6 +77,20 @@ public class TeacherLessonAnalyticsRepository {
         }, args.toArray());
     }
 
+    public int findAttemptNumber(long attemptId) {
+        List<Integer> attemptNumbers = jdbcTemplate.query("""
+                select (select count(*)
+                        from quiz_attempts earlier
+                        where earlier.user_id = a.user_id
+                          and earlier.lesson_id = a.lesson_id
+                          and (earlier.submitted_at < a.submitted_at
+                               or (earlier.submitted_at = a.submitted_at and earlier.id < a.id))) + 1
+                from quiz_attempts a
+                where a.id = ?
+                """, (rs, rowNumber) -> rs.getInt(1), attemptId);
+        return attemptNumbers.isEmpty() ? 0 : attemptNumbers.getFirst();
+    }
+
     public Counts count(AttemptFilter filter) {
         List<Object> args = new ArrayList<>();
         String where = buildWhere(filter, args);

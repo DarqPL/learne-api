@@ -2,7 +2,13 @@ package com.learne.backend.teacher.analytics.service;
 
 import com.learne.backend.domain.auth.User;
 import com.learne.backend.shared.api.ApiException;
+import com.learne.backend.student.learning.entity.QuestionAnswer;
+import com.learne.backend.student.learning.entity.QuizAttempt;
+import com.learne.backend.student.learning.repository.QuestionAnswerRepository;
+import com.learne.backend.student.learning.repository.QuizAttemptRepository;
 import com.learne.backend.teacher.analytics.dto.TeacherLessonAttemptsPageResponse;
+import com.learne.backend.teacher.analytics.dto.TeacherQuizAnswerDetailResponse;
+import com.learne.backend.teacher.analytics.dto.TeacherQuizAttemptDetailResponse;
 import com.learne.backend.teacher.analytics.dto.TeacherQuizAttemptSummaryResponse;
 import com.learne.backend.teacher.analytics.dto.TeacherStudentAttemptSummaryResponse;
 import com.learne.backend.teacher.analytics.repository.TeacherLessonAnalyticsRepository;
@@ -14,7 +20,10 @@ import com.learne.backend.teacher.content.entity.Course;
 import com.learne.backend.teacher.content.entity.CourseRevision;
 import com.learne.backend.teacher.content.entity.Lesson;
 import com.learne.backend.teacher.content.entity.LessonRevision;
+import com.learne.backend.teacher.content.entity.Question;
+import com.learne.backend.teacher.content.entity.QuestionOption;
 import com.learne.backend.teacher.content.entity.TopicRevision;
+import com.learne.backend.teacher.content.enums.QuestionType;
 import com.learne.backend.teacher.content.repository.CourseRepository;
 import com.learne.backend.teacher.content.repository.CourseRevisionRepository;
 import com.learne.backend.teacher.content.repository.LessonRepository;
@@ -42,15 +51,21 @@ public class TeacherLessonAnalyticsService {
     private final CourseRevisionRepository courseRevisionRepository;
     private final LessonRepository lessonRepository;
     private final TeacherLessonAnalyticsRepository analyticsRepository;
+    private final QuizAttemptRepository quizAttemptRepository;
+    private final QuestionAnswerRepository questionAnswerRepository;
 
     public TeacherLessonAnalyticsService(CourseRepository courseRepository,
                                          CourseRevisionRepository courseRevisionRepository,
                                          LessonRepository lessonRepository,
-                                         TeacherLessonAnalyticsRepository analyticsRepository) {
+                                         TeacherLessonAnalyticsRepository analyticsRepository,
+                                         QuizAttemptRepository quizAttemptRepository,
+                                         QuestionAnswerRepository questionAnswerRepository) {
         this.courseRepository = courseRepository;
         this.courseRevisionRepository = courseRevisionRepository;
         this.lessonRepository = lessonRepository;
         this.analyticsRepository = analyticsRepository;
+        this.quizAttemptRepository = quizAttemptRepository;
+        this.questionAnswerRepository = questionAnswerRepository;
     }
 
     @Transactional(readOnly = true)
@@ -91,6 +106,87 @@ public class TeacherLessonAnalyticsService {
                 totalElements,
                 totalPages,
                 content);
+    }
+
+    @Transactional(readOnly = true)
+    public TeacherQuizAttemptDetailResponse getAttemptDetail(User teacher, Long attemptId) {
+        QuizAttempt attempt = quizAttemptRepository.findById(attemptId)
+                .orElseThrow(TeacherLessonAnalyticsService::attemptNotFound);
+        Lesson lesson = attempt.getLesson();
+        if (lesson == null || lesson.isPlacementTest() || !belongsToTeacher(lesson, teacher)) {
+            throw attemptNotFound();
+        }
+        List<QuestionAnswer> answers = questionAnswerRepository
+                .findByQuizAttemptOrderByQuestionOrderIndexAscQuestionIdAsc(attempt);
+        User student = attempt.getUser();
+        int attemptNumber = analyticsRepository.findAttemptNumber(attempt.getId());
+        return new TeacherQuizAttemptDetailResponse(
+                attempt.getId(),
+                lesson.getId(),
+                student.getId(),
+                student.getFullName(),
+                student.getEmail(),
+                attemptNumber,
+                attempt.getSubmittedAt(),
+                attempt.getDurationSeconds(),
+                attempt.getScorePercent(),
+                attempt.isPassed(),
+                attempt.getEarnedXp(),
+                answers.stream().map(TeacherLessonAnalyticsService::toAnswerDetail).toList());
+    }
+
+    private static boolean belongsToTeacher(Lesson lesson, User teacher) {
+        if (lesson.getTopic() == null || lesson.getTopic().getCourse() == null) {
+            return false;
+        }
+        Course course = lesson.getTopic().getCourse();
+        return course.getTeacher() != null
+                && Objects.equals(course.getTeacher().getId(), teacher.getId());
+    }
+
+    private static TeacherQuizAnswerDetailResponse toAnswerDetail(QuestionAnswer answer) {
+        Question question = answer.getQuestion();
+        QuestionOption selectedOption = answer.getSelectedOption();
+        boolean optionGrading = usesOptionGrading(question);
+        return new TeacherQuizAnswerDetailResponse(
+                question.getId(),
+                question.getType().name(),
+                question.getQuestionText(),
+                answer.getAnswerText(),
+                selectedOption == null ? null : selectedOption.getId(),
+                selectedOption == null ? null : selectedOption.getOptionText(),
+                answer.isCorrect(),
+                answer.getScorePercent(),
+                answer.getEarnedXp(),
+                answer.getFeedback(),
+                optionGrading ? null : question.getCorrectAnswer(),
+                optionGrading ? correctOptionId(question) : null,
+                optionGrading ? correctOptionText(question) : null,
+                question.getExplanation());
+    }
+
+    private static boolean usesOptionGrading(Question question) {
+        return question.getType() == QuestionType.MULTIPLE_CHOICE
+                || (question.getType() == QuestionType.TRUE_FALSE
+                        && question.getOptions().stream().anyMatch(QuestionOption::isActive));
+    }
+
+    private static Long correctOptionId(Question question) {
+        return question.getOptions().stream()
+                .filter(QuestionOption::isActive)
+                .filter(QuestionOption::isCorrect)
+                .findFirst()
+                .map(QuestionOption::getId)
+                .orElse(null);
+    }
+
+    private static String correctOptionText(Question question) {
+        return question.getOptions().stream()
+                .filter(QuestionOption::isActive)
+                .filter(QuestionOption::isCorrect)
+                .findFirst()
+                .map(QuestionOption::getOptionText)
+                .orElse(null);
     }
 
     private Long resolveLessonId(User teacher, Long courseId, Long lessonId, Long revisionId) {
@@ -243,5 +339,9 @@ public class TeacherLessonAnalyticsService {
 
     private static ApiException lessonNotFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "Lesson not found.");
+    }
+
+    private static ApiException attemptNotFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "Quiz attempt not found.");
     }
 }
