@@ -1451,6 +1451,9 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.lessonId").value(firstLessonId))
                 .andExpect(jsonPath("$.scorePercent").value(0))
                 .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
                 .andExpect(jsonPath("$.earnedXp").value(0))
                 .andExpect(jsonPath("$.xpAwarded").value(false))
                 .andExpect(jsonPath("$.progress.lessonStatus").value("IN_PROGRESS"))
@@ -1464,19 +1467,150 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
                 .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
                 .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        assertEquals(1, quizAttemptRepository.findAll().size());
+        assertEquals(1, questionAnswerRepository.findAll().size());
+        assertEquals(0, learningActivityRepository.findAll().size());
+    }
+
+    @Test
+    void failedAttemptsOneThroughFourAreRestrictedAndFifthUnlocksFullReview() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        MvcResult firstSubmit = submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andReturn();
+        long firstAttemptId = objectMapper.readTree(firstSubmit.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        for (int failedAttempt = 2; failedAttempt <= 4; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                    .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                    .andExpect(jsonPath("$.failedAttemptCount").value(failedAttempt))
+                    .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5));
+        }
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(firstAttemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(4))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
+
+        submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].correct").value(false))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(firstAttemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(5))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
                 .andExpect(jsonPath("$.answers[0].correct").value(false))
                 .andExpect(jsonPath("$.answers[0].scorePercent").value(0))
                 .andExpect(jsonPath("$.answers[0].earnedXp").value(0))
                 .andExpect(jsonPath("$.answers[0].gradingMethod").value("OPTION_MATCH"))
                 .andExpect(jsonPath("$.answers[0].feedback").value("Incorrect."))
                 .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
-                .andExpect(jsonPath("$.answers[0].correctOptionId").exists())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").value(correctOptionId))
                 .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
                 .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
+    }
 
-        assertEquals(1, quizAttemptRepository.findAll().size());
-        assertEquals(1, questionAnswerRepository.findAll().size());
-        assertEquals(0, learningActivityRepository.findAll().size());
+    @Test
+    void gettingRestrictedAttemptReturnsNeutralAnswerFields() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long firstLessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(firstLessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        MvcResult submitResult = submitWrongAnswer(studentToken, enrollmentId, firstLessonId, questionId, wrongOptionId)
+                .andReturn();
+        long attemptId = objectMapper.readTree(submitResult.getResponse().getContentAsString())
+                .get("attemptId").asLong();
+
+        mockMvc.perform(get("/api/student/quiz-attempts/%d".formatted(attemptId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId").value(attemptId))
+                .andExpect(jsonPath("$.enrollmentId").value(enrollmentId))
+                .andExpect(jsonPath("$.lessonId").value(firstLessonId))
+                .andExpect(jsonPath("$.scorePercent").value(0))
+                .andExpect(jsonPath("$.passed").value(false))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(false))
+                .andExpect(jsonPath("$.failedAttemptCount").value(1))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
+                .andExpect(jsonPath("$.earnedXp").value(0))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(wrongOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Apple"))
+                .andExpect(jsonPath("$.answers[0].correct").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].scorePercent").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].earnedXp").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].gradingMethod").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].feedback").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].explanation").doesNotExist());
     }
 
     @Test
@@ -1507,6 +1641,9 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scorePercent").value(100))
                 .andExpect(jsonPath("$.passed").value(true))
+                .andExpect(jsonPath("$.fullReviewAvailable").value(true))
+                .andExpect(jsonPath("$.failedAttemptCount").value(0))
+                .andExpect(jsonPath("$.failedAttemptsForFullReview").value(5))
                 .andExpect(jsonPath("$.earnedXp").value(30))
                 .andExpect(jsonPath("$.xpAwarded").value(true))
                 .andExpect(jsonPath("$.progress.lessonStatus").value("COMPLETED"))
@@ -1514,7 +1651,22 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                 .andExpect(jsonPath("$.progress.unlockedNextLessonId").value(secondLessonId))
                 .andExpect(jsonPath("$.stats.totalXp").value(30))
                 .andExpect(jsonPath("$.stats.currentStreakDays").value(1))
-                .andExpect(jsonPath("$.stats.longestStreakDays").value(1));
+                .andExpect(jsonPath("$.stats.longestStreakDays").value(1))
+                .andExpect(jsonPath("$.answers[0].questionId").value(questionId))
+                .andExpect(jsonPath("$.answers[0].type").value("MULTIPLE_CHOICE"))
+                .andExpect(jsonPath("$.answers[0].questionText").value("Choose the correct greeting."))
+                .andExpect(jsonPath("$.answers[0].answerText").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].selectedOptionId").value(correctOptionId))
+                .andExpect(jsonPath("$.answers[0].selectedOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].correct").value(true))
+                .andExpect(jsonPath("$.answers[0].scorePercent").value(100))
+                .andExpect(jsonPath("$.answers[0].earnedXp").value(10))
+                .andExpect(jsonPath("$.answers[0].gradingMethod").value("OPTION_MATCH"))
+                .andExpect(jsonPath("$.answers[0].feedback").value("Correct."))
+                .andExpect(jsonPath("$.answers[0].correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.answers[0].correctOptionId").value(correctOptionId))
+                .andExpect(jsonPath("$.answers[0].correctOptionText").value("Hello"))
+                .andExpect(jsonPath("$.answers[0].explanation").value("Hello is a greeting."));
 
         assertEquals(1, learningActivityRepository.findAll().size());
     }
@@ -1917,6 +2069,21 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 """.formatted(questionId, correctOptionId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.passed").value(true));
+    }
+
+    private ResultActions submitWrongAnswer(String token, long enrollmentId, long lessonId, long questionId, long wrongOptionId) throws Exception {
+        return mockMvc.perform(post("/api/student/enrollments/%d/lessons/%d/quiz/submit".formatted(enrollmentId, lessonId))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "answers": [
+                                    { "questionId": %d, "selectedOptionId": %d }
+                                  ]
+                                }
+                                """.formatted(questionId, wrongOptionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passed").value(false));
     }
 
     private long firstLessonId(long enrollmentId) {

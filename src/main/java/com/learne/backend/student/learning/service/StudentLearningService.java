@@ -356,18 +356,24 @@ public class StudentLearningService {
             stats = studentStatsService.getStats(student);
         }
 
+        int failedAttemptCount = (int) quizAttemptRepository.countByUserAndLessonAndPassedFalse(student, lesson);
+        boolean fullReviewAvailable = QuizReviewPolicy.isFullReviewAvailable(
+                alreadyPassed || gradingResult.passed(), failedAttemptCount);
         SubmitQuizResponse response = new SubmitQuizResponse(
                 savedAttempt.getId(),
                 enrollment.getId(),
                 lesson.getId(),
                 gradingResult.scorePercent(),
                 gradingResult.passed(),
+                fullReviewAvailable,
+                failedAttemptCount,
+                QuizReviewPolicy.FAILED_ATTEMPTS_FOR_FULL_REVIEW,
                 savedAttempt.getEarnedXp(),
                 xpAwarded,
                 StudentQuizProgressResponse.from(progress, enrollment, unlockedNextLessonId),
                 stats,
                 savedAttempt.getAnswers().stream()
-                        .map(this::toAnswerResponse)
+                        .map(answer -> toAnswerResponse(answer, fullReviewAvailable))
                         .toList()
         );
         cacheInvalidationService.evictStudentLearning(student.getId());
@@ -391,6 +397,11 @@ public class StudentLearningService {
         ensureCourseAccess(student, enrollment);
         LessonProgress progress = findLessonProgress(enrollment, attempt.getLesson().getId());
         List<QuestionAnswer> answers = questionAnswerRepository.findByQuizAttemptOrderByQuestionOrderIndexAscQuestionIdAsc(attempt);
+        boolean hasPassedAttempt = quizAttemptRepository.existsByUserAndLessonAndPassedTrue(
+                attempt.getUser(), attempt.getLesson());
+        int failedAttemptCount = (int) quizAttemptRepository.countByUserAndLessonAndPassedFalse(
+                attempt.getUser(), attempt.getLesson());
+        boolean fullReviewAvailable = QuizReviewPolicy.isFullReviewAvailable(hasPassedAttempt, failedAttemptCount);
 
         return new StudentQuizAttemptResponse(
                 attempt.getId(),
@@ -398,11 +409,14 @@ public class StudentLearningService {
                 attempt.getLesson().getId(),
                 attempt.getScorePercent(),
                 attempt.isPassed(),
+                fullReviewAvailable,
+                failedAttemptCount,
+                QuizReviewPolicy.FAILED_ATTEMPTS_FOR_FULL_REVIEW,
                 attempt.getEarnedXp(),
                 StudentQuizProgressResponse.from(progress, enrollment, null),
                 studentStatsService.getStats(student),
                 answers.stream()
-                        .map(this::toAnswerResponse)
+                        .map(answer -> toAnswerResponse(answer, fullReviewAvailable))
                         .toList()
         );
     }
@@ -634,32 +648,28 @@ public class StudentLearningService {
                 .toList();
     }
 
-    private StudentQuizAnswerResultResponse toAnswerResponse(StudentQuestionGradingResult result, boolean xpAwarded) {
-        Long selectedOptionId = result.selectedOption() == null ? null : result.selectedOption().getId();
-        String selectedOptionText = result.selectedOption() == null ? null : result.selectedOption().getOptionText();
-        int earnedXp = xpAwarded && result.correct() ? result.question().getXpReward() : 0;
-        return new StudentQuizAnswerResultResponse(
-                result.question().getId(),
-                result.question().getType().name(),
-                result.question().getQuestionText(),
-                result.answer() == null ? null : result.answer().answerText(),
-                selectedOptionId,
-                selectedOptionText,
-                result.correct(),
-                result.scorePercent(),
-                earnedXp,
-                result.gradingMethod().name(),
-                result.feedback(),
-                result.correctAnswer(),
-                result.correctOptionId(),
-                correctOptionText(result.question(), result.correctOptionId()),
-                result.question().getExplanation()
-        );
-    }
-
-    private StudentQuizAnswerResultResponse toAnswerResponse(QuestionAnswer answer) {
+    private StudentQuizAnswerResultResponse toAnswerResponse(QuestionAnswer answer, boolean fullReviewAvailable) {
         Question question = answer.getQuestion();
         QuestionOption selectedOption = answer.getSelectedOption();
+        if (!fullReviewAvailable) {
+            return new StudentQuizAnswerResultResponse(
+                    question.getId(),
+                    question.getType().name(),
+                    question.getQuestionText(),
+                    answer.getAnswerText(),
+                    selectedOption == null ? null : selectedOption.getId(),
+                    selectedOption == null ? null : selectedOption.getOptionText(),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+        }
         return new StudentQuizAnswerResultResponse(
                 question.getId(),
                 question.getType().name(),
@@ -697,18 +707,6 @@ public class StudentLearningService {
         return question.getOptions().stream()
                 .filter(QuestionOption::isActive)
                 .filter(QuestionOption::isCorrect)
-                .findFirst()
-                .map(QuestionOption::getOptionText)
-                .orElse(null);
-    }
-
-    private String correctOptionText(Question question, Long correctOptionId) {
-        if (correctOptionId == null) {
-            return null;
-        }
-        return question.getOptions().stream()
-                .filter(QuestionOption::isActive)
-                .filter(option -> option.getId().equals(correctOptionId))
                 .findFirst()
                 .map(QuestionOption::getOptionText)
                 .orElse(null);
