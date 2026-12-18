@@ -176,7 +176,8 @@ public class StudentMistakeReviewService {
     private List<PoolItem> loadPool(User student, Long cursorEventOrder,
                                     Long cursorQuestionId, int limit) {
         List<MistakeReviewPoolRepository.LatestEvent> events = poolRepository.findPageByUser(
-                student.getId(), cursorEventOrder, cursorQuestionId, limit);
+                student.getId(), cursorEventOrder, cursorQuestionId, limit,
+                QuizReviewPolicy.FAILED_ATTEMPTS_FOR_FULL_REVIEW);
         if (events.isEmpty()) {
             return List.of();
         }

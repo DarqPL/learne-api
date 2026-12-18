@@ -147,6 +147,9 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
                                 """.formatted(questionId, wrongOptionId)))
                 .andExpect(status().isOk());
+        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
 
         mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
@@ -188,6 +191,9 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 {"answers":[{"questionId":%d,"selectedOptionId":%d}]}
                                 """.formatted(questionId, wrongOptionId)))
                 .andExpect(status().isOk());
+        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
         int xpBeforeReview = userStatsRepository.findByUser(student).map(UserStats::getTotalXp).orElse(0);
 
         MvcResult createResult = mockMvc.perform(post("/api/student/mistake-review/sessions")
@@ -238,6 +244,78 @@ class StudentLearningApiTests extends com.learne.backend.testsupport.SubmissionH
                                 """.formatted(questionId, wrongOptionId)))
                 .andExpect(status().isConflict());
         assertEquals(xpBeforeReview, userStatsRepository.findByUser(student).orElseThrow().getTotalXp());
+    }
+
+    @Test
+    void mistakeReviewPoolAndNewSessionsAreGatedUntilLessonUnlocks() throws Exception {
+        User admin = saveUser("gate-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("gate-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("gate-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").doesNotExist())
+                .andExpect(jsonPath("$.questionCount").value(0))
+                .andExpect(jsonPath("$.questions", hasSize(0)));
+
+        for (int failedAttempt = 2; failedAttempt <= 5; failedAttempt++) {
+            submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+        }
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].questionId").value(questionId));
+
+        mockMvc.perform(post("/api/student/mistake-review/sessions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").isNumber())
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andExpect(jsonPath("$.questions", hasSize(1)))
+                .andExpect(jsonPath("$.questions[0].questionId").value(questionId));
+    }
+
+    @Test
+    void passingAttemptUnlocksMistakeReviewForLaterIncorrectAnswer() throws Exception {
+        User admin = saveUser("pass-admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("pass-teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("pass-student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long courseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long enrollmentId = enrollAndGetId(studentToken, courseId);
+        long lessonId = firstLessonId(enrollmentId);
+        long questionId = firstQuestionId(lessonId);
+        long wrongOptionId = wrongOptionId(questionId);
+        long correctOptionId = correctOptionId(questionId);
+
+        submitCorrectAnswer(studentToken, enrollmentId, lessonId, questionId, correctOptionId);
+        submitWrongAnswer(studentToken, enrollmentId, lessonId, questionId, wrongOptionId);
+
+        mockMvc.perform(get("/api/student/mistake-review/questions?size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].questionId").value(questionId));
     }
 
     @Test
