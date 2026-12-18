@@ -330,6 +330,20 @@ public class StudentLearningService {
         }
 
         Lesson lesson = progress.getLesson();
+        QuizAttemptSession session = quizAttemptSessionRepository
+                .findByIdAndUserForUpdate(request.attemptSessionId(), student)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Quiz session not found."));
+        if (!session.getCourseEnrollment().getId().equals(enrollment.getId())
+                || !session.getLesson().getId().equals(lesson.getId())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Quiz session not found.");
+        }
+        if (session.getSubmittedAttempt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "Quiz session has already been submitted.");
+        }
+        Instant submittedAt = Instant.now();
+        long elapsed = Math.max(0, Duration.between(session.getStartedAt(), submittedAt).toSeconds());
+        int durationSeconds = (int) Math.min(7200, elapsed);
+
         List<Question> questions = questionRepository.findByLessonAndStatusForStudentQuiz(lesson, ContentStatus.APPROVED);
         StudentQuizGradingResult gradingResult = studentQuizGradingService.grade(lesson, questions, request);
         boolean alreadyPassed = quizAttemptRepository.existsByUserAndLessonAndPassedTrue(student, lesson);
@@ -352,7 +366,8 @@ public class StudentLearningService {
         attempt.setScorePercent(gradingResult.scorePercent());
         attempt.setPassed(gradingResult.passed());
         attempt.setEarnedXp(0);
-        attempt.setSubmittedAt(Instant.now());
+        attempt.setSubmittedAt(submittedAt);
+        attempt.setDurationSeconds(durationSeconds);
         for (StudentQuestionGradingResult answerResult : gradingResult.answers()) {
             QuestionAnswer answer = new QuestionAnswer();
             answer.setQuizAttempt(attempt);
@@ -413,6 +428,18 @@ public class StudentLearningService {
                 lessonProgressRepository.save(progress);
             }
             stats = studentStatsService.getStats(student);
+        }
+
+        if (!entityManager.contains(session)) {
+            session = quizAttemptSessionRepository.findById(session.getId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Quiz session not found."));
+        }
+        session.setSubmittedAttempt(savedAttempt);
+        quizAttemptSessionRepository.save(session);
+        for (QuizAttemptSession otherSession : quizAttemptSessionRepository.findUnsubmittedOrdered(student, enrollment, lesson)) {
+            if (!otherSession.getId().equals(session.getId())) {
+                quizAttemptSessionRepository.delete(otherSession);
+            }
         }
 
         int failedAttemptCount = (int) quizAttemptRepository.countByUserAndLessonAndPassedFalse(student, lesson);
