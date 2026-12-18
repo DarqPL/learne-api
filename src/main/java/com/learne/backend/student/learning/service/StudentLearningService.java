@@ -231,14 +231,16 @@ public class StudentLearningService {
     @Transactional(readOnly = true)
     public StudentDashboardResponse getDashboard(User student) {
         StudentStatsResponse stats = getStats(student);
-        long totalEnrollments = courseEnrollmentRepository.countByUser(student);
-        long activeEnrollments = courseEnrollmentRepository.countByUserAndStatusIn(student, List.of(EnrollmentStatus.ACTIVE));
+        long totalEnrollments = courseEnrollmentRepository.countByUserAndCourseStatus(student, ContentStatus.APPROVED);
+        long activeEnrollments = courseEnrollmentRepository.countByUserAndStatusInAndCourseStatus(
+                student, List.of(EnrollmentStatus.ACTIVE), ContentStatus.APPROVED);
         long completedLessons = lessonProgressRepository.countByUserAndStatus(student, LessonProgressStatus.COMPLETED);
 
         return new StudentDashboardResponse(
                 stats,
                 new StudentEnrollmentSummaryResponse(totalEnrollments, activeEnrollments, completedLessons),
-                courseEnrollmentRepository.findRecentDashboardCoursesByUser(student, PageRequest.of(0, 4)).stream()
+                courseEnrollmentRepository.findRecentDashboardCoursesByUser(
+                                student, ContentStatus.APPROVED, PageRequest.of(0, 4)).stream()
                         .map(StudentActiveCourseResponse::from)
                         .toList(),
                 learningActivityRepository.findRecentByUser(student, PageRequest.of(0, 5)).stream()
@@ -527,7 +529,7 @@ public class StudentLearningService {
             cursorId = Long.valueOf(decoded.sortValues().get("id"));
         }
         List<Long> ids = courseEnrollmentRepository.findPageIdsByUser(
-                student, cursorEnrolledAt, cursorId, PageRequest.of(0, size + 1));
+                student, ContentStatus.APPROVED, cursorEnrolledAt, cursorId, PageRequest.of(0, size + 1));
         boolean hasNext = ids.size() > size;
         List<Long> pageIds = hasNext ? ids.subList(0, size) : ids;
         if (pageIds.isEmpty()) {
@@ -672,6 +674,9 @@ public class StudentLearningService {
     }
 
     private void ensureCourseAccess(User student, CourseEnrollment enrollment) {
+        if (enrollment.getCourse().getStatus() != ContentStatus.APPROVED) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Course not found.");
+        }
         if (!courseAccessService.canEnroll(student, enrollment.getCourse())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Course access is required.");
         }

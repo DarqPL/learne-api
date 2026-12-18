@@ -57,6 +57,17 @@ public interface CourseRevisionRepository extends JpaRepository<CourseRevision, 
             """)
     List<CourseRevision> findLatestByStatusOrderByUpdatedAtAsc(@Param("status") CourseRevisionStatus status);
 
+    @Query("""
+            select count(cr) from CourseRevision cr
+            where cr.status = :status
+              and not exists (
+                  select 1 from CourseRevision newer
+                  where newer.course = cr.course
+                    and newer.revisionNumber > cr.revisionNumber
+              )
+            """)
+    long countLatestByStatus(@Param("status") CourseRevisionStatus status);
+
     Optional<CourseRevision> findTopByCourseIdAndStatusOrderByRevisionNumberDesc(Long courseId, CourseRevisionStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

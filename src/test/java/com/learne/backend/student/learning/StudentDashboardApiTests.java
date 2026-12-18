@@ -1,6 +1,8 @@
 package com.learne.backend.student.learning;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -111,6 +113,24 @@ class StudentDashboardApiTests {
                 .andExpect(jsonPath("$.stats.totalXp").value(40));
     }
 
+    @Test
+    void dashboardExcludesHiddenCoursesFromRecentAndCounts() throws Exception {
+        User teacher = saveUserWithName("teacher@example.com", "Teacher User", UserRole.TEACHER);
+        User student = saveUserWithName("student@example.com", "Student User", UserRole.STUDENT);
+        long visibleCourseId = saveEnrolledCourse(teacher, student, "Visible Course", "APPROVED");
+        long hiddenCourseId = saveEnrolledCourse(teacher, student, "Hidden Course", "HIDDEN");
+
+        String token = loginAndGetAccessToken(student.getEmail());
+        mockMvc.perform(get("/api/student/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enrollmentSummary.totalEnrollments").value(1))
+                .andExpect(jsonPath("$.enrollmentSummary.activeEnrollments").value(1))
+                .andExpect(jsonPath("$.activeCourses", hasSize(1)))
+                .andExpect(jsonPath("$.activeCourses[0].courseId").value(visibleCourseId))
+                .andExpect(jsonPath("$.activeCourses[*].courseId", not(hasItem((int) hiddenCourseId))))
+                .andExpect(jsonPath("$.activeCourses[*].courseName", not(hasItem("Hidden Course"))));
+    }
+
     private User saveUser(String email, String password, UserRole role) {
         return saveUser(email, email, password, role);
     }
@@ -139,6 +159,23 @@ class StudentDashboardApiTests {
         stats.setLongestStreakDays(longestStreakDays);
         stats.setLastActivityDate(LocalDate.now());
         userStatsRepository.save(stats);
+    }
+
+    private long saveEnrolledCourse(User teacher, User student, String name, String status) {
+        jdbcTemplate.update("""
+                INSERT INTO courses (teacher_id, name, description, type, level, order_index, status)
+                VALUES (?, ?, 'Dashboard course', 'COMPREHENSIVE', 'A1', 1, ?)
+                """, teacher.getId(), name, status);
+        Long courseId = jdbcTemplate.queryForObject(
+                "SELECT id FROM courses WHERE teacher_id = ? AND name = ?",
+                Long.class,
+                teacher.getId(),
+                name);
+        jdbcTemplate.update("""
+                INSERT INTO course_enrollments (user_id, course_id, status, progress_percent)
+                VALUES (?, ?, 'ACTIVE', 0)
+                """, student.getId(), courseId);
+        return courseId;
     }
 
     private String loginAndGetAccessToken(String email) throws Exception {

@@ -83,6 +83,7 @@ public class TeacherContentService {
     private final com.learne.backend.teacher.content.audio.service.MediaCleanupProducer cleanup;
     private final CourseCoverReviewRepository coverReviews;
     private final CoursePendingReviewSnapshotRepository pendingReviewSnapshots;
+    private final CourseVisibilityRequestService visibilityRequests;
 
     public TeacherContentService(CourseRepository courseRepository,
                            CourseRevisionRepository courseRevisionRepository,
@@ -99,7 +100,8 @@ public class TeacherContentService {
                              com.learne.backend.teacher.content.submission.SubmissionRepository submissions,
                              com.learne.backend.teacher.content.audio.service.MediaCleanupProducer cleanup,
                              CourseCoverReviewRepository coverReviews,
-                             CoursePendingReviewSnapshotRepository pendingReviewSnapshots) {
+                             CoursePendingReviewSnapshotRepository pendingReviewSnapshots,
+                             CourseVisibilityRequestService visibilityRequests) {
         this.courseRepository = courseRepository;
         this.courseRevisionRepository = courseRevisionRepository;
         this.topicRepository = topicRepository;
@@ -117,6 +119,7 @@ public class TeacherContentService {
         this.cleanup = cleanup;
         this.coverReviews = coverReviews;
         this.pendingReviewSnapshots = pendingReviewSnapshots;
+        this.visibilityRequests = visibilityRequests;
     }
 
     @Transactional(readOnly = true)
@@ -146,8 +149,12 @@ public class TeacherContentService {
                         pageCourses.stream().map(Course::getId).toList()).stream()
                 .collect(Collectors.toMap(revision -> revision.getCourse().getId(), Function.identity()));
         var summaries = submissions.latestSummaries(pageCourses.stream().map(Course::getId).toList());
+        var visibilityRequestsByCourse = visibilityRequests.latestByCourseIds(
+                pageCourses.stream().map(Course::getId).toList());
         List<CourseResponse> content = pageCourses.stream()
-                .map(course -> teacherCourseResponse(course, latestRevisions.get(course.getId())).withSubmission(summaries.get(course.getId())))
+                .map(course -> teacherCourseResponse(course, latestRevisions.get(course.getId()))
+                        .withSubmission(summaries.get(course.getId()))
+                        .withVisibilityRequest(visibilityRequestsByCourse.get(course.getId())))
                 .toList();
         String nextCursor = null;
         if (hasNext) {
@@ -164,7 +171,9 @@ public class TeacherContentService {
     @Transactional(readOnly = true)
     public CourseResponse getCourse(User teacher, Long courseId) {
         Course course = findCourse(teacher, courseId);
-        return teacherCourseResponse(course, findLatestRevision(course)).withSubmission(submissions.latestSummaries(List.of(courseId)).get(courseId));
+        return teacherCourseResponse(course, findLatestRevision(course))
+                .withSubmission(submissions.latestSummaries(List.of(courseId)).get(courseId))
+                .withVisibilityRequest(visibilityRequests.latest(courseId).orElse(null));
     }
 
     @Transactional

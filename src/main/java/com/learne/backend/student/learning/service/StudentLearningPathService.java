@@ -148,11 +148,36 @@ public class StudentLearningPathService {
     @Transactional(readOnly = true)
     public StudentLearningPathResponse current(User student) {
         LearningPath path = findActivePath(student);
-        Map<Long, CourseEnrollment> enrollments = activeEnrollmentsByCourseId(student);
+        Map<Long, CourseEnrollment> enrollments = activeEnrollmentsByCourseId(student).entrySet().stream()
+                .filter(entry -> entry.getValue().getCourse().getStatus() == ContentStatus.APPROVED)
+                .collect(java.util.stream.Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (first, ignored) -> first,
+                        LinkedHashMap::new));
         Set<Long> completedLessonIds = enrollments.values().stream()
                 .flatMap(enrollment -> completedLessonIds(enrollment).stream())
                 .collect(java.util.stream.Collectors.toSet());
-        return toResponse(path, learningPathItemRepository.findByPathOrderBySequenceOrderAsc(path), completedLessonIds, enrollments);
+        List<LearningPathItem> persistedItems = learningPathItemRepository.findByPathOrderBySequenceOrderAsc(path);
+        List<LearningPathItem> items = persistedItems.stream()
+                .filter(this::isVisibleItem)
+                .toList();
+        // A historical path that never had items keeps its empty response; a path whose every item
+        // has since been hidden or unapproved must not reveal its existence.
+        if (!persistedItems.isEmpty() && items.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Learning path not found.");
+        }
+        return toResponse(path, items, completedLessonIds, enrollments);
+    }
+
+    /**
+     * Persisted path items can outlive the approval state of their lesson or course. A hidden or
+     * otherwise unapproved source must not resurface through a previously generated path.
+     */
+    private boolean isVisibleItem(LearningPathItem item) {
+        Lesson lesson = item.getLesson();
+        return lesson.getTopic().getCourse().getStatus() == ContentStatus.APPROVED
+                && lesson.getStatus() == ContentStatus.APPROVED;
     }
 
     @Transactional(readOnly = true)

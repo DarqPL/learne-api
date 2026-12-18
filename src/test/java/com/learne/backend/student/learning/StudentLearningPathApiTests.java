@@ -1,6 +1,8 @@
 package com.learne.backend.student.learning;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -253,6 +255,60 @@ class StudentLearningPathApiTests extends com.learne.backend.testsupport.Submiss
                 .andExpect(jsonPath("$.items[0].completed").value(true));
     }
 
+    @Test
+    void currentLearningPathOmitsItemsFromHiddenCourses() throws Exception {
+        User admin = saveUser("admin@example.com", UserRole.ADMIN);
+        User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
+        User student = saveUser("student@example.com", UserRole.STUDENT);
+        String adminToken = loginAndGetAccessToken(admin.getEmail());
+        String teacherToken = loginAndGetAccessToken(teacher.getEmail());
+        String studentToken = loginAndGetAccessToken(student.getEmail());
+        long visibleCourseId = createApprovedCourseWithTwoLessons(teacherToken, adminToken);
+        long hiddenCourseId = createApprovedCourse(teacherToken, adminToken, "English A2 Hidden", "A2");
+        long visibleEnrollmentId = enrollAndGetId(studentToken, visibleCourseId);
+        long hiddenEnrollmentId = enrollAndGetId(studentToken, hiddenCourseId);
+        long visibleSecondLessonId = lessonId(visibleEnrollmentId, 1);
+        long hiddenSecondLessonId = lessonId(hiddenEnrollmentId, 1);
+        completeFirstLesson(studentToken, visibleEnrollmentId);
+        completeFirstLesson(studentToken, hiddenEnrollmentId);
+
+        when(aiLearningPathClient.generateLearningPath(any(AiLearningPathRequest.class)))
+                .thenReturn(new AiLearningPathResponse(
+                        List.of("greetings"),
+                        List.of(
+                                new AiLearningPathResponse.RecommendationPayload(
+                                        visibleSecondLessonId,
+                                        new BigDecimal("0.9400"),
+                                        "Continue the visible course."),
+                                new AiLearningPathResponse.RecommendationPayload(
+                                        hiddenSecondLessonId,
+                                        new BigDecimal("0.9000"),
+                                        "Continue the course that will be hidden."))));
+
+        mockMvc.perform(post("/api/student/learning-path/generate")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"maxItems\":8}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(2)));
+
+        hideCourse(hiddenCourseId);
+
+        mockMvc.perform(get("/api/student/learning-path/current")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].courseId").value(visibleCourseId))
+                .andExpect(jsonPath("$.items[*].courseId", not(hasItem((int) hiddenCourseId))));
+
+        hideCourse(visibleCourseId);
+
+        mockMvc.perform(get("/api/student/learning-path/current")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Learning path not found."));
+    }
+
     private LearningPathScenario createLearningPathScenario() throws Exception {
         User admin = saveUser("admin@example.com", UserRole.ADMIN);
         User teacher = saveUser("teacher@example.com", UserRole.TEACHER);
@@ -294,6 +350,31 @@ class StudentLearningPathApiTests extends com.learne.backend.testsupport.Submiss
         return courseId;
     }
 
+    private long createApprovedCourse(String teacherToken, String adminToken, String name, String level) throws Exception {
+        long courseId = createCourse(teacherToken, name, level);
+        long topicId = createTopic(teacherToken, courseId);
+        long firstLessonId = createLesson(teacherToken, topicId, "Lesson 1", 1);
+        long secondLessonId = createLesson(teacherToken, topicId, "Lesson 2", 2);
+        createMultipleChoiceQuestion(teacherToken, firstLessonId, 1);
+        createMultipleChoiceQuestion(teacherToken, secondLessonId, 2);
+        approveCourse(teacherToken, adminToken, courseId);
+        return courseId;
+    }
+
+    private void hideCourse(long courseId) {
+        jdbcTemplate.update("""
+                UPDATE courses
+                SET status = 'HIDDEN', hidden_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """, courseId);
+    }
+
+    private void completeFirstLesson(String studentToken, long enrollmentId) throws Exception {
+        long firstLessonId = lessonId(enrollmentId, 0);
+        long questionId = firstQuestionId(firstLessonId);
+        submitCorrectAnswer(studentToken, enrollmentId, firstLessonId, questionId, correctOptionId(questionId));
+    }
+
     private void approveCourse(String teacherToken, String adminToken, long courseId) throws Exception {
         submitAndProcess(mockMvc, teacherToken, courseId);
 
@@ -304,18 +385,22 @@ class StudentLearningPathApiTests extends com.learne.backend.testsupport.Submiss
     }
 
     private long createCourse(String teacherToken) throws Exception {
+        return createCourse(teacherToken, "English A1 Foundation", "A1");
+    }
+
+    private long createCourse(String teacherToken, String name, String level) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/teacher/content/courses")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "name": "English A1 Foundation",
+                                  "name": "%s",
                                   "description": "Starter English course",
                                   "type": "COMPREHENSIVE",
-                                  "level": "A1",
+                                  "level": "%s",
                                   "orderIndex": 1
                                 }
-                                """))
+                                """.formatted(name, level)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();

@@ -54,6 +54,7 @@ public final class TestDatabaseCleaner {
             "delete from questions",
             "delete from lessons",
             "delete from topics",
+            "delete from course_visibility_requests",
             "delete from courses",
             "delete from teacher_profiles",
             "delete from password_reset_tokens",

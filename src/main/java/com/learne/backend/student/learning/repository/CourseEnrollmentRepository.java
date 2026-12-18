@@ -4,6 +4,7 @@ import com.learne.backend.domain.auth.User;
 import com.learne.backend.student.learning.entity.CourseEnrollment;
 import com.learne.backend.student.learning.enums.EnrollmentStatus;
 import com.learne.backend.teacher.content.entity.Course;
+import com.learne.backend.teacher.content.enums.ContentStatus;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -21,12 +22,14 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     @Query("""
             select enrollment.id from CourseEnrollment enrollment
             where enrollment.user = :user
+              and enrollment.course.status = :approved
               and (enrollment.enrolledAt < :cursorEnrolledAt
                    or (enrollment.enrolledAt = :cursorEnrolledAt and enrollment.id < :cursorId))
             order by enrollment.enrolledAt desc, enrollment.id desc
             """)
     List<Long> findPageIdsByUser(
             @Param("user") User user,
+            @Param("approved") ContentStatus approved,
             @Param("cursorEnrolledAt") Instant cursorEnrolledAt,
             @Param("cursorId") Long cursorId,
             Pageable pageable);
@@ -34,6 +37,24 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     boolean existsByUserAndStatus(User user, EnrollmentStatus status);
     long countByUser(User user);
     long countByUserAndStatusIn(User user, Collection<EnrollmentStatus> statuses);
+
+    @Query("""
+            select count(enrollment) from CourseEnrollment enrollment
+            where enrollment.user = :user
+              and enrollment.course.status = :approved
+            """)
+    long countByUserAndCourseStatus(@Param("user") User user, @Param("approved") ContentStatus approved);
+
+    @Query("""
+            select count(enrollment) from CourseEnrollment enrollment
+            where enrollment.user = :user
+              and enrollment.status in :statuses
+              and enrollment.course.status = :approved
+            """)
+    long countByUserAndStatusInAndCourseStatus(
+            @Param("user") User user,
+            @Param("statuses") Collection<EnrollmentStatus> statuses,
+            @Param("approved") ContentStatus approved);
 
     @Query("""
             select enrollment.course.id from CourseEnrollment enrollment
@@ -87,10 +108,13 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
             select enrollment from CourseEnrollment enrollment
             join fetch enrollment.course course
             join fetch course.teacher
-            where enrollment.user = :user
+            where enrollment.user = :user and course.status = :approved
             order by enrollment.enrolledAt desc, enrollment.id desc
             """)
-    List<CourseEnrollment> findRecentDashboardCoursesByUser(@Param("user") User user, Pageable pageable);
+    List<CourseEnrollment> findRecentDashboardCoursesByUser(
+            @Param("user") User user,
+            @Param("approved") ContentStatus approved,
+            Pageable pageable);
 
     @Query("""
             select count(distinct enrollment.user) from CourseEnrollment enrollment
